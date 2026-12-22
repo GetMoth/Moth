@@ -213,7 +213,7 @@ pub struct PhonePassOutcome {
 pub fn background_wanted(conn: &Connection, data_dir: &std::path::Path) -> bool {
     chosen_folder(conn).ok().flatten().is_some()
         || crate::lan_sync::peers(conn).is_ok_and(|p| !p.is_empty())
-        || (crate::drive_sync::ENABLED && crate::drive_sync::connected(data_dir))
+        || (crate::drive_sync::ENABLED && crate::drive_sync::token_state(data_dir) != moth_core::secrets::SecretState::Absent)
 }
 
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -235,7 +235,8 @@ pub fn phone_pass(conn: &Connection, data_dir: &std::path::Path, unmetered: bool
     }
 
     if !unmetered {
-        let has_network = (crate::drive_sync::ENABLED && crate::drive_sync::connected(data_dir)) || crate::lan_sync::peers(conn).is_ok_and(|p| !p.is_empty());
+        let has_network = (crate::drive_sync::ENABLED && crate::drive_sync::token_state(data_dir) != moth_core::secrets::SecretState::Absent)
+            || crate::lan_sync::peers(conn).is_ok_and(|p| !p.is_empty());
         if has_network {
             log.push("INFO|sync|background pass skipped via=network reason=metered_network".into());
         }

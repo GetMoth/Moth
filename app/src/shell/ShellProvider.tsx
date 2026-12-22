@@ -7,7 +7,7 @@ import { ShellContext, commandSig, inboxSig, type Command, type DialogRequest, t
 import { LAYER_ORDER, NON_MODAL_LAYERS, useKeyMap, type KeyCtx, type LayerId, type PadAction } from "./keymap";
 import { isScreen, type Screen } from "./screens";
 import { Registry } from "./store";
-import { forgetViews } from "./viewCache";
+import { VIEW_KEYS, forgetMatching, forgetViews } from "./viewCache";
 import { peekSection, wantSection } from "../screens/settings/target";
 import { rememberScroll, savedScroll, scrollWhenReachable } from "./scrollMemory";
 import { PromptRegistry } from "../pad/promptRegistry";
@@ -55,6 +55,7 @@ export function ShellProvider({ initialScreen, captureKeys = true, children }: {
     const offLive = backend.onLiveChanged(bumpRevision);
     const offDay = backend.onDayChanged(bumpRevision);
     const offCovers = onCoverUrlsRefreshed(bumpRevision);
+    const offInstalled = backend.onInstalledChanged(() => forgetMatching(backend, (k) => k === VIEW_KEYS.library));
     const offData = backend.onDataChanged(() => {
       forgetViews(backend);
       bumpRevision();
@@ -64,6 +65,7 @@ export function ShellProvider({ initialScreen, captureKeys = true, children }: {
       offLive();
       offDay();
       offCovers();
+      offInstalled();
       offData();
     };
   }, [backend, openDialog, bumpRevision]);

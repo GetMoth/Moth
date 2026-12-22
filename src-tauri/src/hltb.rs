@@ -391,14 +391,14 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
     Ok(entries)
 }
 
-fn fetch_game_page(client: &reqwest::blocking::Client, base: &str, hltb_id: i64) -> Result<Vec<HltbEntry>> {
+fn fetch_game_page(client: &reqwest::blocking::Client, base: &str, hltb_id: i64) -> Result<Option<HltbEntry>> {
     let url = format!("{base}game/{hltb_id}");
     let resp = client.get(&url).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send()?;
     if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
         return Err(Refused(Problem::RateLimited, Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS))).into());
     }
     if resp.status() == reqwest::StatusCode::NOT_FOUND {
-        return Ok(Vec::new());
+        return Ok(None);
     }
     if !resp.status().is_success() {
         let status = resp.status().as_u16();
@@ -413,7 +413,7 @@ fn fetch_game_page(client: &reqwest::blocking::Client, base: &str, hltb_id: i64)
     if is_bot_check(&html) {
         return Err(BotCheck.into());
     }
-    Ok(parse_game_page(&html, hltb_id).into_iter().collect())
+    parse_game_page(&html, hltb_id).map(Some).ok_or_else(|| anyhow::anyhow!("HowLongToBeat game page had no game data"))
 }
 
 /// A search answered with a failure status; carries what that means, and for a 429 how long to wait.
@@ -570,12 +570,16 @@ enum Outcome {
 
 /// `from_igdb`: the row holds IGDB's times, which only a confident HowLongToBeat main time replaces.
 /// `preserve_flagged`: when refreshing by a stored `hltb_id`, preserves the row's existing `needs_review` flag.
+/// `clear_id_on_miss`: when a stored `hltb_id` returned 404 and fell back to search, clears the dead id once
+/// the fallback search answers with no usable match (or a match without a game id), leaving the id intact if
+/// the fallback search itself failed so the next run can retry.
 fn record_lookup(
     conn: &Connection,
     appid: &str,
     results: Result<Vec<HltbEntry>>,
     from_igdb: bool,
     preserve_flagged: Option<bool>,
+    clear_id_on_miss: bool,
     now: chrono::DateTime<chrono::Utc>,
 ) -> Result<Outcome> {
     let results = match results {
@@ -591,19 +595,31 @@ fn record_lookup(
         }
     };
     let Some(best) = results.iter().max_by(|a, b| a.similarity.partial_cmp(&b.similarity).unwrap_or(std::cmp::Ordering::Equal)) else {
+        if clear_id_on_miss {
+            clear_hltb_id(conn, appid)?;
+        }
         save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     };
     if from_igdb && (best.main_story.is_none() || best.similarity < CONFIDENCE_FLOOR) {
+        if clear_id_on_miss {
+            clear_hltb_id(conn, appid)?;
+        }
         save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     }
     if best.main_story.is_none() && best.main_extra.is_none() && best.completionist.is_none() {
+        if clear_id_on_miss {
+            clear_hltb_id(conn, appid)?;
+        }
         save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     }
     let flagged = preserve_flagged.unwrap_or(best.similarity < CONFIDENCE_FLOOR);
     crate::repo::upsert_hltb_time(conn, appid, best.main_story, best.main_extra, best.completionist, flagged)?;
+    if clear_id_on_miss && best.game_id.is_none() {
+        clear_hltb_id(conn, appid)?;
+    }
     save_cache_meta(conn, appid, best.game_id, Some(now))?;
     Ok(Outcome::Found { flagged })
 }
@@ -678,14 +694,22 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
         }
         let stored_id = cache.get(appid.as_str()).and_then(|m| m.hltb_id);
         let mut preserve_flagged = None;
+        let mut fell_back_from_404 = false;
         let results = if let Some(hltb_id) = stored_id {
             match fetch_game_page(&client, &run.endpoints.base, hltb_id) {
-                Ok(entries) if entries.is_empty() => {
-                    clear_hltb_id(conn, appid)?;
+                Ok(Some(entry)) => {
+                    preserve_flagged = existing.get(appid.as_str()).map(|e| e.needs_review);
+                    Ok(vec![entry])
+                }
+                Ok(None) => {
+                    fell_back_from_404 = true;
                     if run.gate.check().is_err() {
                         break;
                     }
                     let s = session.get_or_insert_with(|| establish_session_at(&client, &run.endpoints.base, run.gate));
+                    if run.gate.check().is_err() {
+                        break;
+                    }
                     if s.bot_check {
                         summary.bot_check = true;
                         summary.problem = Some(Problem::Blocked);
@@ -700,13 +724,13 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
                     }
                     search(&client, s, &g.name)
                 }
-                other => {
-                    preserve_flagged = existing.get(appid.as_str()).map(|e| e.needs_review);
-                    other
-                }
+                Err(e) => Err(e),
             }
         } else {
             let s = session.get_or_insert_with(|| establish_session_at(&client, &run.endpoints.base, run.gate));
+            if run.gate.check().is_err() {
+                break;
+            }
             if s.bot_check {
                 summary.bot_check = true;
                 summary.problem = Some(Problem::Blocked);
@@ -722,7 +746,7 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
             search(&client, s, &g.name)
         };
         summary.looked_up += 1;
-        match record_lookup(conn, appid, results, from_igdb(appid), preserve_flagged, now)? {
+        match record_lookup(conn, appid, results, from_igdb(appid), preserve_flagged, fell_back_from_404, now)? {
             Outcome::Found { flagged } => {
                 in_a_row = 0;
                 summary.found += 1;
@@ -1466,5 +1490,30 @@ mod tests {
         assert_eq!((times["1"].main, times["1"].needs_review), (Some(14.0), true), "flagged refresh keeps needs_review");
         assert_eq!(times["2"].main, Some(10.0), "404 cleared dead hltb_id and fell back to search");
         assert_eq!(load_cache(&c).unwrap()["2"].hltb_id, Some(555));
+    }
+
+    #[test]
+    fn unparseable_game_page_and_failed_404_fallback_preserve_hltb_id() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_posted_raw(|t, _| match t {
+            "/game/200" => (Answer::bytes(b"<!DOCTYPE html><html><body>Layout changed</body></html>".to_vec(), "text/html"), vec![]),
+            "/game/404" => (Answer::status(404), vec![]),
+            t if t.starts_with("/api/s") && !t.contains("init") => (Answer::status(503), vec![]),
+            _ => (Answer::status(404), vec![]),
+        });
+        let c = conn();
+        crate::repo::upsert_hltb_time(&c, "1", Some(10.0), None, None, false).unwrap();
+        save_cache_meta(&c, "1", Some(200), Some(at_day(1))).unwrap();
+        crate::repo::upsert_hltb_time(&c, "2", Some(9.0), None, None, false).unwrap();
+        save_cache_meta(&c, "2", Some(404), Some(at_day(1))).unwrap();
+
+        let games = library(&[("1", "Alpha", 0), ("2", "Bravo", 0)]);
+        let summary = fill_times_at(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub)), at_day(20)).unwrap();
+        assert_eq!((summary.looked_up, summary.failed, summary.found), (2, 2, 0));
+        let cache = load_cache(&c).unwrap();
+        assert_eq!(cache["1"].hltb_id, Some(200), "unparseable 200 HTML must not clear hltb_id");
+        assert_eq!(cache["2"].hltb_id, Some(404), "failed 404 fallback search must not clear hltb_id");
+        assert_eq!(cache["1"].checked_at, Some(at_day(1)), "failed lookup must not advance checked_at");
+        assert_eq!(cache["2"].checked_at, Some(at_day(1)), "failed fallback must not advance checked_at");
     }
 }

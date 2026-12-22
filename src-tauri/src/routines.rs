@@ -24,15 +24,24 @@ const PLAN_REMINDER_START_HOUR: u32 = 9;
 /// Grace window after the person toggles a reminder for today so it doesn't pop seconds later.
 const FRESH_REMINDER_DELAY: Duration = Duration::from_secs(30 * 60);
 
-static PLAN_REMINDER_LOCK: std::sync::Mutex<Option<std::collections::HashMap<(String, String), std::time::Instant>>> = std::sync::Mutex::new(None);
+static PLAN_REMINDER_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static FRESH_REMINDERS: std::sync::Mutex<Option<std::collections::HashMap<(String, String), std::time::Instant>>> = std::sync::Mutex::new(None);
 
 /// Holds off firing a brand-new reminder for `(day, appid)` briefly when toggled on the same day.
 pub(crate) fn note_plan_reminder_set(day: &str, appid: &str) {
-    let mut guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut guard = FRESH_REMINDERS.lock().unwrap_or_else(|e| e.into_inner());
     let map = guard.get_or_insert_with(std::collections::HashMap::new);
     let now = std::time::Instant::now();
     map.retain(|_, at| now.saturating_duration_since(*at) < FRESH_REMINDER_DELAY);
     map.insert((day.to_string(), appid.to_string()), now);
+}
+
+fn is_fresh_reminder(today: &str, appid: &str) -> bool {
+    let mut guard = FRESH_REMINDERS.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(map) = guard.as_mut() else { return false };
+    let now_inst = std::time::Instant::now();
+    map.retain(|_, at| now_inst.saturating_duration_since(*at) < FRESH_REMINDER_DELAY);
+    map.contains_key(&(today.to_string(), appid.to_string()))
 }
 
 fn copy_family(conn: &rusqlite::Connection, appid: &str) -> anyhow::Result<Vec<String>> {
@@ -71,7 +80,7 @@ pub(crate) fn due_plan_reminder<Tz: chrono::TimeZone>(conn: &rusqlite::Connectio
     if now_local.hour() < PLAN_REMINDER_START_HOUR {
         return Ok(None);
     }
-    let mut guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let uuid = crate::repo::current_user(conn)?;
     let Some(appid): Option<String> = conn
         .query_row("SELECT appid FROM plan_reminders WHERE uuid = ?1 AND day = ?2", rusqlite::params![uuid, today], |r| r.get(0))
@@ -79,12 +88,8 @@ pub(crate) fn due_plan_reminder<Tz: chrono::TimeZone>(conn: &rusqlite::Connectio
     else {
         return Ok(None);
     };
-    if let Some(map) = guard.as_mut() {
-        let now_inst = std::time::Instant::now();
-        map.retain(|_, at| now_inst.saturating_duration_since(*at) < FRESH_REMINDER_DELAY);
-        if map.contains_key(&(today.to_string(), appid.clone())) {
-            return Ok(None);
-        }
+    if is_fresh_reminder(today, &appid) {
+        return Ok(None);
     }
     let kind = format!("plan_reminder:{today}:{appid}");
     if crate::repo::notification_exists(conn, &uuid, &kind)? {
@@ -445,7 +450,7 @@ mod tests {
         // Freshly toggled reminder for today waits briefly.
         note_plan_reminder_set("2026-10-15", "1145360");
         assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None);
-        if let Some(map) = PLAN_REMINDER_LOCK.lock().unwrap().as_mut() {
+        if let Some(map) = FRESH_REMINDERS.lock().unwrap().as_mut() {
             map.clear();
         }
 

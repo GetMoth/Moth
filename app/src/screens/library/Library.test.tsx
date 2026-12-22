@@ -339,13 +339,19 @@ describe("Library", () => {
   });
 
   it("refetches when the installed list changes", async () => {
-    let fire: () => void = () => undefined;
+    const listeners = new Set<() => void>();
     const base = fixtureApi();
     const getLibraryView = vi.fn(base.getLibraryView.bind(base));
-    setup({ getLibraryView, onInstalledChanged: (cb) => ((fire = cb), () => undefined) });
+    setup({
+      getLibraryView,
+      onInstalledChanged: (cb) => {
+        listeners.add(cb);
+        return () => void listeners.delete(cb);
+      },
+    });
     await screen.findByRole("button", { name: "Pentiment" });
     const before = getLibraryView.mock.calls.length;
-    act(() => fire());
+    act(() => listeners.forEach((cb) => cb()));
     await waitFor(() => expect(getLibraryView.mock.calls.length).toBeGreaterThan(before));
   });
 });

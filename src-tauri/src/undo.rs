@@ -18,8 +18,8 @@ pub enum UndoEntry {
     Placement { id: String, answer: moth_core::placement::Answer, before: Option<Box<moth_core::placement::Decision>> },
     /// An import's pre-Moth hours: the rows it wrote go, the rows it replaced come back.
     ImportedHours { uuid: String, written: Vec<String>, before: Vec<crate::imported_hours::ImportedRow> },
-    /// Settings a backup restore filled in (they were unset before).
-    SettingsAdded { uuid: String, toggles: Vec<String>, values: Vec<String> },
+    /// Settings a backup restore filled in (None) or merged forward (Some(previous)).
+    SettingsAdded { uuid: String, toggles: Vec<String>, values: Vec<(String, Option<String>)> },
     /// Programs a backup restore added to the ignored list (they were not ignored before).
     IgnoredProcesses { keys: Vec<String> },
     /// Dismissed fill-in-hours questions and kept long sessions (by event id) a backup restore added.

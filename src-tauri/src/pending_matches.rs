@@ -100,13 +100,14 @@ fn save_with_prev(conn: &Connection, prev: Option<&Sighting>, s: &Sighting) -> R
     if has_runs_table(conn)? {
         let incremental = prev.is_some_and(|p| {
             !p.runs.is_empty()
+                && p.run_start == s.run_start
                 && p.runs.len() == s.runs.len()
-                && p.runs.last().map(|r| r.start) == s.runs.last().map(|r| r.start)
+                && p.runs.iter().map(|r| r.start).eq(s.runs.iter().map(|r| r.start))
         });
         if incremental {
-            if let Some(last) = s.runs.last() {
+            if let Some(active) = s.runs.iter().rfind(|r| r.start == s.run_start) {
                 conn.prepare_cached("INSERT OR REPLACE INTO pending_match_runs (key, start, end, minutes) VALUES (?1, ?2, ?3, ?4)")?
-                    .execute(params![s.key, stamp(last.start), stamp(last.end), last.minutes])?;
+                    .execute(params![s.key, stamp(active.start), stamp(active.end), active.minutes])?;
             }
         } else {
             conn.execute("DELETE FROM pending_match_runs WHERE key = ?1", [&s.key])?;
@@ -769,5 +770,22 @@ mod tests {
         revert(&conn, done.reverse).unwrap();
         assert!(repo::load_sessions(&conn).unwrap().is_empty());
         assert_eq!(load_all(&conn).unwrap(), before);
+    }
+
+    #[test]
+    fn backward_clock_jump_updates_the_active_run_not_the_future_run() {
+        let conn = db();
+        // Run 1 recorded while clock was ahead in 2026-10-16 (30m).
+        watch(&conn, KEY, "2026-10-16T20:00:00Z", 180);
+        // Clock jumps back to 2026-10-14; a new run starts and continues across DB reloads.
+        watch(&conn, KEY, "2026-10-14T20:00:00Z", 60);
+        let s = get(&conn, KEY).unwrap().unwrap();
+        assert_eq!(s.runs.len(), 2);
+        // DB reloads runs in ORDER BY start: 2026-10-14 first (10m), 2026-10-16 second (30m).
+        assert_eq!(s.runs[0].start, at("2026-10-14T20:00:00Z"));
+        assert!((s.runs[0].minutes - 10.0).abs() < 1e-6, "{:?}", s.runs);
+        assert_eq!(s.runs[1].start, at("2026-10-16T20:00:00Z"));
+        assert!((s.runs[1].minutes - 30.0).abs() < 1e-6, "{:?}", s.runs);
+        assert_eq!(s.run_start, at("2026-10-14T20:00:00Z"));
     }
 }

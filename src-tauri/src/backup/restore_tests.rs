@@ -438,3 +438,20 @@ fn backups_keep_the_recovered_after_a_crash_label() {
     assert!(rows[0].recovered);
     assert!(!rows[1].recovered);
 }
+
+#[test]
+fn star_nudge_forward_merge_counts_as_restored_and_undo_restores_previous_value() {
+    let mut b = db();
+    let ub = repo::current_user(&b).unwrap();
+    repo::set_settings_value(&b, &ub, "star_nudge", "not_shown").unwrap();
+
+    let mut doc = BackupDoc { format: FORMAT.into(), ..Default::default() };
+    doc.settings.values.insert("star_nudge".into(), "starred".into());
+
+    let (summary, undo) = restore(&b, &doc, "2026-10-15").unwrap();
+    assert_eq!(summary.settings_restored, 1);
+    assert_eq!(repo::load_settings_values(&b, &ub).unwrap().get("star_nudge").map(String::as_str), Some("starred"));
+
+    crate::undo::apply(&mut b, undo).unwrap();
+    assert_eq!(repo::load_settings_values(&b, &ub).unwrap().get("star_nudge").map(String::as_str), Some("not_shown"));
+}

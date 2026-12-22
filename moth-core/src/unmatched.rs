@@ -66,9 +66,9 @@ pub fn advance(prev: Option<&Sighting>, key: &str, cmdline: &str, now: DateTime<
     }
     let run_end = if continues { p.run_end.max(poll_end) } else { poll_end };
     if continues {
-        if let Some(last) = runs.last_mut() {
-            last.end = last.end.max(poll_end);
-            last.minutes += poll_minutes;
+        if let Some(active) = runs.iter_mut().rfind(|r| r.start == p.run_start) {
+            active.end = active.end.max(poll_end);
+            active.minutes += poll_minutes;
         } else {
             runs.push(Run { start: p.run_start, end: run_end, minutes: p.run_minutes + poll_minutes });
         }

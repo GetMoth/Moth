@@ -178,7 +178,9 @@ pub(super) fn accepted_setting(key: &str, value: &str) -> bool {
     repo::setting_value_allowed(key, value)
 }
 
-pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, conflicts: &mut Vec<String>) -> Result<(Vec<String>, Vec<String>)> {
+pub type ValueUndo = (String, Option<String>);
+
+pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, conflicts: &mut Vec<String>) -> Result<(Vec<String>, Vec<ValueUndo>)> {
     let have = stored_settings(conn, uuid)?;
     let (mut toggles, mut values) = (vec![], vec![]);
     let lang = repo::language(conn);
@@ -197,13 +199,14 @@ pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, c
             None if !accepted_setting(key, value) => conflicts.push(tr_with(lang, "Setting {} was not restored: this version does not accept it.", &[&key.chars().take(60).collect::<String>()])),
             None => {
                 repo::set_settings_value(conn, uuid, key, value)?;
-                values.push(key.clone());
+                values.push((key.clone(), None));
             }
             Some(h) if key == moth_core::star_nudge::STATE_KEY => {
                 if !accepted_setting(key, value) {
                     conflicts.push(tr_with(lang, "Setting {} was not restored: this version does not accept it.", &[&key.chars().take(60).collect::<String>()]));
                 } else if h != value && !moth_core::star_nudge::keeps_current(h, value) {
                     repo::set_settings_value(conn, uuid, key, value)?;
+                    values.push((key.clone(), Some(h.clone())));
                 }
             }
             Some(h) if h != value => conflicts.push(tr_with(lang, "Setting {}: kept {}, the backup had {}.", &[key, h, value])),
@@ -213,9 +216,13 @@ pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, c
     Ok((toggles, values))
 }
 
-/// Undo for the settings a restore filled in.
-pub fn remove_settings(conn: &Connection, uuid: &str, toggles: &[String], values: &[String]) -> Result<()> {
-    let edits = toggles.iter().map(|k| ("settings_toggles", vec![k.clone()], None)).chain(values.iter().map(|k| ("settings_values", vec![k.clone()], None))).collect();
+/// Undo for the settings a restore filled in or merged forward.
+pub fn remove_settings(conn: &Connection, uuid: &str, toggles: &[String], values: &[(String, Option<String>)]) -> Result<()> {
+    let edits = toggles
+        .iter()
+        .map(|k| ("settings_toggles", vec![k.clone()], None))
+        .chain(values.iter().map(|(k, prev)| ("settings_values", vec![k.clone()], prev.clone().map(serde_json::Value::String))))
+        .collect();
     crate::set_events::put_many(conn, uuid, edits)?;
     Ok(())
 }

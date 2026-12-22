@@ -309,12 +309,18 @@ describe("Plan", () => {
   });
 
   it("refetches Tonight when the installed list changes", async () => {
-    let fire: () => void = () => undefined;
+    const listeners = new Set<() => void>();
     const base = fixtureApi();
-    const api = setup({ getTonightView: vi.fn(base.getTonightView.bind(base)), onInstalledChanged: (cb) => ((fire = cb), () => undefined) });
+    const api = setup({
+      getTonightView: vi.fn(base.getTonightView.bind(base)),
+      onInstalledChanged: (cb) => {
+        listeners.add(cb);
+        return () => void listeners.delete(cb);
+      },
+    });
     await screen.findByRole("heading", { name: "Saturday" });
     const before = vi.mocked(api.getTonightView).mock.calls.length;
-    act(() => fire());
+    act(() => listeners.forEach((cb) => cb()));
     await waitFor(() => expect(vi.mocked(api.getTonightView).mock.calls.length).toBeGreaterThan(before));
   });
 });

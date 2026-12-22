@@ -182,9 +182,12 @@ fn feed_watcher_in(conn: &Connection, installs: &[Install], previous: &HashMap<S
         }
     }
     let old_dir = |appid: &str| previous.get(appid).filter(|r| r.source == Source::Epic.id()).and_then(|r| r.path.clone());
-    for i in installs.iter().filter(|i| i.source == Source::Steam) {
+    for i in installs.iter().filter(|i| matches!(i.source, Source::Steam | Source::Bottles | Source::Faugus)) {
+        if matches!(i.source, Source::Bottles | Source::Faugus) && hidden.is_some_and(|h| h.contains(&i.appid)) {
+            continue;
+        }
         let Some(path) = &i.path else { continue };
-        let ours = previous.get(&i.appid).filter(|r| r.source == Source::Steam.id()).and_then(|r| r.path.as_ref());
+        let ours = previous.get(&i.appid).filter(|r| r.source == i.source.id()).and_then(|r| r.path.as_ref());
         if !exes.contains_key(&i.appid) && dirs.get(&i.appid).is_none_or(|d| Some(d) == ours) {
             repo::set_game_dir(conn, &i.appid, path)?;
         }
@@ -206,7 +209,8 @@ fn feed_watcher_in(conn: &Connection, installs: &[Install], previous: &HashMap<S
     }
     if remove_stale {
         let present: HashSet<&str> = installs.iter().map(|i| i.appid.as_str()).collect();
-        for (appid, row) in previous.iter().filter(|(a, r)| (r.source == Source::Epic.id() || r.source == Source::Steam.id()) && !present.contains(a.as_str())) {
+        let tracked = |s: &str| s == Source::Epic.id() || s == Source::Steam.id() || s == Source::Bottles.id() || s == Source::Faugus.id();
+        for (appid, row) in previous.iter().filter(|(a, r)| tracked(&r.source) && !present.contains(a.as_str())) {
             let Some(dir) = &row.path else { continue };
             if dirs.get(appid) == Some(dir) {
                 conn.execute("DELETE FROM game_dirs WHERE appid = ?1", [appid])?;
@@ -616,5 +620,35 @@ mod tests {
         assert_eq!(repo::load_game_dirs(&conn).unwrap().get("230410").map(String::as_str), Some("/t/Warframe"));
         feed_watcher(&conn, &[], &HashMap::from([("230410".to_string(), steam("/t/Warframe"))]), None, true).unwrap();
         assert!(!repo::load_game_dirs(&conn).unwrap().contains_key("230410"));
+    }
+
+    #[test]
+    fn bottles_and_faugus_installs_feed_watcher_folders_and_respect_hidden_and_manual_paths() {
+        let conn = db();
+        let hidden = HashSet::from(["local:hidden-bottle".to_string()]);
+        repo::set_game_dir(&conn, "local:manual-faugus", "/chosen").unwrap();
+        repo::set_exe_path(&conn, "local:manual-exe", "/manual/game.exe").unwrap();
+        let installs = [
+            install("local:bottles-game", Source::Bottles, "/bottles/prefix/drive_c/Games/Alpha"),
+            install("local:hidden-bottle", Source::Bottles, "/bottles/prefix/drive_c/Games/Hidden"),
+            install("local:faugus-game", Source::Faugus, "/faugus/prefix/drive_c/Games/Beta"),
+            install("local:manual-faugus", Source::Faugus, "/faugus/prefix/drive_c/Games/Mine"),
+            install("local:manual-exe", Source::Bottles, "/bottles/prefix/drive_c/Games/Exe"),
+        ];
+        feed_watcher(&conn, &installs, &HashMap::new(), Some(&hidden), true).unwrap();
+        let dirs = repo::load_game_dirs(&conn).unwrap();
+        assert_eq!(dirs.get("local:bottles-game").map(String::as_str), Some("/bottles/prefix/drive_c/Games/Alpha"));
+        assert_eq!(dirs.get("local:faugus-game").map(String::as_str), Some("/faugus/prefix/drive_c/Games/Beta"));
+        assert!(!dirs.contains_key("local:hidden-bottle"), "hidden installs must not feed watcher");
+        assert_eq!(dirs.get("local:manual-faugus").map(String::as_str), Some("/chosen"), "manual game_dir stays");
+        assert!(!dirs.contains_key("local:manual-exe"), "manual exe_path stays untouched");
+
+        let prev = HashMap::from([
+            ("local:bottles-game".to_string(), InstalledRow { source: "bottles".into(), path: Some("/bottles/prefix/drive_c/Games/Alpha".into()), last_seen: "t".into() }),
+            ("local:faugus-game".to_string(), InstalledRow { source: "faugus".into(), path: Some("/faugus/prefix/drive_c/Games/Beta".into()), last_seen: "t".into() }),
+        ]);
+        feed_watcher(&conn, &[], &prev, Some(&hidden), true).unwrap();
+        let after = repo::load_game_dirs(&conn).unwrap();
+        assert!(!after.contains_key("local:bottles-game") && !after.contains_key("local:faugus-game"));
     }
 }

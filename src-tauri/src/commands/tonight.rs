@@ -229,7 +229,8 @@ pub fn tonight_set_reminder_now(state: State<AppState>, undo: State<UndoStore>, 
         };
         match appid {
             Some(a) => {
-                crate::routines::note_plan_reminder_set(&day, &a);
+                let (day_note, appid_note) = (day.clone(), a.clone());
+                crate::db::after_commit(conn, move || crate::routines::note_plan_reminder_set(&day_note, &appid_note));
                 prefs.plan_reminders.insert(day, a);
             }
             None => {

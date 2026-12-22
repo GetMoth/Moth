@@ -6300,7 +6300,8 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `TRIED` | `auto_report.rs` | memory | reports tried |
 | `FILE_LOCK` | `auto_report.rs` | file | the report state file |
 | `BUDGET_LOCK` | `times_up.rs` | file | tonight's budget file |
-| `PLAN_REMINDER_LOCK` | `routines.rs` | database, memory | serialises checking and recording today's play reminder and recent-toggle grace state between the watcher, routines and settings threads |
+| `PLAN_REMINDER_LOCK` | `routines.rs` | database | serialises checking and recording today's play reminder between the watcher and routines threads |
+| `FRESH_REMINDERS` | `routines.rs` | memory | short-lived grace map holding off a reminder just toggled on today; never held across database calls |
 | `HEALTH` | `watch_health.rs` | memory | watcher health |
 | `FLAGGED` | `needs_repair.rs` | memory | databases flagged for repair |
 | `FAILING_STEP` | `report_state.rs` | memory | the failing sync step |
@@ -7054,7 +7055,7 @@ The phone checks PlayStation, Nintendo and Xbox (the Microsoft-account connector
 - **No double counting.** Both devices write to the console event log, whose baselines decide what is new (`console_events.rs`, `events::console`), so two devices checking the same account in turn add each gain once.
 - **Credentials on the phone.** Each device signs in on its own; tokens never sync. On Android they are sealed files (`<connector>_auth.json.sealed`) under a key in the Android Keystore (`MothKeystore.kt`), opened in the background pass through JNI because the Tauri plugin is not there. The key has no user-authentication requirement, so the job can open it while the phone is locked, but not before the first unlock after a restart (Android keeps app storage closed until then and WorkManager waits too). PlayStation (paste the token) and Nintendo (paste the link) connect on the phone as on a computer.
 - **Desktop-only parts.** None in the sync path: network calls, the database, the console log, trophies and achievements files only. The Xbox sign-in uses a loopback listener and the browser (`xbox_live.rs`); on a phone Android may freeze Moth while the browser is in front, so that sign-in is unverified there (the connector is hidden until a Microsoft client id exists anyway). OpenXBL (`xbox.rs`) is a key connector of the store sync, not part of this pass.
-- **Not done.** Background Drive sync checks for an active unmetered network (`UsageOutbox.isUnmetered`) before syncing; console checks still rely on WorkManager's own limits and there is no "checked by this phone" note in Settings.
+- **Not done.** Background console checks, Drive/LAN sync, and LAN probes all check for an active unmetered network (`UsageOutbox.isUnmetered`) before running; battery limits still rely on WorkManager's own constraints and there is no "checked by this phone" note in Settings.
 
 ## Licences after the key: packs, codes, renewal, sync (2026-11-14, `src/licence_upkeep.rs`, `src/licence_net.rs`, `src/licences.rs`)
 
