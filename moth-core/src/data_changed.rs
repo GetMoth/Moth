@@ -14,11 +14,22 @@ pub enum DataArea {
     Themes,
 }
 
+/// One background action the shell announces in a toast (with Undo when reversible).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct DataNotice {
+    pub text: String,
+    pub undo: Option<String>,
+}
+
 /// The `data-changed` event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
 pub struct DataChanged {
     pub areas: Vec<DataArea>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(any(test, feature = "ts"), ts(optional))]
+    pub notices: Option<Vec<DataNotice>>,
 }
 
 /// The areas a sync pass touched: events taken in change sessions, applied sets change the Library's

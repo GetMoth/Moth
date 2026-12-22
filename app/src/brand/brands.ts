@@ -62,8 +62,8 @@ export function brandOf(raw: string): Brand {
   return { ...BRANDS.generic, label: raw.trim() || BRANDS.generic.label };
 }
 
-/** Moth's own PC colour is the lamp, so a theme may restyle it (`--brand-pc`); store and console colours are their makers' and stay put. */
-const OWN: Partial<Record<BrandId, string>> = { pc: "pc", manual: "manual", generic: "neutral" };
+/** Moth's own PC colour is the lamp, so a theme may restyle it (`--brand-pc`); Epic is near-white and needs ink contrast on light themes (`--brand-epic`). */
+const OWN: Partial<Record<BrandId, string>> = { pc: "pc", epic: "epic", manual: "manual", generic: "neutral" };
 export const brandColor = (raw: string): string => {
   const b = brandOf(raw);
   const own = OWN[b.id];

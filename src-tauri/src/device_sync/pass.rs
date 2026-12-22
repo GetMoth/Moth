@@ -25,7 +25,8 @@ pub(super) fn release_held_at(conn: &Connection, now_ms: u64) -> Result<()> {
     })?;
     if released.added > 0 {
         log::info!("clock skew released events={} applied={applied}", released.added);
-        crate::data_changed::announce(moth_core::data_changed::after_pass(released.added, applied));
+        let notices = auto_merge_notices(conn);
+        crate::data_changed::announce_with(moth_core::data_changed::after_pass(released.added, applied), notices);
     }
     Ok(())
 }
@@ -126,13 +127,35 @@ pub(crate) fn block_passes() -> std::sync::RwLockWriteGuard<'static, ()> {
     PASSES.write().unwrap_or_else(|p| p.into_inner())
 }
 
+fn auto_merge_notices(conn: &Connection) -> Vec<moth_core::data_changed::DataNotice> {
+    match crate::session_twins::auto_merge_after_sync(conn) {
+        Ok(Some((text, targets))) => {
+            log::info!("sync auto-merged identical_pairs={}", targets.len());
+            let undo = crate::data_changed::app().and_then(|app| {
+                use tauri::Manager;
+                app.try_state::<crate::undo::UndoStore>().map(|store| store.push(crate::undo::UndoEntry::MergedTwins { targets }))
+            });
+            vec![moth_core::data_changed::DataNotice { text, undo }]
+        }
+        Ok(None) => Vec::new(),
+        Err(e) => {
+            log::warn!("sync auto-merge failed reason={}", moth_core::diag_log::value(&format!("{e:#}")));
+            Vec::new()
+        }
+    }
+}
+
 /// After events were taken in: sessions from consoles are reconciled (other devices' sets were applied with each chunk).
 pub(crate) fn finish(conn: &Connection, report: &Report) -> Result<()> {
+    let mut notices = Vec::new();
     if report.imported > 0 {
         crate::db::write(conn, console_events::reconcile)?;
         crate::placement::reduce_placed_or_warn(conn);
     }
-    crate::data_changed::announce(moth_core::data_changed::after_pass(report.imported, report.applied));
+    if report.imported > 0 || report.applied > 0 {
+        notices = auto_merge_notices(conn);
+    }
+    crate::data_changed::announce_with(moth_core::data_changed::after_pass(report.imported, report.applied), notices);
     if report.applied > 0 {
         crate::data_changed::refill_covers();
     }

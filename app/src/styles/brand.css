@@ -5,3 +5,5 @@
 .m-brand-tile { display: inline-grid; place-items: center; flex: none; }
 .m-store-bar { display: flex; gap: 2px; height: 4px; border-radius: 2px; overflow: hidden; }
 .m-store-bar > i { flex: 1 1 0; min-width: 0; }
+/* Epic's brand colour (#e9e4f5) is near-white; on light themes it needs ink contrast for store bars, dots and marks. */
+html:is([data-theme="paper"], [data-theme="arctic"], [data-theme="lavender"], [data-theme="reef"], [data-theme="sweetheart"]) { --brand-epic: var(--c-text-2, #4d473e); }

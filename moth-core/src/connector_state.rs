@@ -252,8 +252,10 @@ pub fn line(lang: Lang, i: &StateIn) -> ConnectorLine {
             out.icon = Some("warning-circle".into());
             out.tone = Tone::Late;
             out.text = cant_read(lang, name);
+            let again = action(lang, LineActionKind::TryAgain, "Try again");
             out.why = Some(WhyCopy { button: tr(lang, "Why?"), title: cant_read(lang, name), body: needs_update(lang) });
-            out.inbox = Some(LineInbox { title: cant_read(lang, name), sub: needs_update(lang), action: None });
+            out.inbox = Some(LineInbox { title: cant_read(lang, name), sub: needs_update(lang), action: Some(again.clone()) });
+            out.action = Some(again);
         }
         S::LoginExpired => {
             out.icon = Some("warning-circle".into());
@@ -400,14 +402,16 @@ mod tests {
     }
 
     #[test]
-    fn a_store_this_version_cannot_read_waits_for_an_update_with_no_action() {
+    fn a_store_this_version_cannot_read_waits_for_an_update_with_manual_try_again() {
         let gog = line(Lang::English, &StateIn { name: "GOG".into(), changed_until_update: true, last_error: None, ..base() });
         assert_eq!((gog.state, gog.text.as_str(), gog.tone), (S::Changed, "Can't read the game list from GOG", Tone::Late));
         let why = gog.why.expect("the second line");
         assert_eq!((why.title.as_str(), why.body.as_str()), ("Can't read the game list from GOG", "Moth needs an update."));
-        assert!(gog.action.is_none() && !gog.sync_now, "no Retry and no Refresh");
+        let again = LineAction { kind: LineActionKind::TryAgain, label: "Try again".into() };
+        assert_eq!(gog.action.as_ref(), Some(&again), "manual Try again is offered");
+        assert!(!gog.sync_now, "no quiet Refresh");
         let inbox = gog.inbox.expect("an inbox item");
-        assert_eq!((inbox.title.as_str(), inbox.sub.as_str(), inbox.action), ("Can't read the game list from GOG", "Moth needs an update.", None), "it informs; there is no button");
+        assert_eq!((inbox.title.as_str(), inbox.sub.as_str(), inbox.action), ("Can't read the game list from GOG", "Moth needs an update.", Some(again)));
         assert_eq!(cant_read_sentence(Lang::English, "Steam"), "Can't read the game list from Steam. Moth needs an update.");
         let text_only = StateIn { last_error: Some("GOG sent a library page Moth could not read, so the reload was stopped.".into()), ..base() };
         assert_eq!(derive(&text_only), S::Failed, "the words of an error never classify it");

@@ -153,8 +153,8 @@ fn scoped(owned: &HashMap<String, OwnedGame>, scope: Option<Store>) -> HashMap<S
     owned.iter().filter(|(a, _)| scope.is_none_or(|s| Store::of(a) == s)).map(|(a, g)| (a.clone(), g.clone())).collect()
 }
 
-fn library_env<'e>(env: &'e SyncEnv<'e>, steam: Option<&'e (String, String)>, public: Option<&'e str>, local: &'e [moth_core::installed::steam_local::LocalGame], partial: bool, heroic: &'e crate::heroic_library::HeroicLibrary) -> LibraryEnv<'e> {
-    LibraryEnv { repo_root: env.repo_root, data_dir: env.data_dir, net: env.net, connectors: env.connectors, steam: steam.map(|(k, i)| (k.as_str(), i.as_str())), steam_public: public, steam_local: local, steam_local_partial: partial, heroic, gate: env.gate }
+fn library_env<'e>(env: &'e SyncEnv<'e>, steam: Option<&'e (String, String)>, public: Option<&'e str>, local: &'e [moth_core::installed::steam_local::LocalGame], partial: bool, heroic: &'e crate::heroic_library::HeroicLibrary, retry_unreadable: bool) -> LibraryEnv<'e> {
+    LibraryEnv { repo_root: env.repo_root, data_dir: env.data_dir, net: env.net, connectors: env.connectors, steam: steam.map(|(k, i)| (k.as_str(), i.as_str())), steam_public: public, steam_local: local, steam_local_partial: partial, heroic, retry_unreadable, gate: env.gate }
 }
 
 impl Run<'_> {
@@ -201,7 +201,7 @@ impl Run<'_> {
         let public = if steam.is_none() { self.config.public_id.as_deref() } else { None };
         let (local, partial) = self.local_steam.take().unwrap_or_else(|| self.local_steam());
         let heroic = self.heroic.take().unwrap_or_else(|| self.heroic());
-        let env = library_env(self.env, steam.as_ref(), public, &local, partial, &heroic);
+        let env = library_env(self.env, steam.as_ref(), public, &local, partial, &heroic, self.scope.is_some());
         let update = update_library(&mut self.conn, &env, account, self.scope, self.config.steam_id.clone().filter(|_| self.config.linked)).map_err(|e| e.to_string())?;
         self.tell_counts(&update);
         self.update.absorb(update);
@@ -236,7 +236,7 @@ impl Run<'_> {
                 break;
             }
             let no_heroic = crate::heroic_library::HeroicLibrary::default();
-            let env = library_env(self.env, None, None, &[], false, &no_heroic);
+            let env = library_env(self.env, None, None, &[], false, &no_heroic, self.scope.is_some());
             let update = update_key_store(&mut self.conn, &env, store).map_err(|e| e.to_string())?;
             self.tell_counts(&update);
             self.update.absorb(update);
@@ -604,9 +604,6 @@ fn open_run<'a>(env: &'a SyncEnv<'a>, pc: Option<crate::installed_scan::Env>, sc
     }
     if !repo::connector_off(&conn, "steam") && scope.is_none_or(|s| s == Store::Steam) {
         steam_session(&mut config, env);
-    }
-    if let Some(store) = scope.filter(|s| *s != Store::Local && crate::store_unreadable::marked_now(env.data_dir, s.id())) {
-        return Err(moth_core::connector_state::cant_read_sentence(repo::language(&conn), store.name()));
     }
     let steam_off = repo::connector_off(&conn, "steam");
     if let Some(store @ (Store::Steam | Store::Gog | Store::Epic | Store::Itch | Store::Xbox)) = scope {

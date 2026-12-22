@@ -35,6 +35,8 @@ pub struct LibraryEnv<'a> {
     pub steam_local_partial: bool,
     /// What Heroic's own caches hold; stands in for a GOG or Epic that has no sign-in.
     pub heroic: &'a crate::heroic_library::HeroicLibrary,
+    /// True for an explicit single-store manual retry, which tries a store even when marked unreadable in this version.
+    pub retry_unreadable: bool,
     pub gate: &'a Gate,
 }
 
@@ -268,7 +270,7 @@ fn epic_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &s
 
 /// `Ok(None)` when the store is not connected. Local has no cloud library to read.
 pub fn fetch_store_library(env: &LibraryEnv, conn: &rusqlite::Connection, store_account: &str, store: Store) -> Result<Option<StoreLibrary>> {
-    if crate::repo::connector_off(conn, store.id()) || crate::store_unreadable::marked_now(env.data_dir, store.id()) {
+    if crate::repo::connector_off(conn, store.id()) || (!env.retry_unreadable && crate::store_unreadable::marked_now(env.data_dir, store.id())) {
         return Ok(None);
     }
     match store {
@@ -491,7 +493,7 @@ fn key_rows(read: &mut KeyRead, existing: &HashMap<String, OwnedGame>) -> Option
 /// failed or stopped read leaves the existing rows alone.
 pub fn update_key_store(conn: &mut rusqlite::Connection, env: &LibraryEnv, store: Store) -> Result<LibraryUpdate> {
     let mut update = LibraryUpdate::default();
-    if crate::repo::connector_off(conn, store.id()) || crate::store_unreadable::marked_now(env.data_dir, store.id()) {
+    if crate::repo::connector_off(conn, store.id()) || (!env.retry_unreadable && crate::store_unreadable::marked_now(env.data_dir, store.id())) {
         return Ok(update);
     }
     if !crate::secrets::present(&crate::key_connector::auth_path(env.data_dir, store))? {

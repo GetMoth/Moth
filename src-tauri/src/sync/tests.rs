@@ -427,7 +427,7 @@ fn a_cut_short_public_list_does_not_list_the_saved_games_it_never_reached() {
 }
 
 #[test]
-fn an_unreadable_answer_marks_the_store_until_the_app_version_changes() {
+fn an_unreadable_answer_skips_auto_sync_until_update_or_manual_retry() {
     use crate::store_unreadable::{mark, marked_in, marked_now};
     let w = world();
     let broken = serve(|target| if target.contains("GetOwnedGames") { (200, "<html>not a game list</html>".into()) } else { steam_answer(target) });
@@ -435,17 +435,20 @@ fn an_unreadable_answer_marks_the_store_until_the_app_version_changes() {
     let err = sync(&w, &broken.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap_err();
     assert!(marked_now(&w.data, "steam"), "an UnreadableAnswer marks the store: {err}");
     let before = asked(&broken);
-    let refused = sync(&w, &broken.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap_err();
-    assert_eq!(refused, "Can't read the game list from Steam. Moth needs an update.");
     let _ = sync(&w, &broken.base, &Gate::default(), None, &|_| {});
-    assert_eq!(asked(&broken), before, "the same version makes no call to it");
+    assert_eq!(asked(&broken), before, "a full sync makes no call to a marked store in the same version");
 
-    mark(&w.data, "steam", "0.0.1").unwrap();
     let good = steam();
     sync(&w, &good.base, &Gate::default(), Some(Store::Steam), &|_| {}).unwrap();
-    assert!(asked(&good) > 0, "a mark from another version is ignored");
-    assert!(!marked_in(&w.data, "steam", "0.0.1") && !marked_now(&w.data, "steam"), "a good sync clears it");
+    assert!(asked(&good) > 0, "an explicit single-store Try again retries in the same version");
+    assert!(!marked_now(&w.data, "steam"), "a good manual retry clears the mark");
     assert_eq!(sync_state(&w)["steam"].last_error, None);
+
+    mark(&w.data, "steam", "0.0.1").unwrap();
+    let good2 = steam();
+    sync(&w, &good2.base, &Gate::default(), None, &|_| {}).unwrap();
+    assert!(asked(&good2) > 0, "a mark from another version is ignored even in full sync");
+    assert!(!marked_in(&w.data, "steam", "0.0.1") && !marked_now(&w.data, "steam"), "a good sync clears it");
 }
 
 #[test]
@@ -461,7 +464,7 @@ fn a_key_that_sees_no_games_still_takes_hours_and_new_games_from_steams_files() 
     let local = [(10, "Ten", 700), (20, "Twenty", 30)].map(|(appid, name, minutes)| moth_core::installed::steam_local::LocalGame { appid, name: name.into(), minutes, last_played: None });
     let net = net(&stub.base);
     let connectors = crate::key_http::ConnectorNet { itch: stub.base.clone(), xbox: stub.base.clone(), timeout: Duration::from_secs(5) };
-    let env = LibraryEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, steam: Some((KEY, STEAM_ID)), steam_public: None, steam_local: &local, steam_local_partial: false, heroic: &Default::default(), gate: &Gate::default() };
+    let env = LibraryEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, steam: Some((KEY, STEAM_ID)), steam_public: None, steam_local: &local, steam_local_partial: false, heroic: &Default::default(), retry_unreadable: false, gate: &Gate::default() };
     let update = update_library(&mut conn, &env, STEAM_ID, Some(Store::Steam), None).unwrap();
     assert_eq!(update.failures.len(), 1, "the key's trouble is still reported");
     let rows = repo::load_owned_games(&conn, STEAM_ID).unwrap();
@@ -481,7 +484,7 @@ fn a_shared_pcs_partial_read_keeps_the_games_already_saved() {
     let local = [(10, "Ten", 100), (20, "Twenty", 30)].map(|(appid, name, minutes)| moth_core::installed::steam_local::LocalGame { appid, name: name.into(), minutes, last_played: None });
     let net = net("http://127.0.0.1:9");
     let connectors = crate::key_http::ConnectorNet { itch: String::new(), xbox: String::new(), timeout: Duration::from_secs(5) };
-    let env = LibraryEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, steam: None, steam_public: None, steam_local: &local, steam_local_partial: true, heroic: &Default::default(), gate: &Gate::default() };
+    let env = LibraryEnv { repo_root: &w.repo, data_dir: &w.data, net: &net, connectors: &connectors, steam: None, steam_public: None, steam_local: &local, steam_local_partial: true, heroic: &Default::default(), retry_unreadable: false, gate: &Gate::default() };
     update_library(&mut conn, &env, STEAM_ID, Some(Store::Steam), None).unwrap();
     let rows = repo::load_owned_games(&conn, STEAM_ID).unwrap();
     assert_eq!((rows["10"].playtime_minutes, rows["20"].playtime_minutes, rows["40"].playtime_minutes), (500, 30, 0));

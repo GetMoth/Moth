@@ -7,7 +7,7 @@ use rusqlite::Connection;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
-use super::{auth_path, b64url, bucket, load_row, random, running, save_row, switch_on, sync_one_recorded, Claim, Ctx, Net, NintendoLogin, APP_VERSION};
+use super::{auth_path, b64url, bucket, load_row, random, running, save_row, switch_on, sync_one_recorded, Claim, Ctx, Net, NintendoLogin};
 use crate::commands::AppState;
 use crate::ipc::{IpcError, IpcResult};
 use crate::repo;
@@ -163,10 +163,6 @@ fn sync_experimental_blocking(app: AppHandle, id: String) -> IpcResult<Experimen
     wiping.check()?;
     let mut conn = state.open()?;
     require_on(&conn, c)?;
-    let row = load_row(&conn, c).map_err(|e| e.to_string())?;
-    if !unofficial::may_sync(row.broken_in.as_deref(), APP_VERSION) {
-        return Ok(ExperimentalChange { view: view(&conn)?, toast: Some(unofficial::stopped_working(repo::language(&conn), c)) });
-    }
     let outcome = sync_one_recorded(&mut conn, &state.data_dir, c, &Ctx { net: &Net::live(), wiping: &wiping, now: Utc::now() });
     let toast = match &outcome {
         Ok(n) => unofficial::synced_toast(repo::language(&conn), c, *n),

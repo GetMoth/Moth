@@ -1,4 +1,4 @@
-use moth_core::data_changed::{DataArea, DataChanged};
+use moth_core::data_changed::{DataArea, DataChanged, DataNotice};
 use tauri::Emitter;
 
 static APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
@@ -6,6 +6,7 @@ static APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
 #[cfg(test)]
 thread_local! {
     static HEARD: std::cell::RefCell<Vec<Vec<DataArea>>> = const { std::cell::RefCell::new(Vec::new()) };
+    static HEARD_NOTICES: std::cell::RefCell<Vec<DataNotice>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 pub fn install(app: &tauri::AppHandle) {
@@ -19,13 +20,26 @@ pub fn app() -> Option<tauri::AppHandle> {
 
 /// Tells the page which areas a background pass changed. Nothing is sent for an empty list.
 pub fn announce(areas: Vec<DataArea>) {
-    if areas.is_empty() {
+    announce_with(areas, Vec::new());
+}
+
+/// Tells the page which areas changed and any background notices (such as auto-merged identical sessions).
+pub fn announce_with(areas: Vec<DataArea>, notices: Vec<DataNotice>) {
+    if areas.is_empty() && notices.is_empty() {
         return;
     }
     #[cfg(test)]
-    HEARD.with(|h| h.borrow_mut().push(areas.clone()));
+    {
+        if !areas.is_empty() {
+            HEARD.with(|h| h.borrow_mut().push(areas.clone()));
+        }
+        if !notices.is_empty() {
+            HEARD_NOTICES.with(|h| h.borrow_mut().extend(notices.clone()));
+        }
+    }
     if let Some(app) = APP.get() {
-        let _ = app.emit(crate::events::DATA_CHANGED, DataChanged { areas });
+        let notices = (!notices.is_empty()).then_some(notices);
+        let _ = app.emit(crate::events::DATA_CHANGED, DataChanged { areas, notices });
         crate::phone_glance::nudge(app);
     }
 }
@@ -40,4 +54,9 @@ pub fn refill_covers() {
 #[cfg(test)]
 pub fn heard() -> Vec<Vec<DataArea>> {
     HEARD.with(|h| std::mem::take(&mut *h.borrow_mut()))
+}
+
+#[cfg(test)]
+pub fn heard_notices() -> Vec<DataNotice> {
+    HEARD_NOTICES.with(|h| std::mem::take(&mut *h.borrow_mut()))
 }

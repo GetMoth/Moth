@@ -1577,23 +1577,57 @@ fn a_copy_of_the_data_does_not_publish_or_take_the_history_twice() {
 }
 
 #[test]
-fn two_devices_with_the_same_history_keep_both_and_ask_which_to_do() {
+fn identical_sessions_auto_merge_on_sync_with_undo_while_differing_twins_ask() {
+    let _ = crate::data_changed::heard_notices();
     let (a, b, dir) = (with_history(&[("730", "2026-09-01T20:00:00+02:00")]), with_history(&[("730", "2026-09-01T20:00:00+02:00")]), folder("prelog-twins"));
     for _ in 0..2 {
         sync_folder(&a, &dir, &key(1)).unwrap();
         sync_folder(&b, &dir, &key(1)).unwrap();
     }
-    assert_eq!((sessions(&a), sessions(&b)), (2, 2), "nothing is merged silently");
-    let waiting = crate::session_twins::pending(&a).unwrap();
-    assert_eq!(waiting.len(), 1);
-    crate::session_twins::resolve(&a, &waiting[0].members, crate::session_twins::TwinChoice::Merge, None).unwrap();
-    for _ in 0..2 {
-        sync_folder(&a, &dir, &key(1)).unwrap();
-        sync_folder(&b, &dir, &key(1)).unwrap();
-    }
-    assert_eq!((sessions(&a), sessions(&b)), (1, 1), "the other device follows the choice");
+    assert_eq!((sessions(&a), sessions(&b)), (1, 1), "identical twins auto-merged and converged across both devices");
+    assert!(crate::session_twins::pending(&a).unwrap().is_empty());
     assert!(crate::session_twins::pending(&b).unwrap().is_empty());
+    let notices = crate::data_changed::heard_notices();
+    assert!(!notices.is_empty(), "auto-merge emits a user-visible notice");
+
+    // Different games at the same start still wait for a human decision.
+    let (mut c, d, dir2) = (with_history(&[("730", "2026-09-02T20:00:00+02:00")]), with_history(&[("440", "2026-09-02T20:00:00+02:00")]), folder("prelog-twins-diff"));
+    for _ in 0..2 {
+        sync_folder(&c, &dir2, &key(2)).unwrap();
+        sync_folder(&d, &dir2, &key(2)).unwrap();
+    }
+    assert_eq!((sessions(&c), sessions(&d)), (2, 2), "different games are never merged automatically");
+    let waiting = crate::session_twins::pending(&c).unwrap();
+    assert_eq!(waiting.len(), 1);
+    crate::session_twins::resolve(&c, &waiting[0].members, crate::session_twins::TwinChoice::KeepBoth, None).unwrap();
+    for _ in 0..2 {
+        sync_folder(&c, &dir2, &key(2)).unwrap();
+        sync_folder(&d, &dir2, &key(2)).unwrap();
+    }
+    assert!(crate::session_twins::pending(&d).unwrap().is_empty());
+
+    // Undo of an auto-merge restores the reverted session and does not re-merge on subsequent syncs.
+    let mut e = with_history(&[("730", "2026-09-03T20:00:00+02:00")]);
+    let f = with_history(&[("730", "2026-09-03T20:00:00+02:00")]);
+    let dir3 = folder("prelog-twins-undo");
+    sync_folder(&e, &dir3, &key(3)).unwrap();
+    sync_folder(&f, &dir3, &key(3)).unwrap();
+    // f imported e's session and auto-merged; restore on f and sync back to e.
+    let reverted_id: String = f.query_row("SELECT target FROM event_log WHERE kind = 'reverted' LIMIT 1", [], |r| r.get(0)).unwrap();
+    let target = crate::session_events::parse_id(&reverted_id).unwrap();
+    let mut f = f;
+    crate::undo::apply(&mut f, crate::undo::UndoEntry::MergedTwins { targets: vec![target] }).unwrap();
+    assert_eq!(sessions(&f), 2, "undo restores the reverted twin");
+    for _ in 0..2 {
+        sync_folder(&f, &dir3, &key(3)).unwrap();
+        sync_folder(&e, &dir3, &key(3)).unwrap();
+    }
+    assert_eq!((sessions(&e), sessions(&f)), (2, 2), "undone pair stays kept across future syncs");
+    assert!(crate::session_twins::pending(&e).unwrap().is_empty());
+    let _ = (&mut c, &mut e);
     let _ = std::fs::remove_dir_all(dir);
+    let _ = std::fs::remove_dir_all(dir2);
+    let _ = std::fs::remove_dir_all(dir3);
 }
 
 #[test]

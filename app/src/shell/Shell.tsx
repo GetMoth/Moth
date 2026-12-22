@@ -58,6 +58,7 @@ import { ScreenBoundary } from "./ScreenBoundary";
 import "../styles/phone.css";
 import { usePhonePlatform } from "./usePhonePlatform";
 import { messageOf } from "../api/errors";
+import { useUndoToast } from "./useUndoable";
 import { t } from "../i18n/t";
 import { ThemeFx } from "../fx/PackEffect";
 import { useThemeSpec } from "../themes";
@@ -79,6 +80,18 @@ function useNavCommands() {
   useCommands("shell", commands);
 }
 
+function useDataNotices() {
+  const api = useApi();
+  const showUndo = useUndoToast();
+  useEffect(
+    () =>
+      api.onDataChanged((change) => {
+        for (const notice of change.notices ?? []) showUndo(notice.text, [notice.undo]);
+      }),
+    [api, showUndo],
+  );
+}
+
 const CommandPalette = lazyNamed(() => import("./CommandPalette"), "CommandPalette");
 
 /** A pack's sky across the top of every page (Polar's aurora). */
@@ -93,6 +106,7 @@ function Sky() {
 
 function ShellEffects() {
   useNavCommands();
+  useDataNotices();
   usePlacementInbox();
   useUnmatchedInbox();
   useChoiceInbox();

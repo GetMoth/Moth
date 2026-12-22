@@ -121,23 +121,68 @@ pub fn resolve(conn: &Connection, members: &[String], choice: TwinChoice, remove
     crate::db::write(conn, |conn| apply(conn, &members, choice, remove))
 }
 
-/// Merges every pair that looks identical (same game, place and length) in one transaction, and answers
-/// how many. Only ever run from the person's click; pairs that differ stay in the list.
-pub fn merge_identical(conn: &Connection) -> Result<usize> {
+/// Merges every pair that looks identical (same game, place and length) in one transaction, returning
+/// the `EventId` of each reverted duplicate so Undo can emit `Fact::Restored` without clearing `inbox_dismissed`.
+pub fn merge_identical_ids(conn: &Connection) -> Result<Vec<moth_core::events::EventId>> {
     let candidates = candidates(conn)?;
     let pairs: Vec<twins::Twins> = twins::find(&candidates, &decided(conn)?).into_iter().filter(|p| p.suggest_merge && p.same_game).collect();
+    if pairs.is_empty() {
+        return Ok(Vec::new());
+    }
     crate::db::write(conn, |conn| {
         let present = |id: &str| -> Result<bool> { Ok(conn.query_row("SELECT count(*) > 0 FROM sessions WHERE event_id = ?1", [id], |r| r.get(0))?) };
         let mut keys = vec![];
+        let mut removed = vec![];
         for pair in &pairs {
             if present(&pair.first)? && present(&pair.second)? {
+                let target = crate::session_events::parse_id(&pair.second)?;
                 remove_session(conn, &pair.second)?;
                 keys.push(twins::pair_key(&pair.first, &pair.second));
+                removed.push(target);
             }
         }
         repo::dismiss_inbox_items(conn, &repo::current_user(conn)?, &keys, &chrono::Local::now().to_rfc3339())?;
-        Ok(keys.len())
+        Ok(removed)
     })
+}
+
+/// Merges every pair that looks identical (same game, place and length) in one transaction, and answers
+/// how many. Pairs that differ stay in the list.
+pub fn merge_identical(conn: &Connection) -> Result<usize> {
+    merge_identical_ids(conn).map(|v| v.len())
+}
+
+/// Auto-merges identical twin sessions after a device sync pass; returns the localized toast sentence
+/// and the reverted `EventId`s for Undo when at least one pair was merged.
+pub fn auto_merge_after_sync(conn: &Connection) -> Result<Option<(String, Vec<moth_core::events::EventId>)>> {
+    let removed = merge_identical_ids(conn)?;
+    if removed.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some((twins::merged_all_sentence(repo::language(conn), removed.len()), removed)))
+}
+
+/// Restores twin sessions that were merged away using synced `Fact::Restored` events, leaving their
+/// `inbox_dismissed` pair keys in place so future syncs treat them as "Keep both" and never re-merge them.
+pub fn restore_merged(conn: &Connection, targets: &[moth_core::events::EventId]) -> Result<()> {
+    let restored = crate::db::write(conn, |conn| {
+        let mut restored = 0usize;
+        for target in targets {
+            let text = crate::session_events::id_text(target);
+            let exists: bool = conn.query_row("SELECT count(*) > 0 FROM sessions WHERE event_id = ?1", [&text], |r| r.get(0))?;
+            if exists {
+                continue;
+            }
+            crate::session_events::emit(conn, moth_core::events::Fact::Restored { target: target.clone() }, None)?;
+            crate::session_events::refresh(conn, target, None)?;
+            restored += 1;
+        }
+        Ok::<_, anyhow::Error>(restored)
+    })?;
+    if restored == 0 {
+        return Err(crate::undo::NothingToUndo.into());
+    }
+    Ok(())
 }
 
 #[tauri::command(async)]

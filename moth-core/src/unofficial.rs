@@ -550,11 +550,11 @@ mod tests {
     }
 
     #[test]
-    fn a_broken_connector_says_so_and_waits_for_an_app_update() {
+    fn a_broken_connector_says_so_and_offers_manual_try_again() {
         let broken = ConnectorIn { connected: true, games: 12, synced: Some("2 days ago".into()), broken_in: Some("0.4.0".into()), ..Default::default() };
         let r = &view(Lang::English, true, &[(Connector::PlayStation, broken)]).rows[0];
         assert_eq!(r.problem.as_deref(), Some("Can't read the game list from PlayStation. Moth needs an update."));
-        assert_eq!((r.line.state, r.line.text.as_str(), r.line.action.is_none()), (crate::connector_state::ConnectorState::Changed, "Can't read the game list from PlayStation", true), "the line says so too, with no Retry");
+        assert_eq!((r.line.state, r.line.text.as_str(), r.line.action.as_ref().map(|a| a.kind)), (crate::connector_state::ConnectorState::Changed, "Can't read the game list from PlayStation", Some(crate::connector_state::LineActionKind::TryAgain)), "the line offers manual Try again");
         assert_eq!(r.actions.iter().map(|a| a.kind).collect::<Vec<_>>(), [ConnectorAction::TurnOff, ConnectorAction::Disconnect], "no Sync until an update");
         assert_eq!(r.sub, "12 games · refreshed 2 days ago");
         assert!(!may_sync(Some("0.4.0"), "0.4.0") && may_sync(Some("0.4.0"), "0.4.1") && may_sync(None, "0.4.0"));

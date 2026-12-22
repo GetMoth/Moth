@@ -55,6 +55,8 @@ pub enum UndoEntry {
     SavedRewind { uuid: String, scope_key: String, before: Option<Box<crate::rewind_saved::Saved>> },
     /// A file import, game by game: its token takes back every game left, `{token}:{appid}` that one game.
     ImportedGames { uuid: String, games: Vec<crate::data_io::GameUndo> },
+    /// Identical twin sessions merged after sync: undo restores each reverted session via `Fact::Restored` while leaving the pair decided so it is not re-merged.
+    MergedTwins { targets: Vec<moth_core::events::EventId> },
     /// One user action that touched several kinds of storage; undone last-in first-out.
     Many(Vec<UndoEntry>),
 }
@@ -257,6 +259,7 @@ fn apply_ref(conn: &mut Connection, entry: &UndoEntry) -> Result<()> {
         UndoEntry::GameLocation { appid, before, after } => crate::installed_store::restore_location(conn, appid, before, after),
         UndoEntry::RemovedInstall { appid, removed } => crate::installed_store::restore_removed(conn, appid, removed),
         UndoEntry::SavedRewind { uuid, scope_key, before } => crate::rewind_saved::restore(conn, uuid, scope_key, before.as_deref()),
+        UndoEntry::MergedTwins { targets } => crate::session_twins::restore_merged(conn, targets),
         UndoEntry::Many(entries) => entries.iter().rev().try_for_each(|e| apply_ref(conn, e)),
     }
 }

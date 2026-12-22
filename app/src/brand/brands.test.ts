@@ -4,7 +4,7 @@ import { BEFORE_MOTH_BACKGROUND, BRANDS, brandColor, brandIdOf, brandInitial, br
 describe("brand map", () => {
   it("uses the ALIGNMENT 1.3 colours", () => {
     const want = { pc: "#ffb347", steam_deck: "#66c0f4", switch: "#f2716b", playstation: "#6b95f2", xbox: "#5dc21e", android: "#c9d2e3", google_play: "#c9d2e3", steam: "#66c0f4", gog: "#b07ce0", epic: "#e9e4f5", manual: "#6d6786", before_moth: "#c3aeff" };
-    for (const [id, c] of Object.entries(want)) expect(brandColor(id), id).toBe(id === "pc" ? `var(--brand-pc, ${c})` : id === "manual" ? `var(--brand-manual, ${c})` : c);
+    for (const [id, c] of Object.entries(want)) expect(brandColor(id), id).toBe(id === "pc" ? `var(--brand-pc, ${c})` : id === "epic" ? `var(--brand-epic, ${c})` : id === "manual" ? `var(--brand-manual, ${c})` : c);
     expect(BEFORE_MOTH_BACKGROUND).toBe("repeating-linear-gradient(135deg,rgba(195,174,255,.55) 0 3px,rgba(195,174,255,.15) 3px 7px)");
   });
 
