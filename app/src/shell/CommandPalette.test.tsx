@@ -115,4 +115,22 @@ describe("CommandPalette (G7)", () => {
     expect(within(dialog).queryByRole("button", { name: "Queue" })).toBeNull();
     expect(within(dialog).queryByRole("button", { name: "Log play" })).toBeNull();
   });
+
+  it("refetches the library when shell revision moves past the cached copy", async () => {
+    const base = fixtureApi();
+    const lib = await base.getLibraryView();
+    const getLibraryView = vi.fn(() => base.getLibraryView());
+    const { api, shell } = mount({ getLibraryView });
+    rememberView(api, VIEW_KEYS.library, lib, undefined, 0);
+
+    act(() => shell().bumpRevision());
+    act(() => shell().palette.show());
+    await screen.findByRole("dialog", { name: "Search and commands" });
+    await waitFor(() => expect(getLibraryView).toHaveBeenCalledTimes(1));
+
+    act(() => shell().palette.hide());
+    act(() => shell().palette.show());
+    await screen.findByRole("dialog", { name: "Search and commands" });
+    expect(getLibraryView).toHaveBeenCalledTimes(1);
+  });
 });

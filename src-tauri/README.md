@@ -2422,10 +2422,11 @@ The watcher sees processes whose command line sits under a configured games root
 to accumulate in `pending_matches.json`, read-modified-written by the watcher and nothing else; that file raced the
 inbox that now answers it, so it is two tables, additive in `schema_v20.rs`:
 
-- `pending_matches(key, name, example_cmdline, first_seen, last_seen, minutes_seen, run_start, run_end, run_minutes)`.
-  `minutes_seen` is the total over all runs; `run_*` is the latest unbroken run (a gap over `RUN_GAP_SECONDS`, 90 s,
-  starts a new one), which is what Add saves as a session. Earlier runs only count towards the total, and the inbox
-  line says so ("adding saves the latest run") rather than pretending otherwise.
+- `pending_matches(key, name, example_cmdline, first_seen, last_seen, minutes_seen, run_start, run_end, run_minutes)`
+  and `pending_match_runs(key, start, end, minutes)` (added in schema step 29).
+  `minutes_seen` is the total over all runs; `run_*` holds the latest unbroken run (a gap over `RUN_GAP_SECONDS`, 90 s,
+  starts a new one), while `pending_match_runs` keeps every run of at least a minute (capped at 200) so Add saves all of
+  them as sessions instead of dropping earlier runs.
 - `ignored_processes(key, ignored_at)`: remembered forever; the watcher skips these inside its transaction.
 - **Other accounts' processes** (Nenad, 2026-10-30). The watcher reads each process's owner (`sysinfo` `with_user`). Another account's process is not matched or recorded unless the Settings switch "Also track games run by other accounts" (`track_other_accounts`, off by default, this device only) is on, or its command line sits inside the folder of a `local:` game in `game_dirs` (one the person added from an unmatched question or by hand; folders found by a store scan do not count, so a library shared between accounts does not record another account's play). Unmatched sightings still look at every process, so a game another account runs under the games root is asked about (Add = yes and tracks it from then on, Ignore = no, remembered). Remote Play streamer detection follows the same switch. A process whose owner cannot be read counts as the person's own.
 - The key is the first path segment under the games root, spaces kept (`/games/Hollow Knight`); a program sitting directly in the root is cut at its first space, and a segment followed by a slash is cut at an argument flag (` -x`, a dash right after a space; ` - ` inside a folder name stays). A folder already known (Add, a registered program's folder) hides a process only when the folder is followed by a slash or the end, so `Hades II` is not hidden by `Hades`. Add also takes the hours it explains off a placed store-hours answer, like any other recorded play.
@@ -5934,7 +5935,7 @@ The apply path, like adoption, keeps a removed game this device has sessions for
 
 ## Schema version (`schema.rs`)
 
-The database file carries `PRAGMA user_version`. `schema::VERSION` is what this build writes (28).
+The database file carries `PRAGMA user_version`. `schema::VERSION` is what this build writes (30).
 `schema::migrate` is the only place the schema is assembled: step 1 is the old idempotent bundle
 (base `schema.sql`, `added_tables.sql`, the `ensure_column` additions, the v20 tables and the history
 moves), step 2 drops the retired `events`, `derivation_rule_versions`, `derivation_rules_meta` and
@@ -5946,7 +5947,7 @@ which a file already at version 26 never runs, so every library from 0.1.3 faile
 what is missing. It then refreshes the sessions whose events carry a label (`backfill_labels`): an older Moth keeps
 those fields in its log but had no columns for them. It also adds `unofficial_state.retry_at` (0.1.2),
 `sign_in_expired` (0.1.3) and `phone_dismissed`, which had been added to step 1 the same way: a library from before
-them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. `the_tables_change_only_together_with_the_version` fails when a table or column changes
+them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. Step 29 adds `pending_match_runs` and backfills active runs from `pending_matches`. Step 30 adds `hltb_times.hltb_id` and `hltb_times.checked_at` so HLTB refreshes can hit `/game/<id>` directly and track staleness. `the_tables_change_only_together_with_the_version` fails when a table or column changes
 without a new version.
 
 - A file whose version is above `VERSION` is a file a newer Moth made. `db::open` opens it with
@@ -6299,7 +6300,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `TRIED` | `auto_report.rs` | memory | reports tried |
 | `FILE_LOCK` | `auto_report.rs` | file | the report state file |
 | `BUDGET_LOCK` | `times_up.rs` | file | tonight's budget file |
-| `PLAN_REMINDER_LOCK` | `routines.rs` | memory | serialises checking and recording today's play reminder between the watcher and routines threads |
+| `PLAN_REMINDER_LOCK` | `routines.rs` | database, memory | serialises checking and recording today's play reminder and recent-toggle grace state between the watcher, routines and settings threads |
 | `HEALTH` | `watch_health.rs` | memory | watcher health |
 | `FLAGGED` | `needs_repair.rs` | memory | databases flagged for repair |
 | `FAILING_STEP` | `report_state.rs` | memory | the failing sync step |
@@ -7053,7 +7054,7 @@ The phone checks PlayStation, Nintendo and Xbox (the Microsoft-account connector
 - **No double counting.** Both devices write to the console event log, whose baselines decide what is new (`console_events.rs`, `events::console`), so two devices checking the same account in turn add each gain once.
 - **Credentials on the phone.** Each device signs in on its own; tokens never sync. On Android they are sealed files (`<connector>_auth.json.sealed`) under a key in the Android Keystore (`MothKeystore.kt`), opened in the background pass through JNI because the Tauri plugin is not there. The key has no user-authentication requirement, so the job can open it while the phone is locked, but not before the first unlock after a restart (Android keeps app storage closed until then and WorkManager waits too). PlayStation (paste the token) and Nintendo (paste the link) connect on the phone as on a computer.
 - **Desktop-only parts.** None in the sync path: network calls, the database, the console log, trophies and achievements files only. The Xbox sign-in uses a loopback listener and the browser (`xbox_live.rs`); on a phone Android may freeze Moth while the browser is in front, so that sign-in is unverified there (the connector is hidden until a Microsoft client id exists anyway). OpenXBL (`xbox.rs`) is a key connector of the store sync, not part of this pass.
-- **Not done.** No Wi-Fi-only or battery rule for the background checks (WorkManager's own limits apply); no "checked by this phone" note in Settings.
+- **Not done.** Background Drive sync checks for an active unmetered network (`UsageOutbox.isUnmetered`) before syncing; console checks still rely on WorkManager's own limits and there is no "checked by this phone" note in Settings.
 
 ## Licences after the key: packs, codes, renewal, sync (2026-11-14, `src/licence_upkeep.rs`, `src/licence_net.rs`, `src/licences.rs`)
 

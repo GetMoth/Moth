@@ -12,23 +12,26 @@ export type GameCommand = Command & { tile: LibraryTile };
 export function useGameTiles(): ReadonlyArray<LibraryTile> {
   const api = useApi();
   const { revision } = useShell();
-  const cached = cachedView<LibraryView>(api, VIEW_KEYS.library)?.view.tiles;
-  const [loaded, setLoaded] = useState<ReadonlyArray<LibraryTile>>([]);
+  const cached = cachedView<LibraryView>(api, VIEW_KEYS.library);
+  const fresh = cached !== null && (cached.revision !== undefined ? cached.revision === revision : revision === 0);
+  const [loaded, setLoaded] = useState<{ revision: number; tiles: ReadonlyArray<LibraryTile> } | null>(null);
   useEffect(() => {
-    if (cached) return;
+    if (fresh) return;
     let live = true;
     api.getLibraryView().then(
       (v) => {
-        rememberView(api, VIEW_KEYS.library, v);
-        if (live) setLoaded(v.tiles);
+        const current = cachedView<LibraryView>(api, VIEW_KEYS.library)?.revision;
+        if (current === undefined || current <= revision) rememberView(api, VIEW_KEYS.library, v, undefined, revision);
+        if (live) setLoaded({ revision, tiles: v.tiles });
       },
       () => undefined,
     );
     return () => {
       live = false;
     };
-  }, [api, revision, cached]);
-  return cached ?? loaded;
+  }, [api, revision, fresh]);
+  if (loaded && loaded.revision === revision) return loaded.tiles;
+  return cached?.view.tiles ?? loaded?.tiles ?? [];
 }
 
 export function gameCommands(tiles: ReadonlyArray<LibraryTile>, query: string, open: (appid: string) => void): GameCommand[] {

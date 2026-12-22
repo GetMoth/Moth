@@ -19,7 +19,7 @@ const POLL_MS = 10 * 60_000;
  */
 export function useUpdateInbox(): UpdateView["sync_strip"] {
   const api = useApi();
-  const { go, revision } = useShell();
+  const { go, revision, inbox: inboxPop } = useShell();
   const { openCount } = useOverlays();
   const toast = useToast();
   const retry = useRetryUpdate();
@@ -75,11 +75,11 @@ export function useUpdateInbox(): UpdateView["sync_strip"] {
         icon: "users-three",
         title: t("Moth's user count"),
         sub: t("Moth now counts its users."),
-        actions: [{ id: "choose", label: t("Choose"), icon: "users-three", primary: true, run: openCount }],
+        actions: [{ id: "choose", label: t("Choose"), icon: "users-three", primary: true, run: () => { inboxPop?.hide(); openCount(); } }],
       });
     }
     return out;
-  }, [inbox, countDue, go, later, retry, openCount]);
+  }, [inbox, countDue, go, later, retry, inboxPop, openCount]);
   useInboxItems("update", items);
   return view?.sync_strip ?? null;
 }

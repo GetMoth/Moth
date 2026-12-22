@@ -1,6 +1,6 @@
 import { forgetScroll } from "./scrollMemory";
 
-type Entry = { view: unknown; at: number };
+type Entry = { view: unknown; at: number; revision?: number };
 
 const caches = new WeakMap<object, Map<string, Entry>>();
 
@@ -14,9 +14,9 @@ function of(api: object): Map<string, Entry> {
 }
 
 /** The last view a screen showed, so coming back to it draws at once while a fresh one is fetched. */
-export function cachedView<T>(api: object, key: string): { view: T; at: number } | null {
+export function cachedView<T>(api: object, key: string): { view: T; at: number; revision?: number } | null {
   const hit = of(api).get(key);
-  return hit ? { view: hit.view as T, at: hit.at } : null;
+  return hit ? { view: hit.view as T, at: hit.at, revision: hit.revision } : null;
 }
 
 let stamp = 0;
@@ -31,8 +31,8 @@ function stampOf(api: object): Map<string, number> {
   return m;
 }
 
-export function rememberView(api: object, key: string, view: unknown, at: number = Date.now()): void {
-  of(api).set(key, { view, at });
+export function rememberView(api: object, key: string, view: unknown, at: number = Date.now(), revision?: number): void {
+  of(api).set(key, { view, at, revision });
   stampOf(api).set(key, ++stamp);
 }
 

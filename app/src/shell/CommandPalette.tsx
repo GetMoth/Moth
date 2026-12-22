@@ -67,8 +67,8 @@ export function PaletteView({ query, onQuery, items, index, onHover, onPick, inl
         <kbd>Esc</kbd>
       </div>
       <div className="m-sr-only" aria-live="polite">{tp(items.length, "{} result", "{} results")}</div>
-      <PaletteList id={listId} items={items} index={index} onHover={onHover} onPick={onPick} />
       {actions}
+      <PaletteList id={listId} items={items} index={index} onHover={onHover} onPick={onPick} />
     </div>
   );
 }
@@ -86,7 +86,7 @@ function ChosenGameActions({ tile, onPlay, onQueue, onLog }: { tile: LibraryTile
         <Button variant="primary" size="sm" icon="play" iconFill onClick={onPlay}>
           {t("Play")}
         </Button>
-        <Button variant="secondary" size="sm" icon={queued ? "check" : "list-plus"} aria-pressed={queued} onClick={onQueue}>
+        <Button variant="secondary" size="sm" icon={queued ? "check" : "list-plus"} aria-pressed={queued} aria-label={queued ? t("Remove from queue") : undefined} onClick={onQueue}>
           {tile.up_next_label ?? t("Queue")}
         </Button>
         <Button variant="secondary" size="sm" icon="clock-counter-clockwise" onClick={onLog}>
@@ -152,7 +152,7 @@ export function CommandPalette() {
         void api
           .setUpNext(chosen.appid, next)
           .then((change) => {
-            rememberView(api, VIEW_KEYS.library, change.library);
+            rememberView(api, VIEW_KEYS.library, change.library, undefined, shell.revision + 1);
             shell.bumpRevision();
             toast(change.toast, {
               undo: () =>

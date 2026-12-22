@@ -43,6 +43,7 @@ export function useGameCard(appid: string): CardData {
     async (run) => {
       await once(async () => {
         const done = await undoable(run);
+        if (done?.library) rememberView(api, VIEW_KEYS.library, done.library, undefined, revision + 1);
         if (done?.card) {
           applied.current = ++issued.current;
           rememberView(api, VIEW_KEYS.card(appid), done.card);
@@ -50,7 +51,7 @@ export function useGameCard(appid: string): CardData {
         }
       });
     },
-    [api, appid, undoable, once],
+    [api, appid, revision, undoable, once],
   );
 
   return { ...state, change };

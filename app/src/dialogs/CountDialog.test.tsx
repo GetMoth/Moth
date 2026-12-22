@@ -1,15 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ApiContext } from "../../api/context";
-import type { MothApi } from "../../api/MothApi";
-import { unavailableApi } from "../../api/unavailable";
-import { ToastProvider } from "../../components/Toast";
-import { ShellContext, type ShellApi } from "../../shell/context";
-import { FirstRunGateProvider } from "../../shell/FirstRunGateProvider";
-import { OverlayProvider } from "../../shell/overlays";
+import { ApiContext } from "../api/context";
+import type { MothApi } from "../api/MothApi";
+import { unavailableApi } from "../api/unavailable";
+import { ToastProvider } from "../components/Toast";
+import { ShellContext, type ShellApi } from "../shell/context";
+import { FirstRunGateProvider } from "../shell/FirstRunGateProvider";
+import { OverlayProvider } from "../shell/overlays";
 
-vi.mock("../firstrun/FirstRun", () => ({ FirstRun: () => <div data-testid="first-run" /> }));
+vi.mock("../screens/firstrun/FirstRun", () => ({ FirstRun: () => <div data-testid="first-run" /> }));
 
 function setup({ seen = false, countMe = true, firstRunDue = false }: { seen?: boolean; countMe?: boolean; firstRunDue?: boolean } = {}) {
   const bumpRevision = vi.fn();

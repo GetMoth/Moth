@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { useApi } from "../../api";
 import type { AboutSection } from "../../bindings/AboutSection";
 import type { ReleaseNotes } from "../../bindings/ReleaseNotes";
@@ -7,7 +7,7 @@ import { Button } from "../../components/Button";
 import { LoadFailed } from "../../components/LoadFailed";
 import { Switch } from "../../components/Switch";
 import { useToast } from "../../components/toast-context";
-import { useShell } from "../../shell/context";
+import { ShellContext } from "../../shell/context";
 import { messageOf } from "../../shell/useUndoable";
 import { WhatsNewDialog } from "../../shell/WhatsNewDialog";
 import { DeviceChip } from "./DeviceChip";
@@ -23,7 +23,8 @@ import { onInstallRequest, takeInstallRequest } from "../../shell/updateRetry";
 export function UpdateRows({ about }: { about: AboutSection }) {
   const api = useApi();
   const toast = useToast();
-  const { bumpRevision } = useShell();
+  const shell = useContext(ShellContext);
+  const revision = shell?.revision ?? 0;
   const [view, setView] = useState<UpdateView | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -46,7 +47,7 @@ export function UpdateRows({ about }: { about: AboutSection }) {
     return () => {
       live = false;
     };
-  }, [api, attempt]);
+  }, [api, attempt, revision]);
 
   const install = useCallback(() => {
     setConfirming(false);
@@ -104,7 +105,7 @@ export function UpdateRows({ about }: { about: AboutSection }) {
       .then(
         () => {
           setView((v) => (v ? { ...v, count_me: on, count_note_seen: true } : v));
-          bumpRevision();
+          shell?.bumpRevision();
         },
         (e: unknown) => toast(messageOf(e)),
       );
