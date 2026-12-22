@@ -1263,5 +1263,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "יוצר קוד חדש למכשיר הזה כך שמכשיר שאבד או הוסר לא יוכל להסתנכרן איתו יותר.",
  "Change this device's sync code?": "לשנות את קוד הסנכרון של המכשיר הזה?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "המכשיר הזה יקבל קוד חדש. שאר המכשירים שלך יפסיקו להסתנכרן איתו עד שתזין בהם את הקוד החדש.",
- "Done. Enter the new code on your other devices.": "בוצע. הזן את הקוד החדש במכשירים האחרים שלך."
+ "Done. Enter the new code on your other devices.": "בוצע. הזן את הקוד החדש במכשירים האחרים שלך.",
+ "Syncing with {}": "מסנכרן עם {}",
+ "I already use Moth": "כבר יש לי Moth",
+ "Open Moth": "פתיחת Moth",
+ "Syncing with your other device": "מסנכרן עם המכשיר השני שלך",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "עטיפות וזמן משחק מגיעים אחרי המשחקים. אפשר לפתוח את Moth עכשיו, הסנכרון ממשיך.",
+ "Sync didn't finish": "הסנכרון לא הסתיים",
+ "You can open Moth now. It keeps trying.": "אפשר לפתוח את Moth עכשיו. הוא ממשיך לנסות.",
+ "Waiting for {}": "ממתין ל-{}",
+ "Make sure Moth is open on {}.": "צריך לוודא ש-Moth פתוח ב-{}.",
+ "{} has no games yet. Import yours here and they show up on both.": "ב-{} אין עדיין משחקים. אפשר לייבא את שלך כאן והם יופיעו בשניהם."
 }

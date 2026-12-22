@@ -1279,5 +1279,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Pravi novi kod za ovaj uređaj kako izgubljen ili uklonjen uređaj više ne bi mogao da se sinhronizuje sa njim.",
  "Change this device's sync code?": "Promeniti kod za sinhronizaciju ovog uređaja?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Ovaj uređaj će dobiti novi kod. Tvoji drugi uređaji će prestati da se sinhronizuju sa njim dok na njima ne uneseš novi kod.",
- "Done. Enter the new code on your other devices.": "Gotovo. Unesi novi kod na svojim drugim uređajima."
+ "Done. Enter the new code on your other devices.": "Gotovo. Unesi novi kod na svojim drugim uređajima.",
+ "Syncing with {}": "Sinhronizacija sa uređajem {}",
+ "I already use Moth": "Već koristim Moth",
+ "Open Moth": "Otvori Moth",
+ "Syncing with your other device": "Sinhronizacija sa tvojim drugim uređajem",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Omoti i igranje stižu posle igara. Moth možeš da otvoriš odmah, sinhronizacija se nastavlja.",
+ "Sync didn't finish": "Sinhronizacija nije završena",
+ "You can open Moth now. It keeps trying.": "Moth možeš da otvoriš odmah. Nastaviće da pokušava.",
+ "Waiting for {}": "Čeka se uređaj {}",
+ "Make sure Moth is open on {}.": "Neka Moth bude otvoren na uređaju {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "Na uređaju {} još nema igara. Uvezi svoje ovde i pojaviće se na oba."
 }

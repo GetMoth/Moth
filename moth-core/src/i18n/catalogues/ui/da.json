@@ -1229,5 +1229,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Opretter en ny kode til denne enhed, så en mistet eller fjernet enhed ikke længere kan synkronisere med den.",
  "Change this device's sync code?": "Skift denne enheds synkroniseringskode?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Denne enhed får en ny kode. Dine andre enheder stopper med at synkronisere med den, indtil du indtaster den nye kode på dem.",
- "Done. Enter the new code on your other devices.": "Færdig. Indtast den nye kode på dine andre enheder."
+ "Done. Enter the new code on your other devices.": "Færdig. Indtast den nye kode på dine andre enheder.",
+ "Syncing with {}": "Synkroniserer med {}",
+ "I already use Moth": "Jeg bruger allerede Moth",
+ "Open Moth": "Åbn Moth",
+ "Syncing with your other device": "Synkroniserer med din anden enhed",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Covers og spilletid kommer efter spillene. Du kan åbne Moth nu, synkroniseringen kører videre.",
+ "Sync didn't finish": "Synkroniseringen blev ikke færdig",
+ "You can open Moth now. It keeps trying.": "Du kan åbne Moth nu. Den bliver ved med at prøve.",
+ "Waiting for {}": "Venter på {}",
+ "Make sure Moth is open on {}.": "Sørg for, at Moth er åben på {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "{} har ingen spil endnu. Importér dine her, så vises de på begge."
 }

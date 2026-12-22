@@ -1239,5 +1239,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Loob sellele seadmele uue koodi, et kadunud või eemaldatud seade ei saaks sellega enam sünkroonida.",
  "Change this device's sync code?": "Kas muuta selle seadme sünkroonimiskoodi?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "See seade saab uue koodi. Sinu teised seadmed ei sünkrooni sellega enam enne, kui sisestad neis uue koodi.",
- "Done. Enter the new code on your other devices.": "Valmis. Sisesta uus kood oma teistes seadmetes."
+ "Done. Enter the new code on your other devices.": "Valmis. Sisesta uus kood oma teistes seadmetes.",
+ "Syncing with {}": "Sünkroonimine seadmega {}",
+ "I already use Moth": "Ma juba kasutan Mothi",
+ "Open Moth": "Ava Moth",
+ "Syncing with your other device": "Sünkroonimine sinu teise seadmega",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Kaanepildid ja mängimine tulevad pärast mänge. Võid Mothi kohe avada, sünkroonimine käib edasi.",
+ "Sync didn't finish": "Sünkroonimine jäi pooleli",
+ "You can open Moth now. It keeps trying.": "Võid Mothi kohe avada. See proovib edasi.",
+ "Waiting for {}": "Ootan seadet {}",
+ "Make sure Moth is open on {}.": "Veendu, et Moth on seadmes {} avatud.",
+ "{} has no games yet. Import yours here and they show up on both.": "Seadmes {} pole veel mänge. Impordi oma mängud siin ja need ilmuvad mõlemas."
 }

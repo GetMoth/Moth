@@ -1201,5 +1201,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Tạo mã mới cho thiết bị này để thiết bị bị mất hoặc đã gỡ không thể đồng bộ với nó nữa.",
  "Change this device's sync code?": "Đổi mã đồng bộ của thiết bị này?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Thiết bị này sẽ có mã mới. Các thiết bị khác sẽ ngừng đồng bộ với nó cho đến khi bạn nhập mã mới trên chúng.",
- "Done. Enter the new code on your other devices.": "Xong. Nhập mã mới trên các thiết bị khác của bạn."
+ "Done. Enter the new code on your other devices.": "Xong. Nhập mã mới trên các thiết bị khác của bạn.",
+ "Syncing with {}": "Đang đồng bộ với {}",
+ "I already use Moth": "Tôi đã dùng Moth",
+ "Open Moth": "Mở Moth",
+ "Syncing with your other device": "Đang đồng bộ với thiết bị kia của bạn",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Ảnh bìa và lượt chơi đến sau các game. Bạn có thể mở Moth ngay, việc đồng bộ vẫn chạy.",
+ "Sync didn't finish": "Đồng bộ chưa hoàn tất",
+ "You can open Moth now. It keeps trying.": "Bạn có thể mở Moth ngay. Moth sẽ tiếp tục thử.",
+ "Waiting for {}": "Đang chờ {}",
+ "Make sure Moth is open on {}.": "Hãy chắc chắn Moth đang mở trên {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "{} chưa có game nào. Nhập game của bạn ở đây và chúng sẽ hiện trên cả hai."
 }

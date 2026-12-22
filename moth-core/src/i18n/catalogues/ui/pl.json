@@ -1307,5 +1307,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Tworzy nowy kod dla tego urządzenia, aby zgubione lub usunięte urządzenie nie mogło już się z nim synchronizować.",
  "Change this device's sync code?": "Zmienić kod synchronizacji tego urządzenia?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "To urządzenie otrzyma nowy kod. Pozostałe urządzenia przestaną się z nim synchronizować, dopóki nie wpiszesz na nich nowego kodu.",
- "Done. Enter the new code on your other devices.": "Gotowe. Wpisz nowy kod na pozostałych urządzeniach."
+ "Done. Enter the new code on your other devices.": "Gotowe. Wpisz nowy kod na pozostałych urządzeniach.",
+ "Syncing with {}": "Synchronizowanie z urządzeniem {}",
+ "I already use Moth": "Używam już Moth",
+ "Open Moth": "Otwórz Moth",
+ "Syncing with your other device": "Synchronizowanie z drugim urządzeniem",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Okładki i czas gry przyjdą po grach. Możesz już otworzyć Moth, synchronizacja trwa.",
+ "Sync didn't finish": "Synchronizacja nie została ukończona",
+ "You can open Moth now. It keeps trying.": "Możesz już otworzyć Moth. Będzie próbować dalej.",
+ "Waiting for {}": "Czekanie na urządzenie {}",
+ "Make sure Moth is open on {}.": "Upewnij się, że Moth jest otwarty na urządzeniu {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "Na urządzeniu {} nie ma jeszcze gier. Zaimportuj swoje tutaj, a pojawią się na obu."
 }

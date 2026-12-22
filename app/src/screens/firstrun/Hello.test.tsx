@@ -12,13 +12,13 @@ describe("Hello (desktop and Deck; the phone opens on Sync)", () => {
     const user = userEvent.setup();
     const copy = await fixtureApi().getFirstRunCopy();
     const onNext = vi.fn();
-    render(<Hello copy={copy} onNext={onNext} />);
+    render(<Hello copy={copy} onNext={onNext} onJoined={vi.fn()} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.hello.headline_top);
     await user.click(screen.getByRole("button", { name: copy.hello.primary }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it("offers 'Already use Moth on another device?' which opens the pairing flow", async () => {
+  it("offers 'I already use Moth', which opens the pairing flow", async () => {
     const user = userEvent.setup();
     const api = fixtureApi();
     const copy = await api.getFirstRunCopy();
@@ -26,12 +26,12 @@ describe("Hello (desktop and Deck; the phone opens on Sync)", () => {
       <ApiContext.Provider value={api}>
         <ToastProvider>
           <ShellProvider initialScreen="tonight">
-            <Hello copy={copy} onNext={vi.fn()} />
+            <Hello copy={copy} onNext={vi.fn()} onJoined={vi.fn()} />
           </ShellProvider>
         </ToastProvider>
       </ApiContext.Provider>,
     );
-    await user.click(screen.getByRole("button", { name: copy.profile.sync_lead }));
+    await user.click(screen.getByRole("button", { name: "I already use Moth" }));
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 });

@@ -1308,5 +1308,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Создаёт новый код для этого устройства, чтобы потерянное или удалённое устройство больше не могло с ним синхронизироваться.",
  "Change this device's sync code?": "Сменить код синхронизации этого устройства?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Это устройство получит новый код. Остальные устройства перестанут с ним синхронизироваться, пока вы не введёте на них новый код.",
- "Done. Enter the new code on your other devices.": "Готово. Введите новый код на остальных устройствах."
+ "Done. Enter the new code on your other devices.": "Готово. Введите новый код на остальных устройствах.",
+ "Syncing with {}": "Синхронизация с устройством {}",
+ "I already use Moth": "Я уже пользуюсь Moth",
+ "Open Moth": "Открыть Moth",
+ "Syncing with your other device": "Синхронизация с другим твоим устройством",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Обложки и игровое время придут после игр. Moth можно открыть уже сейчас, синхронизация идёт дальше.",
+ "Sync didn't finish": "Синхронизация не завершена",
+ "You can open Moth now. It keeps trying.": "Moth можно открыть уже сейчас. Попытки продолжатся.",
+ "Waiting for {}": "Ждём устройство {}",
+ "Make sure Moth is open on {}.": "Убедись, что Moth открыт на устройстве {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "На устройстве {} пока нет игр. Импортируй свои здесь, и они появятся на обоих."
 }

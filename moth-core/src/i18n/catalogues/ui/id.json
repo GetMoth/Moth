@@ -1201,5 +1201,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Membuat kode baru untuk perangkat ini agar perangkat yang hilang atau dihapus tidak bisa lagi bersinkronisasi dengannya.",
  "Change this device's sync code?": "Ubah kode sinkronisasi perangkat ini?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Perangkat ini akan mendapat kode baru. Perangkatmu yang lain akan berhenti bersinkronisasi dengannya sampai kamu memasukkan kode baru di sana.",
- "Done. Enter the new code on your other devices.": "Selesai. Masukkan kode baru di perangkatmu yang lain."
+ "Done. Enter the new code on your other devices.": "Selesai. Masukkan kode baru di perangkatmu yang lain.",
+ "Syncing with {}": "Menyinkronkan dengan {}",
+ "I already use Moth": "Aku sudah memakai Moth",
+ "Open Moth": "Buka Moth",
+ "Syncing with your other device": "Menyinkronkan dengan perangkat lainmu",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Sampul dan waktu main datang setelah game. Kamu bisa membuka Moth sekarang, sinkronisasi tetap berjalan.",
+ "Sync didn't finish": "Sinkronisasi tidak selesai",
+ "You can open Moth now. It keeps trying.": "Kamu bisa membuka Moth sekarang. Moth akan terus mencoba.",
+ "Waiting for {}": "Menunggu {}",
+ "Make sure Moth is open on {}.": "Pastikan Moth terbuka di {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "{} belum punya game. Impor game-mu di sini dan semuanya muncul di keduanya."
 }

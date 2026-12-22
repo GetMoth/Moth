@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { FirstRunCopy } from "../../bindings/FirstRunCopy";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
@@ -8,15 +8,16 @@ import { PairFlow } from "../pairing/PairFlow";
 import { Dots } from "./parts";
 import { useFocusOnEnter } from "./useLocalProfile";
 import { t } from "../../i18n/t";
+import "../../styles/firstrun-join.css";
 
-export type HelloProps = { copy: FirstRunCopy; onNext: () => void; onPaired?: () => void; onPairedDone?: () => void };
+/** `paired`: a device is paired already (setup was closed after pairing), so "I already use Moth" goes straight to its library. */
+export type HelloProps = { copy: FirstRunCopy; paired?: boolean; onNext: () => void; onJoined: () => void };
 
 /** Frame 1a: the headline, the one local-first line, and the Moth mark built by moths as the single moth effect. */
-export function Hello({ copy, onNext, onPaired, onPairedDone }: HelloProps) {
+export function Hello({ copy, paired = false, onNext, onJoined }: HelloProps) {
   const { hello } = copy;
   const primary = useFocusOnEnter<HTMLButtonElement>();
   const [pairing, setPairing] = useState(false);
-  const paired = useRef(false);
   return (
     <>
       <Dust n={46} />
@@ -43,8 +44,8 @@ export function Hello({ copy, onNext, onPaired, onPairedDone }: HelloProps) {
             {hello.primary}
             <Icon name="arrow-right" />
           </Button>
-          <Button variant="ghost" className="fr-quiet" icon="devices" onClick={() => setPairing(true)}>
-            {copy.profile.sync_lead}
+          <Button variant="secondary" className="fj-second" icon="devices" onClick={() => (paired ? onJoined() : setPairing(true))}>
+            {t("I already use Moth")}
           </Button>
         </div>
       </div>
@@ -54,21 +55,7 @@ export function Hello({ copy, onNext, onPaired, onPairedDone }: HelloProps) {
           <DotForm spec gap={6} across={72} label={t("The Moth logo, drawn with moths. Click to animate it.")} />
         </div>
       </div>
-      {pairing && (
-        <PairFlow
-          onPaired={() => {
-            paired.current = true;
-            onPaired?.();
-          }}
-          onClose={() => {
-            setPairing(false);
-            if (paired.current) {
-              paired.current = false;
-              onPairedDone?.();
-            }
-          }}
-        />
-      )}
+      {pairing && <PairFlow onPaired={onJoined} onClose={() => setPairing(false)} />}
     </>
   );
 }

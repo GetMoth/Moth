@@ -1274,5 +1274,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Izveido šai ierīcei jaunu kodu, lai pazaudēta vai noņemta ierīce vairs nevarētu ar to sinhronizēties.",
  "Change this device's sync code?": "Mainīt šīs ierīces sinhronizācijas kodu?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Šī ierīce saņems jaunu kodu. Tavas pārējās ierīces pārtrauks ar to sinhronizēties, līdz tajās ievadīsi jauno kodu.",
- "Done. Enter the new code on your other devices.": "Gatavs. Ievadi jauno kodu pārējās ierīcēs."
+ "Done. Enter the new code on your other devices.": "Gatavs. Ievadi jauno kodu pārējās ierīcēs.",
+ "Syncing with {}": "Sinhronizē ar {}",
+ "I already use Moth": "Es jau lietoju Moth",
+ "Open Moth": "Atvērt Moth",
+ "Syncing with your other device": "Sinhronizē ar tavu otru ierīci",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Vāki un spēles laiks nāk pēc spēlēm. Vari atvērt Moth jau tagad, sinhronizēšana turpinās.",
+ "Sync didn't finish": "Sinhronizēšana netika pabeigta",
+ "You can open Moth now. It keeps trying.": "Vari atvērt Moth jau tagad. Tas turpina mēģināt.",
+ "Waiting for {}": "Gaida ierīci {}",
+ "Make sure Moth is open on {}.": "Pārliecinies, ka Moth ir atvērts ierīcē {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "Ierīcē {} vēl nav spēļu. Importē savas šeit, un tās parādīsies abās."
 }

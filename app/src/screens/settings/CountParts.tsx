@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Switch } from "../../components/Switch";
 import { useApi } from "../../api";
 import { t } from "../../i18n/t";
@@ -46,8 +46,8 @@ export function CountSwitchText({ open, onToggle }: { open: boolean; onToggle: (
   );
 }
 
-/** First run's last step: the count switch on one line. Turning it answers the count question; finishing setup with it shown answers it as it stands. */
-export function CountLine() {
+/** First run's last step: the count switch on one line. Turning it answers the count question; finishing setup with it shown answers it as it stands. `onShown` runs once the line is on screen. */
+export function CountLine({ onShown }: { onShown?: () => void }) {
   const api = useApi();
   const [on, setOn] = useState<boolean | null>(null);
   const [seeing, setSeeing] = useState(false);
@@ -58,6 +58,14 @@ export function CountLine() {
       live = false;
     };
   }, [api]);
+  const shown = on !== null;
+  const latest = useRef(onShown);
+  useEffect(() => {
+    latest.current = onShown;
+  });
+  useEffect(() => {
+    if (shown) latest.current?.();
+  }, [shown]);
   if (on === null) return null;
   const flip = (next: boolean) => void api.answerCount(next).then(() => setOn(next), () => undefined);
   return (

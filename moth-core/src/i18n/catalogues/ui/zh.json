@@ -1201,5 +1201,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "为此设备生成新同步码，使丢失或已移除的设备无法再与其同步。",
  "Change this device's sync code?": "更换此设备的同步码？",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "此设备将获得新的同步码。在其他设备上输入新同步码之前，它们将停止与此设备同步。",
- "Done. Enter the new code on your other devices.": "完成。请在你的其他设备上输入新同步码。"
+ "Done. Enter the new code on your other devices.": "完成。请在你的其他设备上输入新同步码。",
+ "Syncing with {}": "正在与 {} 同步",
+ "I already use Moth": "我已经在用 Moth",
+ "Open Moth": "打开 Moth",
+ "Syncing with your other device": "正在与你的另一台设备同步",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "封面和游玩记录会在游戏之后到来。现在就可以打开 Moth，同步不会中断。",
+ "Sync didn't finish": "同步未完成",
+ "You can open Moth now. It keeps trying.": "现在就可以打开 Moth，它会继续尝试。",
+ "Waiting for {}": "正在等待 {}",
+ "Make sure Moth is open on {}.": "请确保 {} 上的 Moth 已打开。",
+ "{} has no games yet. Import yours here and they show up on both.": "{} 上还没有游戏。在这里导入你的游戏，两台设备上都会显示。"
 }

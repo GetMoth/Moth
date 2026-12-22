@@ -1306,5 +1306,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Vytvoří pro toto zařízení nový kód, aby se s ním ztracené nebo odebrané zařízení už nemohlo synchronizovat.",
  "Change this device's sync code?": "Změnit synchronizační kód tohoto zařízení?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Toto zařízení dostane nový kód. Tvá ostatní zařízení se s ním přestanou synchronizovat, dokud na nich nezadáš nový kód.",
- "Done. Enter the new code on your other devices.": "Hotovo. Zadej nový kód na svých ostatních zařízeních."
+ "Done. Enter the new code on your other devices.": "Hotovo. Zadej nový kód na svých ostatních zařízeních.",
+ "Syncing with {}": "Synchronizace se zařízením {}",
+ "I already use Moth": "Moth už používám",
+ "Open Moth": "Otevřít Moth",
+ "Syncing with your other device": "Synchronizace s druhým zařízením",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Obaly a hraní dorazí po hrách. Moth můžeš otevřít hned, synchronizace běží dál.",
+ "Sync didn't finish": "Synchronizace se nedokončila",
+ "You can open Moth now. It keeps trying.": "Moth můžeš otevřít hned. Bude to zkoušet dál.",
+ "Waiting for {}": "Čekání na zařízení {}",
+ "Make sure Moth is open on {}.": "Ujisti se, že je Moth na zařízení {} otevřený.",
+ "{} has no games yet. Import yours here and they show up on both.": "Na zařízení {} zatím nejsou žádné hry. Importuj je tady a objeví se na obou."
 }

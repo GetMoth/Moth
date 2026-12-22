@@ -208,6 +208,9 @@ export function useFirstRun(onDone: () => void, phone = false) {
   /** The phone's Finish (and the Skip on its last step): no picks and no hours. */
   const finishPhone = useCallback(() => finish([], false, null, true), [finish]);
 
+  /** Open Moth after "I already use Moth": the hours and week start that came over stay. */
+  const finishJoined = useCallback((countShown: boolean) => finish([], false, null, countShown), [finish]);
+
   const skip = useCallback(async () => {
     try {
       await api.skipFirstRun();
@@ -224,5 +227,5 @@ export function useFirstRun(onDone: () => void, phone = false) {
   if (live && !lampSeen) setLampSeen(true);
   const lamp = view?.lamp && (view.lamp.state !== "done" || lampSeen) ? view.lamp : null;
 
-  return { loadError, retry, copy, view, step, steps, hidden, hide, evenings, setEvenings, busy, enter, go, connected, finish, finishPhone, skip, fail, reload, lamp, importing: scope !== null, retryImport };
+  return { loadError, retry, copy, view, step, steps, hidden, hide, evenings, setEvenings, busy, enter, go, connected, finish, finishPhone, finishJoined, skip, fail, reload, lamp, importing: scope !== null, retryImport };
 }

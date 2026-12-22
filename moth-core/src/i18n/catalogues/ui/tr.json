@@ -1229,5 +1229,15 @@
  "Makes a new code for this device so a lost or removed device can no longer sync with it.": "Kaybolan veya kaldırılan bir cihazın artık eşitleme yapamaması için bu cihaza yeni bir kod oluşturur.",
  "Change this device's sync code?": "Bu cihazın eşitleme kodu değiştirilsin mi?",
  "This device will get a new code. Your other devices will stop syncing with it until you enter the new code on them.": "Bu cihaz yeni bir kod alacak. Yeni kodu girene kadar diğer cihazların bu cihazla eşitlemeyi durduracak.",
- "Done. Enter the new code on your other devices.": "Tamam. Yeni kodu diğer cihazlarına gir."
+ "Done. Enter the new code on your other devices.": "Tamam. Yeni kodu diğer cihazlarına gir.",
+ "Syncing with {}": "{} ile eşitleniyor",
+ "I already use Moth": "Zaten Moth kullanıyorum",
+ "Open Moth": "Moth'u aç",
+ "Syncing with your other device": "Diğer cihazınla eşitleniyor",
+ "Covers and play come in after the games. You can open Moth now, it keeps syncing.": "Kapaklar ve oyun süresi oyunlardan sonra gelir. Moth'u şimdi açabilirsin, eşitleme sürüyor.",
+ "Sync didn't finish": "Eşitleme tamamlanmadı",
+ "You can open Moth now. It keeps trying.": "Moth'u şimdi açabilirsin. Denemeye devam eder.",
+ "Waiting for {}": "Beklenen cihaz: {}",
+ "Make sure Moth is open on {}.": "Moth'un şu cihazda açık olduğundan emin ol: {}.",
+ "{} has no games yet. Import yours here and they show up on both.": "Bu cihazda henüz oyun yok: {}. Oyunlarını buradan içe aktar, ikisinde de görünsün."
 }
