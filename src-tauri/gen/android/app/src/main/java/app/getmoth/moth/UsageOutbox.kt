@@ -5,7 +5,6 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Process
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -130,13 +129,12 @@ object UsageOutbox {
         return "INFO|usage|background read scheduled mapped=$mapped consoles=$consoles widgets=$widgets next_run_at_ms=$next"
     }
 
-    // True only when the active network is unmetered (e.g. Wi-Fi, not mobile data).
+    // True only when an active network is present and unmetered (e.g. Wi-Fi, including Wi-Fi behind a VPN).
     // Background network work (console checks, Drive/LAN sync, LAN playing probes) waits for this,
     // while offline work (usage reads, local folder sync, widget redraws, local playing line) always runs.
     fun isUnmetered(context: Context): Boolean = try {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
-        caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+        cm != null && cm.activeNetwork != null && !cm.isActiveNetworkMetered
     } catch (e: Exception) {
         false
     }

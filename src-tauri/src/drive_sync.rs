@@ -461,9 +461,15 @@ pub async fn drive_connect(app: tauri::AppHandle) -> IpcResult<crate::device_syn
 }
 
 #[tauri::command(async)]
-pub fn drive_disconnect(state: State<AppState>) -> IpcResult<crate::device_sync::SyncView> {
+pub fn drive_disconnect(app: tauri::AppHandle, state: State<AppState>) -> IpcResult<crate::device_sync::SyncView> {
     disconnect_account(&state.data_dir).map_err(|e| e.to_string())?;
+    crate::phone_glance::nudge(&app);
     Ok(crate::device_sync::view(&state)?)
+}
+
+fn run_connected_in(conn: &Connection, data_dir: &Path, stop: &dyn Fn() -> bool) -> Result<Option<Report>> {
+    let key = load_or_create_key(&data_dir.join("sync_key"))?;
+    Ok(Some(sync_drive_until(conn, &Google::new(data_dir)?, &key, stop)?))
 }
 
 pub(crate) fn run_if_connected_in(conn: &Connection, data_dir: &Path, stop: &dyn Fn() -> bool) -> Result<Option<Report>> {
@@ -475,16 +481,20 @@ pub(crate) fn run_if_connected_in(conn: &Connection, data_dir: &Path, stop: &dyn
         moth_core::secrets::SecretState::Locked(why) => return at(Err(anyhow!("the secret store is locked: {why}")), SyncStep::Reach, SyncReason::SignInNeeded, None),
         moth_core::secrets::SecretState::Present => {}
     }
-    let key = load_or_create_key(&data_dir.join("sync_key"))?;
-    Ok(Some(sync_drive_until(conn, &Google::new(data_dir)?, &key, stop)?))
+    run_connected_in(conn, data_dir, stop)
 }
 
 pub(crate) fn run_if_connected(state: &AppState, stop: &dyn Fn() -> bool) -> Result<Option<Report>> {
-    if !ENABLED || token_state(&state.data_dir) == moth_core::secrets::SecretState::Absent {
+    if !ENABLED {
         return Ok(None);
     }
+    match token_state(&state.data_dir) {
+        moth_core::secrets::SecretState::Absent => return Ok(None),
+        moth_core::secrets::SecretState::Locked(why) => return at(Err(anyhow!("the secret store is locked: {why}")), SyncStep::Reach, SyncReason::SignInNeeded, None),
+        moth_core::secrets::SecretState::Present => {}
+    }
     let conn = state.open().map_err(|e| anyhow!(e))?;
-    run_if_connected_in(&conn, &state.data_dir, stop)
+    run_connected_in(&conn, &state.data_dir, stop)
 }
 
 pub fn start(app: &tauri::AppHandle) {

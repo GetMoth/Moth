@@ -56,6 +56,12 @@ pub(crate) fn logs() -> Option<&'static Path> {
     LOGS.get().map(PathBuf::as_path)
 }
 
+/// Points problem recording at `logs_dir` in background jobs where `start` did not run.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) fn attach_logs(logs_dir: PathBuf) {
+    let _ = LOGS.set(logs_dir);
+}
+
 /// Adds one problem to `logs/problems.json`. Never fails the caller.
 pub fn record_in(logs_dir: &Path, kind: ProblemKind, message: &str, detail: Option<&str>) {
     let _one = WRITE.lock().unwrap_or_else(|p| p.into_inner());

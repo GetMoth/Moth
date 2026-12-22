@@ -111,7 +111,10 @@ impl Effects for AppEffects {
     fn paired(&self, peer: &Peer, ip: IpAddr, role: Role) -> String {
         let Some(state) = self.state() else { return peer.name.clone() };
         let name = match state.open().map_err(|e| anyhow::anyhow!(e)).and_then(|conn| settle(&conn, peer, ip)) {
-            Ok(name) => name,
+            Ok(name) => {
+                crate::phone_glance::nudge(&self.app);
+                name
+            }
             Err(e) => {
                 log::warn!("pairing could not be saved reason={}", moth_core::diag_log::value(&format!("{e:#}")));
                 peer.name.clone()

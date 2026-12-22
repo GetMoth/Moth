@@ -36,8 +36,9 @@ struct PassAnswer {
     /// The snapshot was written: Kotlin redraws the widgets.
     widget: bool,
     /// Whether the job still has work besides usage and the widget: the consoles
-    /// (`unofficial_connectors::background_wanted`) or the lines for other devices' games
-    /// (`playing_elsewhere::job_wanted`). Kotlin keeps it as `consoles`. `None` when this pass could not tell.
+    /// (`unofficial_connectors::background_wanted`), the lines for other devices' games
+    /// (`playing_elsewhere::job_wanted`), or device sync (`device_sync::background_wanted`).
+    /// Kotlin keeps it as `consoles`. `None` when this pass could not tell.
     consoles: Option<bool>,
 }
 
@@ -77,6 +78,9 @@ fn pass(dir: &Path, sealer: Option<JniSealer>, widgets: bool, unmetered: bool) -
     if crate::android_bridge::app_running() {
         out.log.push("INFO|consoles|background check left to the open app".into());
     } else {
+        if let Some(logs_dir) = crate::paths::logs_dir_for_data(dir) {
+            crate::problems::attach_logs(logs_dir);
+        }
         if let Some(sealer) = sealer {
             crate::secrets::set_sealer(Box::new(sealer));
         }
