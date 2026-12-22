@@ -107,14 +107,19 @@ pub(crate) fn import_chunks<T>(conn: &Connection, key: &SyncKey, device: &Device
 
 /// `import_chunks` with the time in seconds given, which a read failure is dated and reported by. A range
 /// held in several copies (Drive) is tried copy by copy; it only counts as unreadable when none reads. A chunk
-/// that was refused or could not be read is recorded only if no later chunk then holds its range.
+/// that was refused or could not be read is recorded only if no later chunk then holds its range, and a refused
+/// chunk overlapping a standing unreadable chunk waits until that file can be read.
 pub(crate) fn import_chunks_at<T>(conn: &Connection, key: &SyncKey, device: &DeviceId, chunks: Vec<(u64, u64, T)>, read: impl Fn(&T) -> Result<Vec<u8>, String>, report: &mut Report, now: i64) -> Result<()> {
-    let (refused, unread, held) = import_chunks_collect(conn, key, device, chunks, read, report, now)?;
-    for (first, last, _) in refused.iter().filter(|(_, last, _)| *last <= held) {
-        crate::problems::mark_fixed(moth_core::error_catalog::CatalogKind::UnreadableChunk, Some(&format!("events {first} to {last}:")));
+    let (all_refused, all_unread, held) = import_chunks_collect(conn, key, device, chunks, read, report, now)?;
+    clear_held_unreadable(conn, device, Some(held), now);
+    let (refused, unread) = moth_core::events::unreadable::standing(&all_refused, &all_unread, held);
+    for (first, last, _) in &all_refused {
+        if !refused.iter().any(|(f, l, _)| f == first && l == last) {
+            crate::problems::mark_fixed(moth_core::error_catalog::CatalogKind::UnreadableChunk, Some(&format!("events {first} to {last}:")));
+        }
     }
-    let (refused, unread) = moth_core::events::unreadable::standing(&refused, &unread, held);
     for (first, last, why) in &refused {
+        clear_unreadable(conn, device, *first, *last, now);
         record_refusal(*first, *last, why);
         report.note(SyncStep::Receive, SyncReason::FileDamaged, device);
     }
@@ -155,9 +160,9 @@ pub(super) fn import_chunks_collect<T>(conn: &Connection, key: &SyncKey, device:
                 continue;
             }
         };
-        clear_unreadable(conn, device, first, last, now);
         match take_chunk(conn, key, device, first, last, &bytes, report)? {
             Taken::Imported(imported) => {
+                clear_unreadable(conn, device, first, last, now);
                 if moth_core::events::sessions::owner_of(device.as_str()) != device.as_str() && imported.added > 0 {
                     log::info!("pre-log history taken stream={} events={}", moth_core::diag_log::short_id(device.as_str()), imported.added);
                 }
@@ -165,7 +170,10 @@ pub(super) fn import_chunks_collect<T>(conn: &Connection, key: &SyncKey, device:
                 have = last;
             }
             Taken::Refused(why) => refused.push((first, last, why)),
-            Taken::Paused => break,
+            Taken::Paused => {
+                clear_unreadable(conn, device, first, last, now);
+                break;
+            }
         }
     }
     report.applied += apply_pending_sets(conn)?;

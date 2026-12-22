@@ -1112,6 +1112,47 @@ fn a_range_a_later_code_took_over_leaves_no_standing_refusal_and_a_read_failure_
 }
 
 #[test]
+fn a_refused_chunk_next_to_an_overlapping_unreadable_chunk_reports_only_the_unreadable_file() {
+    let (a, b, dir) = (mem(), mem(), folder("refused-and-unread"));
+    manual(&a, "730", "2026-10-01T20:00:00+02:00");
+    sync_folder(&a, &dir, &key(1)).unwrap();
+    manual(&a, "440", "2026-10-02T20:00:00+02:00");
+    sync_folder(&a, &dir, &key(2)).unwrap();
+    let own = session_events::device_id(&a).unwrap();
+    let files = chunk_files(&devices_dir(&dir).join(own.as_str()));
+    assert_eq!(files.len(), 2);
+    // files[0] is the old-key chunk (refused under key(2)); files[1] is the wider new-key chunk, failing to read.
+    let read = |p: &PathBuf| if *p == files[1].2 { Err("sharing violation".to_string()) } else { read_capped(p).map_err(|e| e.to_string()) };
+    let t0 = 2_000_000_000;
+    let mut last_report = Report::default();
+    for step in 0..=6 {
+        let mut report = Report::default();
+        import_chunks_at(&b, &key(2), &own, files.clone(), read, &mut report, t0 + step * 600).unwrap();
+        assert!(!report.trouble.iter().any(|t| t.reason == SyncReason::FileDamaged), "no different-sync-code warning while an overlapping file is unreadable");
+        last_report = report;
+    }
+    assert!(last_report.trouble.iter().any(|t| t.reason == SyncReason::FileUnreadable), "the hour-long unreadable file is reported");
+    // Same range with two copies (Drive): copy 0 fails download, copy 1 is an old-key refused copy.
+    let c = mem();
+    let old_bytes = std::fs::read(&files[0].2).unwrap();
+    let copies = vec![(files[0].0, files[0].1, 0usize), (files[0].0, files[0].1, 1usize)];
+    let read_copy = |i: &usize| if *i == 0 { Err("500".to_string()) } else { Ok(old_bytes.clone()) };
+    for step in 0..=6 {
+        let mut report = Report::default();
+        import_chunks_at(&c, &key(2), &own, copies.clone(), read_copy, &mut report, t0 + step * 600).unwrap();
+        assert!(!report.trouble.iter().any(|t| t.reason == SyncReason::FileDamaged));
+        last_report = report;
+    }
+    assert!(last_report.trouble.iter().any(|t| t.reason == SyncReason::FileUnreadable), "refused copy did not reset the unreadable clock");
+    // Once all copies read cleanly and still fail to open, FileDamaged is reported and the unreadable state clears.
+    let mut report = Report::default();
+    import_chunks_at(&c, &key(2), &own, vec![(files[0].0, files[0].1, 1usize)], read_copy, &mut report, t0 + 4_200).unwrap();
+    assert!(report.trouble.iter().any(|t| t.reason == SyncReason::FileDamaged));
+    assert_eq!(install_number(&c, &unreadable_key(&own, files[0].0, files[0].1)), None);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn an_unreadable_earlier_chunk_still_holds_back_a_chunk_that_starts_after_it() {
     let (a, b, dir, files) = two_chunks_from_a();
     let own = session_events::device_id(&a).unwrap();

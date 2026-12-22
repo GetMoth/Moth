@@ -28,7 +28,10 @@ pub fn persistent(first_failed: i64, now: i64) -> bool {
 pub type Failed = (u64, u64, String);
 
 /// Which of a pass's refused and unreadable chunks still matter once the pass is over: a range that ends at or
-/// below `held` was taken by a later chunk (or was held already), so nothing is left to tell. Ranges appear once.
+/// below `held` was taken by a later chunk (or was held already), so nothing is left to tell. A refused range
+/// that overlaps a standing unreadable range is also held back until the unreadable file can be read: the
+/// unreadable file may be the replacement (new sync code or another copy) that supersedes it, so we don't raise
+/// a misleading "different sync code" warning alongside an unreadable-file warning. Ranges appear once.
 pub fn standing(refused: &[Failed], unread: &[Failed], held: u64) -> (Vec<Failed>, Vec<Failed>) {
     let keep = |list: &[Failed]| {
         let mut out: Vec<Failed> = Vec::new();
@@ -39,7 +42,12 @@ pub fn standing(refused: &[Failed], unread: &[Failed], held: u64) -> (Vec<Failed
         }
         out
     };
-    (keep(refused), keep(unread))
+    let unread = keep(unread);
+    let refused = keep(refused)
+        .into_iter()
+        .filter(|(first, last, _)| !unread.iter().any(|(u_first, u_last, _)| *first <= *u_last && *u_first <= *last))
+        .collect();
+    (refused, unread)
 }
 
 #[cfg(test)]
@@ -52,6 +60,15 @@ mod tests {
         let (refused, unread) = standing(&[f(1, 3), f(1, 3), f(7, 9)], &[f(4, 5), f(4, 5), f(1, 2)], 5);
         assert_eq!((refused, unread), (vec![f(7, 9)], vec![]));
         assert_eq!(standing(&[f(1, 3), f(1, 3)], &[], 0).0, vec![f(1, 3)]);
+    }
+
+    #[test]
+    fn a_refused_chunk_overlapping_a_standing_unreadable_chunk_is_held_back() {
+        let f = |a: u64, b: u64| (a, b, "why".to_string());
+        assert_eq!(standing(&[f(1, 3)], &[f(1, 5)], 0), (vec![], vec![f(1, 5)]), "wider unreadable replacement");
+        assert_eq!(standing(&[f(1, 5)], &[f(1, 5)], 0), (vec![], vec![f(1, 5)]), "same range, another copy unreadable");
+        assert_eq!(standing(&[f(1, 5)], &[f(1, 3)], 0), (vec![], vec![f(1, 3)]), "earlier unreadable chunk blocks later ones");
+        assert_eq!(standing(&[f(10, 12)], &[f(1, 3)], 0), (vec![f(10, 12)], vec![f(1, 3)]), "disjoint ranges stay separate");
     }
 
     #[test]

@@ -5539,7 +5539,7 @@ Files: `mod.rs` (`Report`, `StepError`/`at`, shared helpers and the re-exports c
   per device (`chunk_unreadable_reported:<device>`). The hour must be unbroken: each failure also stores its time
   (`chunk_unreadable_last:...`) and a failure more than ten minutes after the previous one starts the hour again
   (`unreadable::run_started`), so a file that fails now and then for days is not reported. The wording says the file could not be read, not that the sync code
-  differs. An extra, misleading "different sync code" record can still appear next to an unreadable-file record; it is parked. A successful read forgets the failure and, when it was the device's last, forgets the device's report stamp.
+  differs. A refused chunk that overlaps a standing unreadable chunk is held back in `unreadable::standing` (and any earlier `UnreadableChunk` for its range is marked fixed) until the unreadable file can be read, so no misleading "different sync code" record appears alongside an unreadable-file record. A successful read forgets the failure and, when it was the device's last, forgets the device's report stamp.
   The problem list groups by title, so every device's failures are one record: it is marked fixed only when no
   `chunk_unreadable:` key is left for any device; otherwise all report stamps are dropped so a device that still
   fails records the problem again on its next pass. Failures of chunks already held (taken over another
