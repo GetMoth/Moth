@@ -127,6 +127,10 @@ fn value_allowed(key: &str, allowed: &[&str], value: &str) -> bool {
     allowed.contains(&value) || (key == moth_core::star_nudge::STATE_KEY && moth_core::star_nudge::state_allowed(value))
 }
 
+pub fn setting_value_allowed(key: &str, value: &str) -> bool {
+    SETTINGS_VALUES.iter().any(|(k, allowed, _)| *k == key && value_allowed(k, allowed, value))
+}
+
 pub fn load_settings_values(conn: &Connection, uuid: &str) -> Result<HashMap<String, String>> {
     let rows: HashMap<String, String> = read_pairs(conn, "SELECT key, value FROM settings_values WHERE uuid = ?1", uuid, "settings_values")?.into_iter().collect();
     Ok(SETTINGS_VALUES

@@ -18,13 +18,60 @@ pub const SYNC_EVERY_HOURS: i64 = 6;
 const FIRST_CHECK: Duration = Duration::from_secs(90);
 const CHECK_EVERY: Duration = Duration::from_secs(30 * 60);
 
-static PLAN_REMINDER_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+/// Earliest local hour at which a scheduled day's play reminder may pop, so late-night play past
+/// midnight doesn't chime at 00:00.
+const PLAN_REMINDER_START_HOUR: u32 = 9;
+/// Grace window after the person toggles a reminder for today so it doesn't pop seconds later.
+const FRESH_REMINDER_DELAY: Duration = Duration::from_secs(30 * 60);
+
+static PLAN_REMINDER_LOCK: std::sync::Mutex<Option<std::collections::HashMap<(String, String), std::time::Instant>>> = std::sync::Mutex::new(None);
+
+/// Holds off firing a brand-new reminder for `(day, appid)` briefly when toggled on the same day.
+pub(crate) fn note_plan_reminder_set(day: &str, appid: &str) {
+    let mut guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let map = guard.get_or_insert_with(std::collections::HashMap::new);
+    let now = std::time::Instant::now();
+    map.retain(|_, at| now.saturating_duration_since(*at) < FRESH_REMINDER_DELAY);
+    map.insert((day.to_string(), appid.to_string()), now);
+}
+
+fn copy_family(conn: &rusqlite::Connection, appid: &str) -> anyhow::Result<Vec<String>> {
+    let identities = crate::repo::load_identities(conn)?;
+    let resolve = |start: &str| -> String {
+        let mut cur = start;
+        let mut seen = std::collections::HashSet::new();
+        while let Some(next) = identities.get(cur) {
+            if !seen.insert(cur) {
+                break;
+            }
+            cur = next.as_str();
+        }
+        cur.to_string()
+    };
+    let root = resolve(appid);
+    let mut family = vec![root.clone()];
+    for alias in identities.keys() {
+        if alias != &root && resolve(alias) == root {
+            family.push(alias.clone());
+        }
+    }
+    if !family.iter().any(|id| id == appid) {
+        family.push(appid.to_string());
+    }
+    Ok(family)
+}
 
 /// The play-reminder notification due on local `today`, if any. Records it in `notification_log`
 /// before returning so it fires at most once per `(today, appid)`.
 pub(crate) fn due_plan_reminder<Tz: chrono::TimeZone>(conn: &rusqlite::Connection, today: &str, now_rfc3339: &str, tz: &Tz) -> anyhow::Result<Option<(String, String)>> {
+    use chrono::Timelike;
     use rusqlite::OptionalExtension;
-    let _guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let today_date = chrono::NaiveDate::parse_from_str(today, "%Y-%m-%d")?;
+    let now_local = chrono::DateTime::parse_from_rfc3339(now_rfc3339)?.with_timezone(tz);
+    if now_local.hour() < PLAN_REMINDER_START_HOUR {
+        return Ok(None);
+    }
+    let mut guard = PLAN_REMINDER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let uuid = crate::repo::current_user(conn)?;
     let Some(appid): Option<String> = conn
         .query_row("SELECT appid FROM plan_reminders WHERE uuid = ?1 AND day = ?2", rusqlite::params![uuid, today], |r| r.get(0))
@@ -32,6 +79,13 @@ pub(crate) fn due_plan_reminder<Tz: chrono::TimeZone>(conn: &rusqlite::Connectio
     else {
         return Ok(None);
     };
+    if let Some(map) = guard.as_mut() {
+        let now_inst = std::time::Instant::now();
+        map.retain(|_, at| now_inst.saturating_duration_since(*at) < FRESH_REMINDER_DELAY);
+        if map.contains_key(&(today.to_string(), appid.clone())) {
+            return Ok(None);
+        }
+    }
     let kind = format!("plan_reminder:{today}:{appid}");
     if crate::repo::notification_exists(conn, &uuid, &kind)? {
         return Ok(None);
@@ -39,13 +93,18 @@ pub(crate) fn due_plan_reminder<Tz: chrono::TimeZone>(conn: &rusqlite::Connectio
     if !crate::repo::load_settings_toggles(conn, &uuid)?.get(REMINDER_TOGGLE_KEY).copied().unwrap_or(false) {
         return Ok(None);
     }
-    if crate::live::read_state(conn)?.live.as_ref().is_some_and(|l| l.appid == appid) {
+    let family = copy_family(conn, &appid)?;
+    if crate::live::read_state(conn)?.live.as_ref().is_some_and(|l| family.iter().any(|id| id == &l.appid)) {
         return Ok(None);
     }
-    let already_played = crate::repo::sessions_of_games(conn, std::slice::from_ref(&appid))?
+    let already_played = crate::repo::sessions_of_games(conn, &family)?
         .into_iter()
         .filter_map(|row| row.try_domain_in(tz))
-        .any(|s| s.start.date_naive().to_string() == today);
+        .any(|s| {
+            let start_day = s.start.date_naive();
+            let end_day = s.end.map(|e| e.date_naive()).unwrap_or(start_day);
+            start_day == today_date || end_day == today_date || (start_day < today_date && end_day > today_date)
+        });
     if already_played {
         return Ok(None);
     }
@@ -366,5 +425,44 @@ mod tests {
             due_plan_reminder(&conn, "2026-10-15", "2026-10-15T19:30:00Z", &chrono::Utc).unwrap(),
             Some(("Night reminder".into(), "Celeste today".into()))
         );
+    }
+
+    #[test]
+    fn plan_reminder_respects_morning_gate_midnight_sessions_linked_copies_and_fresh_toggles() {
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        let uuid = crate::repo::current_user(&conn).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes) VALUES ('s', '1145360', 'Hades', 0)", []).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes) VALUES ('g', 'gog:hades', 'Hades', 0)", []).unwrap();
+        crate::set_events::put_identity(&conn, "gog:hades", Some("1145360")).unwrap();
+
+        let mut prefs = crate::repo::load_prefs(&conn, &uuid).unwrap();
+        prefs.plan_reminders.insert("2026-10-15".into(), "1145360".into());
+        crate::repo::save_prefs(&conn, &uuid, &prefs).unwrap();
+
+        // Before 09:00 local stays quiet without recording.
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T00:05:00Z", &chrono::Utc).unwrap(), None);
+
+        // Freshly toggled reminder for today waits briefly.
+        note_plan_reminder_set("2026-10-15", "1145360");
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None);
+        if let Some(map) = PLAN_REMINDER_LOCK.lock().unwrap().as_mut() {
+            map.clear();
+        }
+
+        // Playing a linked copy suppresses the reminder.
+        crate::live::with_state(&conn, |s| s.start_timer("gog:hades", at("2026-10-15T17:30:00Z"), "s1".into())).unwrap();
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None);
+        crate::live::with_state(&conn, |s| {
+            s.live = None;
+        })
+        .unwrap();
+
+        // A midnight-spanning session on a linked copy that ended today suppresses the reminder.
+        crate::repo::append_tracked_session(
+            &conn,
+            &crate::repo::TrackedSession { appid: "gog:hades", start: "2026-10-14T23:30:00Z", end: "2026-10-15T00:45:00Z", minutes: 75.0, flagged: false, note: None, device: None, recovered: false },
+        )
+        .unwrap();
+        assert_eq!(due_plan_reminder(&conn, "2026-10-15", "2026-10-15T18:00:00Z", &chrono::Utc).unwrap(), None);
     }
 }

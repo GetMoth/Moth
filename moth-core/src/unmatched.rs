@@ -15,6 +15,9 @@ pub const MIN_ASK_MINUTES: f64 = 5.0;
 pub const MAX_ASKED: usize = 8;
 pub const NAME_CAP: usize = 120;
 pub const HIT_LIMIT: usize = 8;
+/// Cap on distinct runs kept per unmatched program, keeping the newest.
+pub const MAX_RUNS: usize = 200;
+const MIN_RETAINED_RUN_MINUTES: f64 = 1.0;
 
 /// One unbroken run of an unmatched program.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -56,26 +59,32 @@ pub fn advance(prev: Option<&Sighting>, key: &str, cmdline: &str, now: DateTime<
             runs: vec![Run { start: now, end: poll_end, minutes: poll_minutes }],
         };
     };
-    let continues = (now - p.last_seen).num_seconds() <= RUN_GAP_SECONDS;
+    let continues = now >= p.last_seen && (now - p.last_seen).num_seconds() <= RUN_GAP_SECONDS;
     let mut runs = p.runs.clone();
     if runs.is_empty() && p.run_minutes > 0.0 {
         runs.push(Run { start: p.run_start, end: p.run_end, minutes: p.run_minutes });
     }
+    let run_end = if continues { p.run_end.max(poll_end) } else { poll_end };
     if continues {
         if let Some(last) = runs.last_mut() {
-            last.end = poll_end;
+            last.end = last.end.max(poll_end);
             last.minutes += poll_minutes;
         } else {
-            runs.push(Run { start: p.run_start, end: poll_end, minutes: p.run_minutes + poll_minutes });
+            runs.push(Run { start: p.run_start, end: run_end, minutes: p.run_minutes + poll_minutes });
         }
     } else {
+        runs.retain(|r| r.minutes + 1e-6 >= MIN_RETAINED_RUN_MINUTES && r.end > r.start);
         runs.push(Run { start: now, end: poll_end, minutes: poll_minutes });
+        if runs.len() > MAX_RUNS {
+            let excess = runs.len() - MAX_RUNS;
+            runs.drain(..excess);
+        }
     }
     Sighting {
         last_seen: now,
         minutes_seen: p.minutes_seen + poll_minutes,
         run_start: if continues { p.run_start } else { now },
-        run_end: poll_end,
+        run_end,
         run_minutes: if continues { p.run_minutes + poll_minutes } else { poll_minutes },
         runs,
         ..p.clone()
@@ -243,11 +252,14 @@ mod tests {
     #[test]
     fn a_long_gap_starts_a_new_run_and_keeps_every_run() {
         let t0 = at("2026-10-14T20:00:00Z");
-        let first = advance(None, "/g/x", "x", t0, POLL);
+        let mut first = advance(None, "/g/x", "x", t0, POLL);
+        for i in 1..6 {
+            first = advance(Some(&first), "/g/x", "x", t0 + Duration::seconds(10 * i), POLL);
+        }
         let later = t0 + Duration::hours(3);
         let s = advance(Some(&first), "/g/x", "other", later, POLL);
         assert_eq!((s.run_start, s.first_seen, s.example_cmdline.as_str()), (later, t0, "x"));
-        assert!((s.run_minutes - POLL).abs() < 1e-9 && (s.minutes_seen - 2.0 * POLL).abs() < 1e-9);
+        assert!((s.run_minutes - POLL).abs() < 1e-9 && (s.minutes_seen - (1.0 + POLL)).abs() < 1e-9);
         assert_eq!(s.runs.len(), 2);
         assert_eq!((s.runs[0].start, s.runs[1].start), (t0, later));
     }
@@ -298,6 +310,22 @@ mod tests {
         assert_eq!(added_toast(Lang::English, "Hades", Some(90.0)), "Added Hades and saved 1h 30m of play.");
         assert_eq!(added_toast(Lang::English, "Hades", None), "Added Hades. Moth will record it from now on.");
         assert_eq!(ignored_toast(Lang::English, "Hades"), "Ignoring Hades.");
+    }
+
+    #[test]
+    fn advance_guards_backward_clock_jumps_prunes_short_runs_and_caps_run_count() {
+        let t0 = DateTime::parse_from_rfc3339("2026-10-15T12:00:00Z").unwrap().with_timezone(&Utc);
+        let s1 = advance(None, "/g/Game", "game.exe", t0, 0.2);
+        // A backward clock jump starts a new run rather than pulling last.end backward, and prunes the 0.2m prior flicker.
+        let s2 = advance(Some(&s1), "/g/Game", "game.exe", t0 - Duration::seconds(30), 2.0);
+        assert_eq!(s2.runs.len(), 1);
+        assert!(s2.runs[0].end > s2.runs[0].start);
+        let mut s = s2;
+        for i in 1..=(MAX_RUNS + 10) {
+            let t = t0 + Duration::minutes((i as i64) * 10);
+            s = advance(Some(&s), "/g/Game", "game.exe", t, 2.0);
+        }
+        assert_eq!(s.runs.len(), MAX_RUNS);
     }
 
     #[test]

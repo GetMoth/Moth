@@ -138,14 +138,24 @@ impl<'a> Discovery<'a> {
         self.gate.check().is_err() || self.scripts_left == 0 || self.bytes_left == 0
     }
 
-    /// The next script's text, `None` when it failed; `Err` once a cap or Cancel ends the discovery.
+    /// The next script's text, `None` when it failed; `Err` once a cap, rate limit, bot check or Cancel ends the discovery.
     fn script(&mut self, client: &reqwest::blocking::Client, url: &str, base: &str) -> Result<Option<String>, ()> {
         if self.ended() {
             return Err(());
         }
         self.scripts_left -= 1;
         let Ok(resp) = client.get(url).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send() else { return Ok(None) };
+        if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+            self.rate_limited = Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS));
+            return Err(());
+        }
         if !resp.status().is_success() {
+            if let Ok(html) = crate::bounded::text(resp, crate::bounded::PAGE) {
+                if is_bot_check(&html) {
+                    self.bot_check = true;
+                    return Err(());
+                }
+            }
             return Ok(None);
         }
         let cap = self.bytes_left.min(crate::bounded::PAGE);
@@ -180,6 +190,11 @@ fn discover_search_endpoint(client: &reqwest::blocking::Client, base: &str, disc
         return None;
     }
     if !resp.status().is_success() {
+        if let Ok(html) = crate::bounded::text(resp, crate::bounded::PAGE) {
+            if is_bot_check(&html) {
+                discovery.bot_check = true;
+            }
+        }
         return None;
     }
     let html = crate::bounded::text(resp, crate::bounded::PAGE).ok()?;
@@ -235,7 +250,16 @@ fn fetch_auth_token(client: &reqwest::blocking::Client, base: &str, search_url: 
     let url = format!("{base}{path}/init");
     let timestamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis().to_string();
     let resp = client.get(&url).query(&[("t", timestamp.as_str())]).header("User-Agent", USER_AGENT).header("Referer", base).timeout(Duration::from_secs(60)).send().ok()?;
+    if resp.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        discovery.rate_limited = Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS));
+        return None;
+    }
     if !resp.status().is_success() {
+        if let Ok(bytes) = crate::bounded::body(resp, crate::bounded::LOOKUP) {
+            if bytes.trim_ascii_start().starts_with(b"<") && is_bot_check(&String::from_utf8_lossy(&bytes)) {
+                discovery.bot_check = true;
+            }
+        }
         return None;
     }
     let bytes = crate::bounded::body(resp, crate::bounded::LOOKUP).ok()?;
@@ -341,7 +365,13 @@ pub fn search(client: &reqwest::blocking::Client, session: &HltbSession, game_na
         return Err(Refused(Problem::RateLimited, Some(crate::fetch::retry_after_secs(resp.headers()).max(MIN_PAUSE_SECS))).into());
     }
     if !resp.status().is_success() {
-        return Err(Refused(Problem::from_http(resp.status().as_u16()), None).into());
+        let status = resp.status().as_u16();
+        if let Ok(bytes) = crate::bounded::body(resp, crate::bounded::LOOKUP) {
+            if bytes.trim_ascii_start().starts_with(b"<") && is_bot_check(&String::from_utf8_lossy(&bytes)) {
+                return Err(BotCheck.into());
+            }
+        }
+        return Err(Refused(Problem::from_http(status), None).into());
     }
     let bytes = crate::bounded::body(resp, crate::bounded::LOOKUP)?;
     let body: Value = match serde_json::from_slice(&bytes) {
@@ -371,7 +401,13 @@ fn fetch_game_page(client: &reqwest::blocking::Client, base: &str, hltb_id: i64)
         return Ok(Vec::new());
     }
     if !resp.status().is_success() {
-        return Err(Refused(Problem::from_http(resp.status().as_u16()), None).into());
+        let status = resp.status().as_u16();
+        if let Ok(html) = crate::bounded::text(resp, crate::bounded::PAGE) {
+            if is_bot_check(&html) {
+                return Err(BotCheck.into());
+            }
+        }
+        return Err(Refused(Problem::from_http(status), None).into());
     }
     let html = crate::bounded::text(resp, crate::bounded::PAGE)?;
     if is_bot_check(&html) {
@@ -506,6 +542,12 @@ fn save_cache_meta(conn: &Connection, appid: &str, hltb_id: Option<i64>, checked
     Ok(())
 }
 
+fn clear_hltb_id(conn: &Connection, appid: &str) -> Result<()> {
+    conn.prepare_cached("UPDATE hltb_times SET hltb_id = NULL WHERE appid = ?1")?
+        .execute(rusqlite::params![appid])?;
+    Ok(())
+}
+
 fn needs_lookup(est: Option<&crate::repo::HltbEstimate>, meta: Option<&CacheMeta>, now: chrono::DateTime<chrono::Utc>) -> bool {
     let Some(est) = est else { return true };
     let checked_at = meta.and_then(|m| m.checked_at);
@@ -527,7 +569,15 @@ enum Outcome {
 }
 
 /// `from_igdb`: the row holds IGDB's times, which only a confident HowLongToBeat main time replaces.
-fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>, from_igdb: bool, now: chrono::DateTime<chrono::Utc>) -> Result<Outcome> {
+/// `preserve_flagged`: when refreshing by a stored `hltb_id`, preserves the row's existing `needs_review` flag.
+fn record_lookup(
+    conn: &Connection,
+    appid: &str,
+    results: Result<Vec<HltbEntry>>,
+    from_igdb: bool,
+    preserve_flagged: Option<bool>,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Result<Outcome> {
     let results = match results {
         Ok(r) => r,
         Err(e) => {
@@ -552,7 +602,7 @@ fn record_lookup(conn: &Connection, appid: &str, results: Result<Vec<HltbEntry>>
         save_cache_meta(conn, appid, None, Some(now))?;
         return Ok(Outcome::NoMatch);
     }
-    let flagged = best.similarity < CONFIDENCE_FLOOR;
+    let flagged = preserve_flagged.unwrap_or(best.similarity < CONFIDENCE_FLOOR);
     crate::repo::upsert_hltb_time(conn, appid, best.main_story, best.main_extra, best.completionist, flagged)?;
     save_cache_meta(conn, appid, best.game_id, Some(now))?;
     Ok(Outcome::Found { flagged })
@@ -579,12 +629,14 @@ pub struct FillRun<'a> {
     pub limit: Option<usize>,
 }
 
-/// Looks up every game with no main_hours yet, and every game whose times came from IGDB (HowLongToBeat
-/// comes first), in `lookup_order`, one request at a time with `endpoints.pace` between them. Existing
-/// HowLongToBeat rows with hours (including manual corrections) are left alone, an IGDB row is replaced
-/// only by a HowLongToBeat main time, and every missing appid gets a needs_review placeholder up front
-/// so the app always has something to show. A configured `limit` is honoured; with none the run goes to
-/// the end, unless the site refuses `MAX_CONSECUTIVE_ERRORS` requests in a row or Cancel arrives.
+/// Looks up every game with no main_hours yet (waiting `NO_MATCH_WAIT_DAYS` after an unmatched search),
+/// every game whose times came from IGDB (HowLongToBeat comes first), and cached HowLongToBeat rows with
+/// a stored `hltb_id` older than `CACHE_DAYS`, one request at a time with `endpoints.pace` between them.
+/// Missing-length and IGDB games run ahead of 14-day refreshes, ordered by `lookup_order`. Manual
+/// corrections (rows with no `hltb_id`) are left alone, an IGDB row is replaced only by a confident
+/// HowLongToBeat main time, and every missing appid gets a needs_review placeholder up front so the app
+/// always has something to show. A configured `limit` is honoured; with none the run goes to the end,
+/// unless the site refuses `MAX_CONSECUTIVE_ERRORS` requests in a row or Cancel arrives.
 pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, run: &FillRun) -> Result<FillTimesSummary> {
     fill_times_at(conn, games, run, chrono::Utc::now())
 }
@@ -606,6 +658,7 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
     }
 
     let mut queue = lookup_order(missing, run.finished);
+    queue.sort_by_key(|(appid, _)| existing.get(appid.as_str()).is_some_and(|e| e.source == crate::repo::TimeSource::Hltb && e.main.is_some()));
     queue.truncate(run.limit.unwrap_or(usize::MAX));
     let mut summary = FillTimesSummary { looked_up: 0, found: 0, flagged: 0, unmatched: 0, failed: 0, stopped_after_errors: false, pause_secs: None, bot_check: false, problem: None };
     if queue.is_empty() {
@@ -624,8 +677,34 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
             std::thread::sleep(run.endpoints.pace);
         }
         let stored_id = cache.get(appid.as_str()).and_then(|m| m.hltb_id);
+        let mut preserve_flagged = None;
         let results = if let Some(hltb_id) = stored_id {
-            fetch_game_page(&client, &run.endpoints.base, hltb_id)
+            match fetch_game_page(&client, &run.endpoints.base, hltb_id) {
+                Ok(entries) if entries.is_empty() => {
+                    clear_hltb_id(conn, appid)?;
+                    if run.gate.check().is_err() {
+                        break;
+                    }
+                    let s = session.get_or_insert_with(|| establish_session_at(&client, &run.endpoints.base, run.gate));
+                    if s.bot_check {
+                        summary.bot_check = true;
+                        summary.problem = Some(Problem::Blocked);
+                        summary.pause_secs = Some(MIN_PAUSE_SECS);
+                        break;
+                    }
+                    if let Some(secs) = s.rate_limited {
+                        summary.problem = Some(Problem::RateLimited);
+                        summary.pause_secs = Some(secs);
+                        summary.stopped_after_errors = true;
+                        break;
+                    }
+                    search(&client, s, &g.name)
+                }
+                other => {
+                    preserve_flagged = existing.get(appid.as_str()).map(|e| e.needs_review);
+                    other
+                }
+            }
         } else {
             let s = session.get_or_insert_with(|| establish_session_at(&client, &run.endpoints.base, run.gate));
             if s.bot_check {
@@ -643,7 +722,7 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
             search(&client, s, &g.name)
         };
         summary.looked_up += 1;
-        match record_lookup(conn, appid, results, from_igdb(appid), now)? {
+        match record_lookup(conn, appid, results, from_igdb(appid), preserve_flagged, now)? {
             Outcome::Found { flagged } => {
                 in_a_row = 0;
                 summary.found += 1;
@@ -1150,12 +1229,17 @@ mod tests {
     #[test]
     fn a_429_stops_the_run_at_once_and_keeps_its_retry_after() {
         use crate::stub_http::Answer;
-        let stub = crate::stub_http::serve_posted_raw(|t, _| if t.starts_with("/api/s") { (Answer::status(429), vec![("Retry-After", "900".to_string())]) } else { (Answer::status(404), vec![]) });
+        let stub = crate::stub_http::serve_posted_raw(|t, _| if t.starts_with("/api/s") && !t.contains("init") { (Answer::status(429), vec![("Retry-After", "900".to_string())]) } else { (Answer::status(404), vec![]) });
         let ep = endpoints(&stub);
         let summary = fill_times(&conn(), &many(8), &run(&stub, &Gate::default(), &HashSet::new(), None, &ep)).unwrap();
         assert_eq!(searched(&stub).len(), 1, "one refused search, not five");
         assert_eq!((summary.problem, summary.pause_secs, summary.stopped_after_errors, summary.failed), (Some(Problem::RateLimited), Some(900), true, 1));
         assert!(summary.log_line().contains("rate limited, paused 900s"), "{}", summary.log_line());
+
+        let init_limited = crate::stub_http::serve_posted_raw(|t, _| if t.contains("init") { (Answer::status(429), vec![("Retry-After", "900".to_string())]) } else { (Answer::status(404), vec![]) });
+        let summary = fill_times(&conn(), &many(8), &run(&init_limited, &Gate::default(), &HashSet::new(), None, &endpoints(&init_limited))).unwrap();
+        assert_eq!(searched(&init_limited).len(), 0, "429 during init stops before searching");
+        assert_eq!((summary.problem, summary.pause_secs, summary.stopped_after_errors), (Some(Problem::RateLimited), Some(900), true));
     }
 
     const BOT_CHECK: &[u8] = b"\n<!DOCTYPE html><html><head><title>Client Challenge</title></head><body><script src=\"/_app-challenge.js\"></script></body></html>";
@@ -1358,5 +1442,29 @@ mod tests {
         assert_eq!((igdb_summary.looked_up, igdb_summary.found), (1, 1));
         let row = &crate::repo::load_hltb_times(&c).unwrap()["620"];
         assert_eq!((row.main, row.source), (Some(8.5), crate::repo::TimeSource::Igdb));
+    }
+
+    #[test]
+    fn id_refresh_preserves_needs_review_and_404_clears_dead_id_to_search() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_posted_raw(|t, _| match t {
+            "/game/100" => (Answer::bytes(game_page_html(100, "Weird Match", 14 * 3600, 20 * 3600, 30 * 3600), "text/html"), vec![]),
+            "/game/404" => (Answer::status(404), vec![]),
+            t if t.starts_with("/api/s") && !t.contains("init") => (Answer::json(r#"{"data":[{"game_id":555,"game_name":"Dead ID Game","comp_main":36000,"comp_plus":0,"comp_100":0}]}"#), vec![]),
+            _ => (Answer::status(404), vec![]),
+        });
+        let c = conn();
+        crate::repo::upsert_hltb_time(&c, "1", Some(10.0), None, None, true).unwrap();
+        save_cache_meta(&c, "1", Some(100), Some(at_day(1))).unwrap();
+        crate::repo::upsert_hltb_time(&c, "2", Some(9.0), None, None, false).unwrap();
+        save_cache_meta(&c, "2", Some(404), Some(at_day(1))).unwrap();
+
+        let games = library(&[("1", "Flagged Game", 0), ("2", "Dead ID Game", 0)]);
+        let summary = fill_times_at(&c, &games, &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub)), at_day(20)).unwrap();
+        assert_eq!((summary.looked_up, summary.found), (2, 2));
+        let times = crate::repo::load_hltb_times(&c).unwrap();
+        assert_eq!((times["1"].main, times["1"].needs_review), (Some(14.0), true), "flagged refresh keeps needs_review");
+        assert_eq!(times["2"].main, Some(10.0), "404 cleared dead hltb_id and fell back to search");
+        assert_eq!(load_cache(&c).unwrap()["2"].hltb_id, Some(555));
     }
 }

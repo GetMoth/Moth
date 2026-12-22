@@ -175,7 +175,7 @@ pub fn remove_ignored(conn: &Connection, keys: &[String]) -> Result<()> {
 }
 
 pub(super) fn accepted_setting(key: &str, value: &str) -> bool {
-    repo::SETTINGS_VALUES.iter().any(|(k, allowed, _)| *k == key && allowed.contains(&value))
+    repo::setting_value_allowed(key, value)
 }
 
 pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, conflicts: &mut Vec<String>) -> Result<(Vec<String>, Vec<String>)> {
@@ -198,6 +198,13 @@ pub(super) fn restore_settings(conn: &Connection, uuid: &str, doc: &BackupDoc, c
             None => {
                 repo::set_settings_value(conn, uuid, key, value)?;
                 values.push(key.clone());
+            }
+            Some(h) if key == moth_core::star_nudge::STATE_KEY => {
+                if !accepted_setting(key, value) {
+                    conflicts.push(tr_with(lang, "Setting {} was not restored: this version does not accept it.", &[&key.chars().take(60).collect::<String>()]));
+                } else if h != value && !moth_core::star_nudge::keeps_current(h, value) {
+                    repo::set_settings_value(conn, uuid, key, value)?;
+                }
             }
             Some(h) if h != value => conflicts.push(tr_with(lang, "Setting {}: kept {}, the backup had {}.", &[key, h, value])),
             _ => {}
@@ -243,5 +250,28 @@ mod tests {
         let doc = BackupDoc { format: FORMAT.into(), game_identity: vec![BackupIdentity { appid: "local:c".into(), canonical_id: "local:b".into() }], ..Default::default() };
         restore(&b, &doc, "now").unwrap();
         assert_eq!(repo::load_identities(&b).unwrap().get("local:c").map(String::as_str), Some("local:a"));
+    }
+
+    #[test]
+    fn star_nudge_snooze_restores_and_merges_without_conflict() {
+        let b = db();
+        let uuid = repo::current_user(&b).unwrap();
+        let mut doc = BackupDoc { format: FORMAT.into(), ..Default::default() };
+        doc.settings.values.insert(moth_core::star_nudge::STATE_KEY.into(), "snoozed:2026-06-15".into());
+        let (first, _) = restore(&b, &doc, "now").unwrap();
+        assert!(first.conflicts.is_empty(), "{:?}", first.conflicts);
+        assert_eq!(repo::load_settings_values(&b, &uuid).unwrap()[moth_core::star_nudge::STATE_KEY], "snoozed:2026-06-15");
+
+        let mut earlier = BackupDoc { format: FORMAT.into(), ..Default::default() };
+        earlier.settings.values.insert(moth_core::star_nudge::STATE_KEY.into(), "snoozed:2026-06-01".into());
+        let (second, _) = restore(&b, &earlier, "now").unwrap();
+        assert!(second.conflicts.is_empty(), "{:?}", second.conflicts);
+        assert_eq!(repo::load_settings_values(&b, &uuid).unwrap()[moth_core::star_nudge::STATE_KEY], "snoozed:2026-06-15");
+
+        let mut starred = BackupDoc { format: FORMAT.into(), ..Default::default() };
+        starred.settings.values.insert(moth_core::star_nudge::STATE_KEY.into(), moth_core::star_nudge::STARRED.into());
+        let (third, _) = restore(&b, &starred, "now").unwrap();
+        assert!(third.conflicts.is_empty(), "{:?}", third.conflicts);
+        assert_eq!(repo::load_settings_values(&b, &uuid).unwrap()[moth_core::star_nudge::STATE_KEY], moth_core::star_nudge::STARRED);
     }
 }

@@ -197,7 +197,10 @@ pub fn start_with(tasks: &Tasks, hosts: Hosts, client_id: &'static str, on_done:
 
 fn record(conn: &Connection, value: &str) -> anyhow::Result<()> {
     let user = repo::current_user(conn)?;
-    if repo::load_settings_values(conn, &user)?.get(star_nudge::STATE_KEY).map(String::as_str) == Some(star_nudge::STARRED) {
+    if repo::load_settings_values(conn, &user)?
+        .get(star_nudge::STATE_KEY)
+        .is_some_and(|current| star_nudge::keeps_current(current, value))
+    {
         return Ok(());
     }
     repo::set_settings_value(conn, &user, star_nudge::STATE_KEY, value)

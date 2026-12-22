@@ -92,19 +92,35 @@ pub fn load_all(conn: &Connection) -> Result<Vec<Sighting>> {
     Ok(out)
 }
 
-fn save(conn: &Connection, s: &Sighting) -> Result<()> {
+fn save_with_prev(conn: &Connection, prev: Option<&Sighting>, s: &Sighting) -> Result<()> {
     conn.execute(
         &format!("INSERT OR REPLACE INTO pending_matches ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)"),
         params![s.key, s.name, s.example_cmdline, stamp(s.first_seen), stamp(s.last_seen), s.minutes_seen, stamp(s.run_start), stamp(s.run_end), s.run_minutes],
     )?;
     if has_runs_table(conn)? {
-        conn.execute("DELETE FROM pending_match_runs WHERE key = ?1", [&s.key])?;
-        let mut stmt = conn.prepare("INSERT OR REPLACE INTO pending_match_runs (key, start, end, minutes) VALUES (?1, ?2, ?3, ?4)")?;
-        for r in &s.runs {
-            stmt.execute(params![s.key, stamp(r.start), stamp(r.end), r.minutes])?;
+        let incremental = prev.is_some_and(|p| {
+            !p.runs.is_empty()
+                && p.runs.len() == s.runs.len()
+                && p.runs.last().map(|r| r.start) == s.runs.last().map(|r| r.start)
+        });
+        if incremental {
+            if let Some(last) = s.runs.last() {
+                conn.prepare_cached("INSERT OR REPLACE INTO pending_match_runs (key, start, end, minutes) VALUES (?1, ?2, ?3, ?4)")?
+                    .execute(params![s.key, stamp(last.start), stamp(last.end), last.minutes])?;
+            }
+        } else {
+            conn.execute("DELETE FROM pending_match_runs WHERE key = ?1", [&s.key])?;
+            let mut stmt = conn.prepare_cached("INSERT OR REPLACE INTO pending_match_runs (key, start, end, minutes) VALUES (?1, ?2, ?3, ?4)")?;
+            for r in &s.runs {
+                stmt.execute(params![s.key, stamp(r.start), stamp(r.end), r.minutes])?;
+            }
         }
     }
     Ok(())
+}
+
+fn save(conn: &Connection, s: &Sighting) -> Result<()> {
+    save_with_prev(conn, None, s)
 }
 
 fn forget(conn: &Connection, key: &str) -> Result<()> {
@@ -136,7 +152,8 @@ pub fn record_sightings(conn: &Connection, keys: &HashMap<String, String>, poll_
                 continue;
             }
             let prev = get(tx, key)?;
-            save(tx, &unmatched::advance(prev.as_ref(), key, cmdline, now, poll_minutes))?;
+            let next = unmatched::advance(prev.as_ref(), key, cmdline, now, poll_minutes);
+            save_with_prev(tx, prev.as_ref(), &next)?;
         }
         Ok(())
     })
@@ -149,7 +166,7 @@ pub fn build_view(conn: &Connection) -> Result<UnmatchedView> {
             let mut saved_minutes = 0.0;
             let mut runs = 0usize;
             for r in &s.runs {
-                if r.minutes * 60.0 >= MIN_SESSION_SECONDS && r.end > r.start {
+                if r.minutes * 60.0 + 1e-4 >= MIN_SESSION_SECONDS && r.end > r.start {
                     saved_minutes += r.minutes;
                     runs += 1;
                 }
@@ -236,14 +253,13 @@ fn save_runs(conn: &Connection, p: &Sighting, appid: &str, now: DateTime<Utc>) -
     let mut saved_minutes = 0.0;
     for r in runs {
         let end = r.end.min(now);
-        if r.minutes * 60.0 < MIN_SESSION_SECONDS || end <= r.start {
+        if r.minutes * 60.0 + 1e-4 < MIN_SESSION_SECONDS || end <= r.start {
             continue;
         }
         let (start, end) = (stamp(r.start), stamp(end));
         let minutes = crate::numeric::round(r.minutes, 1);
         let new = repo::NewSession { appid, start: &start, end: &end, minutes, source: Some(SESSION_SOURCE), edited: false, kind: repo::KIND_AUTO, device: None };
-        let stored = repo::append_session(conn, &new)?;
-        let id: i64 = conn.query_row("SELECT id FROM sessions WHERE appid = ?1 AND start = ?2 ORDER BY id DESC LIMIT 1", params![appid, stored], |r| r.get(0))?;
+        let id = repo::append_session_row(conn, &new, None)?;
         ids.push(id);
         saved_minutes += r.minutes;
     }
