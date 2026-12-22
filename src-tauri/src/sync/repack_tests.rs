@@ -481,6 +481,36 @@ fn a_leftover_whose_missing_events_were_compacted_goes_and_a_peer_that_never_had
     let _ = std::fs::remove_dir_all(dir);
 }
 
+#[test]
+fn a_leftover_goes_when_compaction_removes_its_events_after_its_piece_was_written() {
+    let (mut a, b, dir) = (mem(), mem(), folder("after-piece"));
+    for day in 0..8 {
+        day_of_play(&mut a, day);
+        pass(&a, &dir);
+    }
+    for conn in [&b, &a] {
+        pass(conn, &dir);
+    }
+    let before = own_ranges(&a, &dir);
+    let whole = (1, before.last().unwrap().1);
+    let at = later();
+    // Write the piece BEFORE compaction while `before[0]` is locked so it stays as a leftover.
+    pack_removing(&a, &dir, at, &locked(before[0]));
+    assert_eq!(own_ranges(&a, &dir), [before[0], whole]);
+    // Now compact the log: events from `before[0]` are removed from `event_log` and `mark` advances,
+    // while the already-written piece still holds the pre-compaction events of `before[0]`.
+    assert!(crate::compaction::run_at(&a, at, &|| false).unwrap().removed > 0);
+    let own = device_id(&a).unwrap();
+    let local: std::collections::BTreeSet<u64> = events_in(&a, &own, before[0]).into_iter().collect();
+    let in_leftover = seqs_in_file(&a, &dir, before[0]);
+    assert!(in_leftover.iter().any(|s| !local.contains(s)), "compaction dropped at least one event of the leftover");
+    KEPT.with(|kept| kept.borrow_mut().clear());
+    assert_eq!(pack(&a, &dir, at + 2 * DAY).removed, 1, "a piece still holding the leftover's pre-compaction events still replaces it");
+    assert!(KEPT.with(|kept| kept.borrow().is_empty()));
+    assert_eq!(own_ranges(&a, &dir), [whole]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 fn events_in(conn: &Connection, own: &moth_core::events::DeviceId, (first, last): (u64, u64)) -> Vec<u64> {
     conn.prepare("SELECT seq FROM event_log WHERE device = ?1 AND seq BETWEEN ?2 AND ?3 ORDER BY seq")
         .unwrap()
@@ -622,12 +652,17 @@ fn a_crash_at_any_step_of_packing_is_finished_by_the_next_run_with_every_kept_ev
             pass(conn, &dir);
         }
         assert_eq!(answers(&between), seen, "{crash:?}: a reader in the middle of it loses nothing");
+        let expected: std::collections::BTreeSet<u64> = if matches!(crash, Crash::InWrite) {
+            events_in(&a, &own, (1, i64::MAX as u64)).into_iter().collect()
+        } else {
+            log
+        };
         let resumed = pack(&a, &dir, at);
         assert_eq!(resumed.left, 0, "{crash:?}");
         assert_eq!(own_ranges(&a, &dir), [(1, before.last().unwrap().1)], "{crash:?}");
         let copies = copies_on_disk(&a, &dir);
         assert!(copies.values().all(|n| *n == 1), "{crash:?}: an event is on disk twice");
-        assert_eq!(copies.keys().copied().collect::<std::collections::BTreeSet<_>>(), log, "{crash:?}: the disk holds exactly what the log kept");
+        assert_eq!(copies.keys().copied().collect::<std::collections::BTreeSet<_>>(), expected, "{crash:?}: the disk holds exactly what the log kept");
         assert_eq!(answers(&a), seen, "{crash:?}");
         let fresh = mem();
         for conn in [&fresh, &b, &a, &fresh, &b] {

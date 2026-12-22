@@ -108,8 +108,9 @@ fn keep(line: String) {
 
 /// Removes the listed names a failed removal left inside a wider name of the region (`repack::leftovers`), except
 /// those inside a piece this run wrote. A leftover goes only when a listed copy of its covering piece opens and
-/// holds, within the leftover's range, exactly the events the leftover holds less those compaction removed from
-/// the log (at or below the mark and no longer in it); otherwise it stays and is logged.
+/// holds, within the leftover's range, every event the leftover holds that is still kept (above the mark or still
+/// in the log) and nothing outside the leftover (events compacted either before or after the piece was written are
+/// excused); otherwise it stays and is logged.
 fn remove_leftovers<T>(conn: &Connection, key: &SyncKey, own: &DeviceId, place: &Place<T>, region: &[(u64, u64)], written: &[(u64, u64)]) -> Result<usize> {
     let names: Vec<(u64, u64)> = place.chunks.iter().map(|(first, last, _)| (*first, *last)).collect();
     let mark = crate::compaction::mark(conn, own);
@@ -132,7 +133,7 @@ fn remove_leftovers<T>(conn: &Connection, key: &SyncKey, own: &DeviceId, place: 
                 continue;
             };
             let kept: BTreeSet<u64> = had.iter().copied().filter(|seq| *seq > mark || local.contains(seq)).collect();
-            if kept != in_piece {
+            if !kept.is_subset(&in_piece) || !in_piece.is_subset(&had) {
                 keep(format!(
                     "leftover own chunk kept: its piece holds other events range={} piece={} leftover={} in_piece={}",
                     moth_core::diag_log::range(name.0, name.1),
