@@ -359,6 +359,7 @@ fn manage_state(app: &tauri::App) -> bool {
   app.manage(licences::DroppedFiles::default());
   covers::spawn_fill(app.handle().clone());
   app.manage(undo::UndoStore::default());
+  app.manage(data_io::PendingCsvImports::default());
   app.manage(cover_files::CoverSearches::default());
   app.manage(onboarding::FirstRunDraft::default());
   app.manage(first_run_steam::FirstRunSteam::default());
@@ -667,6 +668,7 @@ fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + 
     share::share_with_system,
     share::copy_share_image,
     data_io::import_file,
+    data_io::resolve_csv_import_match,
     data_io::export_file,
     delete_all::delete_all_data,
     delete_all::restart_app,

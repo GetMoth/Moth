@@ -15,11 +15,12 @@ function load<T>(name: string): T {
  * Canned answers for "Data" in `npm run dev` without Tauri: the outcomes moth-core's
  * `fixture_settings` test generated (words and all), no logic and no files.
  */
-export function dataFixture(): { api: Pick<MothApi, "importFile" | "exportFile" | "deleteAllData" | "restartApp">; owns: (token: string) => boolean; undo: (token: string) => Promise<void> } {
+export function dataFixture(): { api: Pick<MothApi, "importFile" | "resolveCsvImportMatch" | "exportFile" | "deleteAllData" | "restartApp">; owns: (token: string) => boolean; undo: (token: string) => Promise<void> } {
   const token = "fixture-import";
   return {
     api: {
       importFile: () => Promise.resolve<ImportOutcome>({ ...load<ImportOutcome>("import-outcome"), undo: token }),
+      resolveCsvImportMatch: (_tok, _key, choice) => Promise.resolve({ applied: choice !== "skip", toast: choice === "skip" ? "Skipped" : "Added", undo: choice === "skip" ? null : `${token}:held` }),
       exportFile: (kind) => Promise.resolve(load<ExportOutcome>(`export-${kind}`)),
       deleteAllData: () => Promise.resolve(load<DeleteResult>("delete-result")),
       restartApp: () => Promise.resolve(),

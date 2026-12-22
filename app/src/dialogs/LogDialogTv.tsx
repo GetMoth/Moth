@@ -13,9 +13,12 @@ import { DayRow } from "../pad/DayRow";
 import { ListChoice } from "../pad/ListChoice";
 import { NumberStepper } from "../pad/NumberStepper";
 import { usePadAction } from "../pad/usePadAction";
+import type { ChoiceQuestion } from "../bindings/ChoiceQuestion";
+import type { LogSession } from "../bindings/LogSession";
 import { useShell } from "../shell/context";
 import { useSingleFlight } from "../shell/useSingleFlight";
 import { useUndoable } from "../shell/useUndoable";
+import { OverlapPrompt } from "./OverlapPrompt";
 import { useLogForm } from "./useLogForm";
 import { t, tp } from "../i18n/t";
 
@@ -54,23 +57,37 @@ export function LogDialogTv({ view, appid, onClose }: { view: LogSessionView; ap
 
   const { busy, once } = useSingleFlight();
   const [failed, setFailed] = useState<string | null>(null);
-  const save = () =>
+  const [overlap, setOverlap] = useState<{ question: ChoiceQuestion; entry: LogSession } | null>(null);
+  const submit = (req: LogSession) =>
     once(async () => {
-      if (!valid) return;
       setFailed(null);
-      const done = await undoable(() => api.logSession(entry(true)), undefined, setFailed);
+      const done = await undoable(
+        async () => {
+          const res = await api.logSession(req);
+          if (res.overlap) {
+            setOverlap({ question: res.overlap, entry: req });
+            return null;
+          }
+          return res;
+        },
+        undefined,
+        setFailed,
+      );
       if (done) onClose();
     });
+  const save = () => {
+    if (!valid || overlap) return;
+    void submit(entry(true));
+  };
   const saveLast = () =>
     last &&
-    once(async () => {
-      setFailed(null);
-      const done = await undoable(() => api.logSession({ appid: last.appid, day: view.days[0]?.date ?? view.default_day, from: new Date().toTimeString().slice(0, 5), minutes: last.minutes, store: "Manual", device: last.device, kind: "manual", ends_now: true }), undefined, setFailed);
-      if (done) onClose();
-    });
+    submit({ appid: last.appid, day: view.days[0]?.date ?? view.default_day, from: new Date().toTimeString().slice(0, 5), minutes: last.minutes, store: "Manual", device: last.device, kind: "manual", ends_now: true });
+  const resolveOverlap = (choice: string, remember: string | null) =>
+    overlap &&
+    submit({ ...overlap.entry, overlap_choice: choice, ...(remember ? { overlap_remember: remember } : {}) });
   const gameDevices = view.games.find((g) => g.appid === form.appid)?.devices ?? [];
   const devices = [...view.devices].sort((a, b) => Number(gameDevices.includes(b.value)) - Number(gameDevices.includes(a.value)));
-  usePadAction("pad-menu", () => (keyCtx().topLayer === "log" ? (void save(), true) : false), { overLayers: true });
+  usePadAction("pad-menu", () => (keyCtx().topLayer === "log" && !overlap ? (save(), true) : false), { overLayers: true });
 
   const gameChips: Chip[] = [
     ...shown.map((id) => {
@@ -86,50 +103,65 @@ export function LogDialogTv({ view, appid, onClose }: { view: LogSessionView; ap
       onClose={onClose}
       className="dg-log dg-log-tv"
       actions={
-        <>
-          <Button variant="primary" disabled={!valid || busy} onClick={() => void save()}>
-            {valid ? t("Save {} of {}", minutesLabel(minutes), name) : view.save_label}
-          </Button>
-          {last && (
-            <Button variant="ghost" disabled={busy} onClick={() => void saveLast()}>
-              {t("Same as last time: {}, {}", last.name, last.length_label)}
-            </Button>
-          )}
+        overlap ? (
           <Button variant="ghost" onClick={onClose}>
             {t("Cancel")}
           </Button>
-          <span className="dg-log-summary">
-            {t("{} · {}", longDay(form.day), form.store)}
-          </span>
-        </>
+        ) : (
+          <>
+            <Button variant="primary" disabled={!valid || busy} onClick={() => void save()}>
+              {valid ? t("Save {} of {}", minutesLabel(minutes), name) : view.save_label}
+            </Button>
+            {last && (
+              <Button variant="ghost" disabled={busy} onClick={() => void saveLast()}>
+                {t("Same as last time: {}, {}", last.name, last.length_label)}
+              </Button>
+            )}
+            <Button variant="ghost" onClick={onClose}>
+              {t("Cancel")}
+            </Button>
+            <span className="dg-log-summary">
+              {t("{} · {}", longDay(form.day), form.store)}
+            </span>
+          </>
+        )
       }
     >
-      <p className="dg-log-lead">{t("For play Moth couldn't see, like the Switch or a friend's PC.")}</p>
-      <div className="dg-log-grid">
-        <span className="dg-log-label">{t("Game")}</span>
-        <ChipRow label={t("Game")} chips={gameChips} value={form.appid} onPick={(v) => (v === MORE ? setChoosing(true) : pickGame(v))} />
-        <span className="dg-log-label">{t("Day")}</span>
-        <DayRow days={view.days} weeks={view.earlier_weeks} value={form.day} onChange={(day) => set({ day })} />
-        <span className="dg-log-label">{t("How long")}</span>
-        <NumberStepper
-          label={t("minutes")}
-          value={Number.isFinite(minutes) ? minutes : view.default_minutes}
-          min={Math.max(view.min_minutes, step)}
-          max={MAX_MINUTES}
-          step={step}
-          format={minutesLabel}
-          plusRef={plus}
-          note={tp(step, "{} minute a press, hold to go faster", "{} minutes a press, hold to go faster")}
-          onChange={(n) => set({ minutes: String(n) })}
-        />
-        <span className="dg-log-label">{t("Played on")}</span>
-        <ChipRow label={t("Played on")} chips={devices.map((d) => ({ value: d.value, label: d.value }))} value={form.device} onPick={(device) => set({ device })} />
-        <span className="dg-log-label">{t("Where")}</span>
-        <ChipRow label={t("Where")} chips={view.stores.map((s) => ({ value: s, label: s, lead: <TvBrand id={s} kind="row" /> }))} value={form.store} onPick={(store) => set({ store })} />
-        <DialogError message={failed} />
-      </div>
-      {choosing && (
-        <ListChoice title={t("Game")} options={view.games.map((g) => ({ value: g.appid, label: g.name }))} value={form.appid} onPick={pickGame} onClose={() => setChoosing(false)} />
+      {overlap ? (
+        <div className="dg-stack">
+          <OverlapPrompt question={overlap.question} busy={busy} onChoose={(c, r) => void resolveOverlap(c, r)} onBack={() => setOverlap(null)} />
+          <DialogError message={failed} />
+        </div>
+      ) : (
+        <>
+          <p className="dg-log-lead">{t("For play Moth couldn't see, like the Switch or a friend's PC.")}</p>
+          <div className="dg-log-grid">
+            <span className="dg-log-label">{t("Game")}</span>
+            <ChipRow label={t("Game")} chips={gameChips} value={form.appid} onPick={(v) => (v === MORE ? setChoosing(true) : pickGame(v))} />
+            <span className="dg-log-label">{t("Day")}</span>
+            <DayRow days={view.days} weeks={view.earlier_weeks} value={form.day} onChange={(day) => set({ day })} />
+            <span className="dg-log-label">{t("How long")}</span>
+            <NumberStepper
+              label={t("minutes")}
+              value={Number.isFinite(minutes) ? minutes : view.default_minutes}
+              min={Math.max(view.min_minutes, step)}
+              max={MAX_MINUTES}
+              step={step}
+              format={minutesLabel}
+              plusRef={plus}
+              note={tp(step, "{} minute a press, hold to go faster", "{} minutes a press, hold to go faster")}
+              onChange={(n) => set({ minutes: String(n) })}
+            />
+            <span className="dg-log-label">{t("Played on")}</span>
+            <ChipRow label={t("Played on")} chips={devices.map((d) => ({ value: d.value, label: d.value }))} value={form.device} onPick={(device) => set({ device })} />
+            <span className="dg-log-label">{t("Where")}</span>
+            <ChipRow label={t("Where")} chips={view.stores.map((s) => ({ value: s, label: s, lead: <TvBrand id={s} kind="row" /> }))} value={form.store} onPick={(store) => set({ store })} />
+            <DialogError message={failed} />
+          </div>
+          {choosing && (
+            <ListChoice title={t("Game")} options={view.games.map((g) => ({ value: g.appid, label: g.name }))} value={form.appid} onPick={pickGame} onClose={() => setChoosing(false)} />
+          )}
+        </>
       )}
     </Dialog>
   );

@@ -100,6 +100,14 @@ pub struct LogSession {
     /// The pad form has no start-time field: a session that would end after now is moved back to end at now.
     #[serde(default)]
     pub ends_now: bool,
+    /// How to handle an overlap with already-recorded play (`gaps`, `whole`, `none`), when the dialog already asked.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub overlap_choice: Option<String>,
+    /// Optional scope (`game:{appid}` or `*`) to remember `overlap_choice` for future logs.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    pub overlap_remember: Option<String>,
 }
 
 /// `span` moved earlier so it ends no later than `now`, keeping its length.
@@ -133,6 +141,82 @@ fn reject_future(end: &str, now: chrono::DateTime<chrono::FixedOffset>) -> Resul
     Ok(())
 }
 
+fn remember_overlap_scope(conn: &Connection, appid: &str, choice: &str, scope: Option<&str>) -> Result<(), String> {
+    let Some(scope) = scope.filter(|s| !s.is_empty()) else { return Ok(()) };
+    let allowed_game = moth_core::choices::game_scope(appid);
+    if scope != moth_core::choices::ANY && scope != allowed_game {
+        return Err(format!("invalid overlap remember scope: {scope}"));
+    }
+    crate::choice::rules::remember(conn, moth_core::choices::ChoiceKind::LogOverlap, scope, choice).map_err(err)
+}
+
+fn no_write_change(w: &World, appid: &str, toast: String, overlap: Option<moth_core::choices::ChoiceQuestion>) -> LibraryChange {
+    LibraryChange { library: library::library_view(w), card: library::card_view(w, appid), toast, undo: String::new(), overlap }
+}
+
+fn log_session_in(state: &AppState, undo: &UndoStore, entry: LogSession, now: chrono::DateTime<chrono::FixedOffset>) -> Change {
+    validate_log(&entry)?;
+    crate::commands::ensure_game_known(&state.open()?, &entry.appid)?;
+    let mut span = local_span(&entry.day, &entry.from, entry.minutes)?;
+    if entry.ends_now {
+        span = ending_by(span, now)?;
+    }
+    reject_future(&span.1, now)?;
+    let source = if entry.store == "Manual" { "manual" } else { entry.store.as_str() };
+    let (mut conn, w) = load(state)?;
+    let start_dt = chrono::DateTime::parse_from_rfc3339(&span.0).map_err(err)?;
+    let end_dt = chrono::DateTime::parse_from_rfc3339(&span.1).map_err(err)?;
+    let (start_utc, end_utc) = (start_dt.with_timezone(&chrono::Utc), end_dt.with_timezone(&chrono::Utc));
+    let covered = crate::choice::overlap::overlaps_any(&conn, &w.members(&entry.appid), start_utc, end_utc).map_err(err)?;
+    if covered.is_empty() {
+        return add_session_change(state, undo, Logged { card: &entry.appid, appid: &entry.appid, span, minutes: entry.minutes, source, device: &entry.device, kind: &entry.kind }, |w| {
+            toasts::session_logged(w.lang(), &name_of(w, &entry.appid), entry.minutes)
+        });
+    }
+    let choice = match entry.overlap_choice.as_deref() {
+        Some(c) if [crate::choice::overlap::WHOLE, crate::choice::overlap::GAPS, crate::choice::overlap::NONE].contains(&c) => Some(c.to_string()),
+        Some(other) => return Err(format!("invalid overlap choice: {other}")),
+        None => crate::choice::overlap::rule(&conn, &entry.appid).map_err(err)?,
+    };
+    let Some(choice) = choice else {
+        let free: i64 = moth_core::year_edit::uncovered(start_utc, end_utc, &covered).iter().map(|(a, b)| (*b - *a).num_seconds()).sum();
+        let covered_minutes = ((end_utc - start_utc).num_seconds() - free) as f64 / 60.0;
+        let id = format!("{}:{}#{}#{}", moth_core::choices::ChoiceKind::LogOverlap.key(), entry.appid, span.0, span.1);
+        let question = moth_core::choice_words::overlap(w.lang(), &id, &entry.appid, &name_of(&w, &entry.appid), covered_minutes);
+        return Ok(no_write_change(&w, &entry.appid, String::new(), Some(question)));
+    };
+    remember_overlap_scope(&conn, &entry.appid, &choice, entry.overlap_remember.as_deref())?;
+    match choice.as_str() {
+        crate::choice::overlap::WHOLE => add_session_change(state, undo, Logged { card: &entry.appid, appid: &entry.appid, span, minutes: entry.minutes, source, device: &entry.device, kind: &entry.kind }, |w| {
+            toasts::session_logged(w.lang(), &name_of(w, &entry.appid), entry.minutes)
+        }),
+        crate::choice::overlap::GAPS => {
+            let offset = *start_dt.offset();
+            let gaps: Vec<_> = moth_core::year_edit::uncovered(start_utc, end_utc, &covered).into_iter().filter(|(from, to)| (*to - *from).num_seconds() >= 60).collect();
+            if gaps.is_empty() {
+                return Ok(no_write_change(&w, &entry.appid, moth_core::i18n::tr(w.lang(), "Nothing was added."), None));
+            }
+            let mut total_minutes = 0.0;
+            let after_ids = crate::db::write_msg(&conn, |tx| {
+                let mut ids = Vec::with_capacity(gaps.len());
+                for (from, to) in &gaps {
+                    let minutes = moth_core::numeric::round((*to - *from).num_seconds() as f64 / 60.0, 1);
+                    total_minutes += minutes;
+                    let s = from.with_timezone(&offset).to_rfc3339();
+                    let e = to.with_timezone(&offset).to_rfc3339();
+                    let new = repo::NewSession { appid: &entry.appid, start: &s, end: &e, minutes, source: Some(source), edited: false, kind: &entry.kind, device: Some(&entry.device) };
+                    ids.push(repo::append_session_row(tx, &new, None).map_err(err)?);
+                }
+                crate::placement::reduce_placed_or_warn(tx);
+                Ok(ids)
+            })?;
+            let toast = toasts::session_logged(w.lang(), &name_of(&w, &entry.appid), total_minutes);
+            respond(state, &mut conn, undo, UndoEntry::SessionsById { before: vec![], after_ids }, Some(&entry.appid), toast)
+        }
+        _ => Ok(no_write_change(&w, &entry.appid, moth_core::i18n::tr(w.lang(), "Nothing was added."), None)),
+    }
+}
+
 #[tauri::command]
 pub async fn library_log_session(app: tauri::AppHandle, entry: LogSession) -> IpcResult<LibraryChange> {
     crate::writer::run(&app, "library_log_session", move |app| library_log_session_now(tauri::Manager::state(app), tauri::Manager::state(app), tauri::Manager::state(app), entry)).await
@@ -140,21 +224,17 @@ pub async fn library_log_session(app: tauri::AppHandle, entry: LogSession) -> Ip
 
 pub fn library_log_session_now(state: State<AppState>, undo: State<UndoStore>, wiping: State<crate::wiping::Wiping>, entry: LogSession) -> Change {
     wiping.check()?;
-    validate_log(&entry)?;
-    crate::commands::ensure_game_known(&state.open()?, &entry.appid)?;
-    let mut span = local_span(&entry.day, &entry.from, entry.minutes)?;
-    if entry.ends_now {
-        span = ending_by(span, chrono::Local::now().fixed_offset())?;
-    }
-    reject_future(&span.1, chrono::Local::now().fixed_offset())?;
-    let source = if entry.store == "Manual" { "manual" } else { entry.store.as_str() };
-    add_session_change(&state, &undo, Logged { card: &entry.appid, appid: &entry.appid, span, minutes: entry.minutes, source, device: &entry.device, kind: &entry.kind }, |w| toasts::session_logged(w.lang(), &name_of(w, &entry.appid), entry.minutes))
+    log_session_in(&state, &undo, entry, chrono::Local::now().fixed_offset())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use chrono::TimeZone;
+
+    fn sample_log() -> LogSession {
+        LogSession { appid: "1".into(), day: "2026-10-14".into(), from: "20:00".into(), minutes: 60.0, store: "Manual".into(), device: "PC".into(), kind: "manual".into(), ends_now: false, overlap_choice: None, overlap_remember: None }
+    }
 
     #[test]
     fn a_session_that_would_end_after_now_is_moved_back_to_end_at_now() {
@@ -168,7 +248,7 @@ mod tests {
 
     #[test]
     fn a_logged_session_needs_a_sane_length_and_kind() {
-        let ok = LogSession { appid: "1".into(), day: "2026-10-14".into(), from: "20:00".into(), minutes: 60.0, store: "Manual".into(), device: "PC".into(), kind: "manual".into(), ends_now: false };
+        let ok = sample_log();
         assert!(validate_log(&ok).is_ok());
         assert!(validate_log(&LogSession { minutes: 2.0, ..ok.clone() }).is_err());
         assert!(validate_log(&LogSession { kind: "auto".into(), ..ok }).is_err());
@@ -220,5 +300,47 @@ mod tests {
         assert!(reject_future("2026-10-14T11:59:59+02:00", now).is_ok());
         assert!(reject_future("2026-10-14T12:00:01+02:00", now).is_err());
         assert!(reject_future("garbage", now).is_err());
+    }
+
+    #[test]
+    fn logging_over_recorded_play_asks_inline_and_applies_gaps_or_remembered_rule() {
+        let (state, undo) = super::super::test_support::scratch_state(&[("local:hades", "Hades")]);
+        let dir = state.data_dir.clone();
+        let now = chrono::Local::now().fixed_offset();
+
+        // First log: clean 19:00-20:00 yesterday (no overlap).
+        let day = (now.date_naive() - Duration::days(1)).format("%Y-%m-%d").to_string();
+        let first = LogSession { appid: "local:hades".into(), day: day.clone(), from: "19:00".into(), minutes: 60.0, ..sample_log() };
+        let done = log_session_in(&state, &undo, first, now).unwrap();
+        assert!(done.overlap.is_none());
+
+        // Second log: 19:30-21:00 overlaps 30m -> returns inline question without writing or raising an inbox question.
+        let second = LogSession { appid: "local:hades".into(), day: day.clone(), from: "19:30".into(), minutes: 90.0, ..sample_log() };
+        let asked = log_session_in(&state, &undo, second.clone(), now).unwrap();
+        let q = asked.overlap.expect("inline overlap question returned");
+        assert_eq!(q.options.len(), 3);
+        let conn = state.open().unwrap();
+        assert_eq!(repo::load_sessions(&conn).unwrap().len(), 1);
+        assert!(crate::choice::questions::pending(&conn).unwrap().items.is_empty());
+        drop(conn);
+
+        // Resubmit choosing gaps -> writes only the uncovered 60m gap, with undo.
+        let gap_done = log_session_in(&state, &undo, LogSession { overlap_choice: Some("gaps".into()), ..second.clone() }, now).unwrap();
+        assert!(gap_done.overlap.is_none());
+        assert!(!gap_done.undo.is_empty());
+        let conn = state.open().unwrap();
+        let mins: Vec<f64> = repo::load_sessions(&conn).unwrap().into_iter().filter_map(|s| s.minutes).collect();
+        assert_eq!(mins, [60.0, 60.0]);
+        drop(conn);
+
+        // Resubmit choosing none + remember for this game -> saves rule, adds nothing, and next overlapping log does not ask again.
+        let none_done = log_session_in(&state, &undo, LogSession { overlap_choice: Some("none".into()), overlap_remember: Some("game:local:hades".into()), ..second.clone() }, now).unwrap();
+        assert!(none_done.overlap.is_none());
+        assert!(none_done.undo.is_empty());
+        let auto_none = log_session_in(&state, &undo, second, now).unwrap();
+        assert!(auto_none.overlap.is_none(), "saved rule applies without asking again");
+        let conn = state.open().unwrap();
+        assert_eq!(repo::load_sessions(&conn).unwrap().len(), 2);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

@@ -47,6 +47,11 @@ pub struct LibraryChange {
     /// What the toast says.
     pub toast: String,
     pub undo: String,
+    /// Set when logging a session overlaps already-recorded play and no saved rule decides it yet.
+    /// Nothing was written; the dialog asks inline and sends `overlap_choice` back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub overlap: Option<moth_core::choices::ChoiceQuestion>,
 }
 
 pub(crate) type Change = Result<LibraryChange, String>;
@@ -72,7 +77,7 @@ pub(crate) fn respond(state: &AppState, conn: &mut Connection, undo: &UndoStore,
         let w = World::shared(c, &state.data_dir).map_err(err)?;
         Ok((library::library_view(&w), card.and_then(|a| library::card_view(&w, a))))
     })?;
-    Ok(LibraryChange { library: built.0, card: built.1, toast, undo: token })
+    Ok(LibraryChange { library: built.0, card: built.1, toast, undo: token, overlap: None })
 }
 
 pub(crate) fn name_of(w: &World, appid: &str) -> String {

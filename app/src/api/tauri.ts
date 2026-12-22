@@ -323,6 +323,7 @@ export const tauriApi: MothApi = {
   getPermissionView: (request) => call("get_permission_view", { kind: request.kind, appid: request.appid ?? null, day: request.day ?? null }),
   answerNotificationPermission: () => call("answer_notification_permission"),
   importFile: (kind, pick) => call("import_file", pick ? { kind, pick } : { kind }),
+  resolveCsvImportMatch: (token, key, choice, remember) => call("resolve_csv_import_match", remember ? { token, key, choice, remember } : { token, key, choice, remember: null }),
   exportFile: (kind) => call("export_file", { kind }),
   deleteAllData: (confirm) => call("delete_all_data", { confirm }),
   restartApp: () => call("restart_app"),

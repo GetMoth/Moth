@@ -157,6 +157,24 @@ pub struct ImportedGame {
     pub change: GameChange,
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct HeldMatchCandidate {
+    pub appid: String,
+    pub name: String,
+    pub store: String,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct HeldMatch {
+    pub key: String,
+    pub line: u32,
+    pub name: String,
+    pub hours: Option<f64>,
+    pub candidates: Vec<HeldMatchCandidate>,
+}
+
 /// Everything an import reports back.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
@@ -181,6 +199,9 @@ pub struct ImportSummary {
     pub maybe_same: Vec<crate::same_guess::SameGuess>,
     /// Each game the import added or matched, in file order.
     pub games: Vec<ImportedGame>,
+    /// Rows held back because their name fits more than one owned game, ready to resolve inline.
+    #[serde(default)]
+    pub held: Vec<HeldMatch>,
 }
 
 const NAME_COLUMNS: [&str; 7] = ["name", "title", "game", "game name", "game title", "game_title", "gametitle"];

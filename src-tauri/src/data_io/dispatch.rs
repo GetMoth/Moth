@@ -9,11 +9,11 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tauri_plugin_fs::{FsExt, OpenOptions};
 
-use super::apply::{import_bottles, import_named, known_games, ImportFile};
+use super::apply::{import_bottles_with_held, import_named_with_held, known_games, resolve_held_rows, ImportFile, PendingCsvImports, PendingImport};
 use super::picked::{name_or_generic, picked_label, provider_name};
 use super::quiet::import_quietly;
 use super::picked::read_picked_text;
-use super::ImportOutcome;
+use super::{ImportOutcome, ResolveCsvMatchOutcome};
 use crate::commands::AppState;
 use crate::undo::{UndoEntry, UndoStore};
 use crate::views;
@@ -24,10 +24,10 @@ enum Source {
     Bottles(BottlesFiles),
 }
 
-fn import_source(conn: &mut Connection, kind: ImportKind, lang: Lang, name: &str, source: &Source, today: &str) -> Result<(ImportSummary, UndoEntry), String> {
+fn import_source(conn: &mut Connection, kind: ImportKind, lang: Lang, name: &str, source: &Source, today: &str) -> Result<(ImportSummary, UndoEntry, Vec<moth_core::data_io::HeldRow>), String> {
     match source {
-        Source::Text(text) => import_named(conn, ImportFile { kind, lang, name, text }, today),
-        Source::Bottles(files) => import_bottles(conn, lang, files, today),
+        Source::Text(text) => import_named_with_held(conn, ImportFile { kind, lang, name, text }, today),
+        Source::Bottles(files) => import_bottles_with_held(conn, lang, files, today),
     }
 }
 
@@ -105,26 +105,56 @@ async fn import_file_in(app: AppHandle, kind: ImportKind, pick: Option<bool>) ->
         (Source::Text(text), ImportKind::Playnite) => text.clone(),
         _ => String::new(),
     };
-    let (work_app, work_name) = (app.clone(), file_name.clone());
-    let (summary, undo) = tauri::async_runtime::spawn_blocking(move || {
+    let (work_app, work_name, work_today) = (app.clone(), file_name.clone(), today.clone());
+    let (mut summary, (undo, held_rows)) = tauri::async_runtime::spawn_blocking(move || {
         import_quietly(&work_app, kind, |conn| {
-            let done = import_source(conn, kind, lang, &work_name, &source, &today)?;
-            if let (ImportKind::Playnite, true, Some(picked)) = (kind, done.0.added_games > 0, &picked) {
+            let (summary, undo, held_rows) = import_source(conn, kind, lang, &work_name, &source, &work_today)?;
+            if let (ImportKind::Playnite, true, Some(picked)) = (kind, summary.added_games > 0, &picked) {
                 add_playnite_covers(&work_app, conn, picked, &text_for_covers);
             }
-            Ok(done)
+            Ok((summary, (undo, held_rows)))
         })
     })
     .await
     .map_err(|e| crate::ipc::IpcError::with_detail(moth_core::ipc_error::ErrorCode::Internal, moth_core::i18n::tr(lang, "The import did not finish."), e.to_string()))??;
+    // Remove held rows from the Skipped list for the interactive report since HeldBlock renders them inline.
+    if !held_rows.is_empty() {
+        let held_lines: std::collections::HashSet<u32> = held_rows.iter().map(|h| h.line as u32).collect();
+        summary.skipped.retain(|s| !held_lines.contains(&s.line));
+    }
     let one_by_one: Vec<String> = undo.imported_games().into_iter().map(str::to_string).collect();
     let token = app.state::<UndoStore>().push(undo);
     let summary = ImportSummary { kind: Some(kind), file_name, ..summary };
     let mut report = import_report(lang, &summary);
+    if !held_rows.is_empty() {
+        let held_token = app.state::<PendingCsvImports>().insert(PendingImport { today, held: held_rows });
+        if let Some(block) = report.held.as_mut() {
+            block.token = held_token;
+        }
+    }
     for item in report.groups.iter_mut().flat_map(|g| g.items.iter_mut()) {
         item.undo = item.appid.as_ref().filter(|a| one_by_one.contains(a)).map(|a| format!("{token}:{a}"));
     }
     Ok(ImportOutcome { imported: true, report: Some(report), toast: Some(import_toast(lang, &summary)), undo: Some(token) })
+}
+
+/// Resolves one ambiguous row from a recent import inline without requiring the file to be re-imported.
+#[tauri::command]
+pub async fn resolve_csv_import_match(app: AppHandle, token: String, key: String, choice: String, remember: Option<String>) -> IpcResult<ResolveCsvMatchOutcome> {
+    crate::writer::run(&app, "resolve_csv_import_match", move |app| {
+        app.state::<crate::wiping::Wiping>().check()?;
+        let Some((today, rows)) = app.state::<PendingCsvImports>().get(&token, &key) else {
+            return Err("that import row is no longer waiting".to_string());
+        };
+        let mut conn = app.state::<AppState>().open()?;
+        let (applied, toast, undo_entry) = resolve_held_rows(&mut conn, &rows, &choice, remember.as_deref(), &today)?;
+        let undo = undo_entry.map(|u| app.state::<UndoStore>().push(u));
+        if applied {
+            crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Sessions, moth_core::data_changed::DataArea::Library]);
+        }
+        Ok(ResolveCsvMatchOutcome { applied, toast, undo })
+    })
+    .await
 }
 
 /// A Playnite export on a PC names covers next to itself; a phone `content://` file has no folder to read.

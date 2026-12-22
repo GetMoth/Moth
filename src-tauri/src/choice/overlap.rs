@@ -32,6 +32,14 @@ pub fn overlaps(conn: &Connection, appid: &str, start: DateTime<Utc>, end: DateT
     Ok(out)
 }
 
+pub fn overlaps_any(conn: &Connection, appids: &[String], start: DateTime<Utc>, end: DateTime<Utc>) -> Result<Vec<(DateTime<Utc>, DateTime<Utc>)>> {
+    let mut out = Vec::new();
+    for appid in appids {
+        out.extend(overlaps(conn, appid, start, end)?);
+    }
+    Ok(out)
+}
+
 pub fn rule(conn: &Connection, appid: &str) -> Result<Option<String>> {
     Ok(crate::choice::rules::resolve(conn, ChoiceKind::LogOverlap, &[game_scope(appid)])?.map(|r| r.choice).filter(|c| [WHOLE, GAPS, NONE].contains(&c.as_str())))
 }

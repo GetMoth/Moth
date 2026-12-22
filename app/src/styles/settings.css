@@ -363,6 +363,14 @@ html[data-lit="off"] .m-cover { box-shadow: 0 0 0 1px var(--color-neutral-900) !
 .st-same-acts, .st-same-done { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 .st-same-done { font-size: 13px; color: var(--c-text-2); white-space: nowrap; }
 .st-same-done button { border: 0; background: none; color: var(--c-amber-light); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+.st-held-row { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--c-hairline); }
+.st-held-row:last-child { border-bottom: 0; }
+.st-held-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.st-held-head b { font: 600 14px var(--font-body); color: var(--c-text); }
+.st-held-meta { font: 400 12px var(--font-body); color: var(--c-text-3); }
+.st-held-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-held-remember { display: inline-flex; align-items: center; gap: 8px; font: 400 13px var(--font-body); color: var(--c-text-2); cursor: pointer; }
+.st-held-row .st-same-done { justify-content: flex-start; white-space: normal; }
 .st-rgroup { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--c-hairline); }
 .st-ritems { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "cv text detail"; column-gap: 12px; margin: 0; padding: 0; list-style: none; }
 .st-ritem { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; grid-template-areas: inherit; align-items: center; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--c-hairline); }

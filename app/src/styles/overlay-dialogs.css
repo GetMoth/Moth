@@ -102,3 +102,11 @@ html[data-tv="1"] .wn-sec-h { font-size: calc(var(--tv-body) * 0.8); }
 .wn-pic { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-text) 10%, transparent), 0 14px 30px -12px rgb(0 0 0 / 0.6); }
 @media (max-width: 520px) { .wn-sec[data-pic] { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; } }
 html[data-tv="1"] .wn-sec[data-pic] { grid-template-columns: calc(132 * var(--tv-u, 1px)) minmax(0, 1fr); gap: calc(18 * var(--tv-u, 1px)); padding: calc(14 * var(--tv-u, 1px)); border-radius: calc(14 * var(--tv-u, 1px)); }
+
+.dg-overlap { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--c-amber) 7%, var(--c-panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-amber) 32%, var(--c-hairline)); }
+.dg-overlap-title { margin: 0; font: 600 15px/1.35 var(--font-body); color: var(--c-text); }
+.dg-overlap-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+html[data-tv="1"] .dg-overlap { gap: calc(18 * var(--tv-u, 1px)); padding: calc(24 * var(--tv-u, 1px)); border-radius: calc(16 * var(--tv-u, 1px)); }
+html[data-tv="1"] .dg-overlap-title { font-size: calc(28 * var(--tv-u, 1px)); }
+html[data-tv="1"] .dg-overlap-acts { gap: calc(14 * var(--tv-u, 1px)); }
+

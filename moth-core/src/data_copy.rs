@@ -4,8 +4,9 @@
 
 use serde::Serialize;
 
+use crate::choices::process_scope;
 use crate::data_export::ExportKind;
-use crate::data_io::{GameChange, ImportSummary, ImportedGame, SkippedRow};
+use crate::data_io::{GameChange, HeldMatch, HeldMatchCandidate, ImportSummary, ImportedGame, SkippedRow};
 use crate::format::fh;
 use crate::i18n::{self, tr, tr_plural, tr_plural_grouped_with, tr_plural_with, tr_with, Lang};
 use crate::same_guess::SameGuess;
@@ -31,6 +32,10 @@ pub struct ImportReport {
     /// Shown in place of that button once it was used.
     pub undone: String,
     pub same: Option<SameBlock>,
+    /// Rows whose name matched more than one game you own, ready to resolve right in the report.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(any(test, feature = "ts"), ts(optional))]
+    pub held: Option<HeldBlock>,
     /// "games_export.json · 1,284 rows read"
     pub headline: String,
     /// What the import did and did not touch.
@@ -39,6 +44,33 @@ pub struct ImportReport {
     pub undo_label: String,
     /// Set when the file held nothing new: the report shows this instead of the tiles.
     pub nothing_new: Option<NothingNew>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct HeldBlockItem {
+    pub key: String,
+    pub name: String,
+    pub title: String,
+    pub detail: String,
+    pub line: Option<String>,
+    pub candidates: Vec<HeldMatchCandidate>,
+    pub remember_scope: String,
+    pub remember_label: String,
+}
+
+/// Ambiguous rows held back during import so the person can pick the right copy inline.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
+pub struct HeldBlock {
+    pub token: String,
+    pub title: String,
+    pub count: String,
+    pub skip: String,
+    pub added: String,
+    pub skipped: String,
+    pub undo: String,
+    pub items: Vec<HeldBlockItem>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -83,7 +115,7 @@ pub struct NothingNew {
 
 fn nothing_new(lang: Lang, s: &ImportSummary) -> Option<NothingNew> {
     let changed = s.added_games + s.sessions_added + s.settings_restored + s.library_items_restored;
-    (s.rows_read > 0 && changed == 0 && s.hours_imported <= 0.0 && s.maybe_same.is_empty()).then(|| NothingNew {
+    (s.rows_read > 0 && changed == 0 && s.hours_imported <= 0.0 && s.maybe_same.is_empty() && s.held.is_empty()).then(|| NothingNew {
         title: tr(lang, "Nothing new in this file"),
         body: tr_plural_grouped_with(lang, i64::from(s.rows_read), "All {} row in {} is already in Moth. Nothing changed.", "All {} rows in {} are already in Moth. Nothing changed.", &[&s.file_name]),
         done: tr(lang, "Done"),
@@ -124,6 +156,31 @@ fn same_block(lang: Lang, pairs: &[SameGuess]) -> Option<SameBlock> {
         new_sub: tr(lang, "Added by this import"),
         existing_sub: tr(lang, "Already in your library"),
         pairs: pairs.to_vec(),
+    })
+}
+
+fn held_block(lang: Lang, held: &[HeldMatch]) -> Option<HeldBlock> {
+    (!held.is_empty()).then(|| HeldBlock {
+        token: String::new(),
+        title: tr(lang, "An imported name that fits more than one game"),
+        count: tr_plural(lang, held.len() as i64, "{} to decide", "{} to decide"),
+        skip: tr(lang, "Leave this row out"),
+        added: tr(lang, "Added"),
+        skipped: tr(lang, "Skipped"),
+        undo: tr(lang, "Undo"),
+        items: held
+            .iter()
+            .map(|h| HeldBlockItem {
+                key: h.key.clone(),
+                name: h.name.clone(),
+                title: tr_with(lang, "Which game is \"{}\" in your file?", &[&h.name]),
+                detail: h.hours.filter(|x| *x > 0.0).map(fh).unwrap_or_default(),
+                line: (h.line > 0).then(|| tr_with(lang, "Line {}", &[&h.line.to_string()])),
+                candidates: h.candidates.clone(),
+                remember_scope: process_scope(&format!("csv:{}", h.key)),
+                remember_label: tr(lang, "Every time for this name"),
+            })
+            .collect(),
     })
 }
 
@@ -196,6 +253,7 @@ pub fn import_report(lang: Lang, s: &ImportSummary) -> ImportReport {
         undo_item: tr(lang, "Undo"),
         undone: tr(lang, "Undone"),
         same: same_block(lang, &s.maybe_same),
+        held: held_block(lang, &s.held),
         headline: if s.rows_read > 0 { tr_plural_grouped_with(lang, i64::from(s.rows_read), "{2} · {1} row read", "{2} · {1} rows read", &[&s.file_name]) } else { s.file_name.clone() },
         note: import_note(lang, s),
         undo_label: tr(lang, "Undo import"),

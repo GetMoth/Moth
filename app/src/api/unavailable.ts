@@ -324,6 +324,7 @@ export const unavailableApi: MothApi = {
   onSyncProgress: () => () => {},
   answerNotificationPermission: fail,
   importFile: fail,
+  resolveCsvImportMatch: fail,
   exportFile: fail,
   deleteAllData: fail,
   restartApp: fail,

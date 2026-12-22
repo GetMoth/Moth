@@ -18,6 +18,10 @@ import { useSingleFlight } from "../../shell/useSingleFlight";
 import { messageOf, useUndoable } from "../../shell/useUndoable";
 import { t, tp } from "../../i18n/t";
 
+import type { ChoiceQuestion } from "../../bindings/ChoiceQuestion";
+import type { LogSession } from "../../bindings/LogSession";
+import { OverlapPrompt } from "../../dialogs/OverlapPrompt";
+
 const today = localToday;
 
 /** Hours as typed in either decimal style; a plain 0 is allowed here (it clears the total), unlike in Fill hours. */
@@ -34,10 +38,35 @@ function MissedSession({ appid, view, onSaved }: { appid: string; view: LogSessi
   const gameDevices = view.games.find((g) => g.appid === appid)?.devices ?? [];
   const devices = [...view.devices].sort((a, b) => Number(gameDevices.includes(b.value)) - Number(gameDevices.includes(a.value)));
   const { busy, once } = useSingleFlight();
-  const save = () =>
+  const [overlap, setOverlap] = useState<{ question: ChoiceQuestion; entry: LogSession } | null>(null);
+  const submit = (req: LogSession) =>
     once(async () => {
-      if (await undoable(() => api.logSession(entry(tv)))) onSaved();
+      const done = await undoable(async () => {
+        const res = await api.logSession(req);
+        if (res.overlap) {
+          setOverlap({ question: res.overlap, entry: req });
+          return null;
+        }
+        return res;
+      });
+      if (done) {
+        setOverlap(null);
+        onSaved();
+      }
     });
+  const save = () => submit(entry(tv));
+  if (overlap) {
+    return (
+      <div className="cd-missed" data-testid="missed-session">
+        <OverlapPrompt
+          question={overlap.question}
+          busy={busy}
+          onChoose={(c, r) => void submit({ ...overlap.entry, overlap_choice: c, ...(r ? { overlap_remember: r } : {}) })}
+          onBack={() => setOverlap(null)}
+        />
+      </div>
+    );
+  }
   return (
     <div className="cd-missed" data-testid="missed-session">
       {tv ? (

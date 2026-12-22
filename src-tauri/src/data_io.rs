@@ -13,7 +13,7 @@ mod replace;
 #[cfg(test)]
 mod test_support;
 
-pub use apply::{import_bottles, import_csv_text, import_named, import_text, undo_games, GameUndo, ImportFile};
+pub use apply::{import_bottles, import_csv_text, import_named, import_text, undo_games, GameUndo, ImportFile, PendingCsvImports};
 pub use dispatch::*;
 pub use export::*;
 pub use picked::{picked_label, picked_label_for, read_picked_text, read_text_capped_from, write_picked};
@@ -30,6 +30,15 @@ pub struct ImportOutcome {
     pub report: Option<ImportReport>,
     pub toast: Option<String>,
     /// Undoes the whole import; each report item's own token undoes that game.
+    pub undo: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub struct ResolveCsvMatchOutcome {
+    /// True when the row was applied to a game; false when left out.
+    pub applied: bool,
+    pub toast: String,
     pub undo: Option<String>,
 }
 

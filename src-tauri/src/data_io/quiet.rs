@@ -3,7 +3,6 @@ use rusqlite::Connection;
 use tauri::{AppHandle, Manager};
 
 use crate::commands::AppState;
-use crate::undo::UndoEntry;
 
 /// How long a restore waits for passes in flight to settle before it gives up with nothing changed.
 const RESTORE_QUIET_WITHIN: std::time::Duration = std::time::Duration::from_secs(15);
@@ -31,14 +30,14 @@ fn admit_import(tasks: Option<&crate::tasks::Tasks>, wiping: &crate::wiping::Wip
     }
 }
 
-fn fills_after_import(kind: ImportKind, result: &Result<(ImportSummary, UndoEntry), String>) -> bool {
+fn fills_after_import<T>(kind: ImportKind, result: &Result<(ImportSummary, T), String>) -> bool {
     match kind {
         ImportKind::MothJson => true,
         _ => result.as_ref().is_ok_and(|(summary, _)| summary.added_games > 0),
     }
 }
 
-pub(super) fn import_quietly(app: &AppHandle, kind: ImportKind, run: impl FnOnce(&mut Connection) -> Result<(ImportSummary, UndoEntry), String>) -> Result<(ImportSummary, UndoEntry), String> {
+pub(super) fn import_quietly<T>(app: &AppHandle, kind: ImportKind, run: impl FnOnce(&mut Connection) -> Result<(ImportSummary, T), String>) -> Result<(ImportSummary, T), String> {
     let result = admit_import(crate::tasks::Tasks::of(app).as_ref(), &app.state::<crate::wiping::Wiping>(), kind).and_then(|quiet| {
         let mut conn = app.state::<AppState>().open()?;
         let result = run(&mut conn);
@@ -55,12 +54,12 @@ pub(super) fn import_quietly(app: &AppHandle, kind: ImportKind, run: impl FnOnce
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::undo::UndoEntry;
 
     #[test]
     fn only_a_restore_or_a_csv_import_that_added_games_asks_for_a_fill() {
-        use super::*;
         let done = |added| Ok((ImportSummary { added_games: added, ..Default::default() }, UndoEntry::Many(vec![])));
-        let failed = || Err("no".to_string());
+        let failed = || Err::<(ImportSummary, UndoEntry), _>("no".to_string());
         assert!(fills_after_import(ImportKind::MothJson, &done(0)));
         assert!(fills_after_import(ImportKind::MothJson, &failed()));
         assert!(fills_after_import(ImportKind::Csv, &done(2)));

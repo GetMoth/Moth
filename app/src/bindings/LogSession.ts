@@ -23,4 +23,12 @@ kind: string,
 /**
  * The pad form has no start-time field: a session that would end after now is moved back to end at now.
  */
-ends_now: boolean, };
+ends_now: boolean, 
+/**
+ * How to handle an overlap with already-recorded play (`gaps`, `whole`, `none`), when the dialog already asked.
+ */
+overlap_choice?: string, 
+/**
+ * Optional scope (`game:{appid}` or `*`) to remember `overlap_choice` for future logs.
+ */
+overlap_remember?: string, };

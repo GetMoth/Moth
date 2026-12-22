@@ -23,6 +23,7 @@ import type { ExportKind } from "../bindings/ExportKind";
 import type { ExportOutcome } from "../bindings/ExportOutcome";
 import type { ImportKind } from "../bindings/ImportKind";
 import type { ImportOutcome } from "../bindings/ImportOutcome";
+import type { ResolveCsvMatchOutcome } from "../bindings/ResolveCsvMatchOutcome";
 import type { KeyStoreSetup } from "../bindings/KeyStoreSetup";
 import type { ReleaseMovedRow } from "../bindings/ReleaseMovedRow";
 import type { SavedFilters } from "../bindings/SavedFilters";
@@ -679,6 +680,8 @@ export interface MothApi {
    */
   /** Bottles is read from its own folder when found there; `pick` asks for a file instead. */
   importFile(kind: ImportKind, pick?: boolean): Promise<ImportOutcome>;
+  /** Resolves one ambiguous row from a recent import inline without re-importing the file. */
+  resolveCsvImportMatch(token: string, key: string, choice: string, remember?: string | null): Promise<ResolveCsvMatchOutcome>;
   exportFile(kind: ExportKind): Promise<ExportOutcome>;
   /** `confirm` must be exactly "DELETE" (Rust checks again). Writes a safety backup first and answers with where it is. */
   deleteAllData(confirm: string): Promise<DeleteResult>;

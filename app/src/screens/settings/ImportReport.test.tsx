@@ -125,3 +125,74 @@ describe("ImportReport per-game lists", () => {
   });
 });
 
+describe("ImportReport inline ambiguous matches", () => {
+  const heldReport: Report = {
+    ...report,
+    same: null,
+    held: {
+      token: "imp-1",
+      title: "An imported name that fits more than one game",
+      count: "2 to decide",
+      skip: "Leave this row out",
+      added: "Added",
+      skipped: "Skipped",
+      undo: "Undo",
+      items: [
+        {
+          key: "hades",
+          name: "Hades",
+          title: 'Which game is "Hades" in your file?',
+          detail: "2h",
+          line: "Line 2",
+          remember_scope: "name:hades",
+          remember_label: "Every time for this name",
+          candidates: [
+            { appid: "1145360", name: "Hades", store: "Steam" },
+            { appid: "epic:hades", name: "Hades", store: "Epic" },
+          ],
+        },
+        {
+          key: "doom",
+          name: "DOOM",
+          title: 'Which game is "DOOM" in your file?',
+          detail: "1h",
+          line: "Line 3",
+          remember_scope: "name:doom",
+          remember_label: "Every time for this name",
+          candidates: [
+            { appid: "379720", name: "DOOM", store: "Steam" },
+            { appid: "gog:doom", name: "DOOM", store: "GOG" },
+          ],
+        },
+      ],
+    },
+  };
+
+  it("applies a picked copy inline with remember and undo, and skips another", async () => {
+    const resolve = vi.fn()
+      .mockResolvedValueOnce({ applied: true, toast: "Added hours to Hades.", undo: "tok-hades" })
+      .mockResolvedValueOnce({ applied: false, toast: "Nothing was added.", undo: null });
+    const undo = vi.fn(() => Promise.resolve(null));
+    const onChanged = vi.fn();
+    render(
+      <ApiContext.Provider value={testApi({ resolveCsvImportMatch: resolve as never, undo: undo as never })}>
+        <ToastProvider>
+          <ImportReport report={heldReport} onChanged={onChanged} />
+        </ToastProvider>
+      </ApiContext.Provider>,
+    );
+    const held = screen.getByRole("region", { name: "An imported name that fits more than one game" });
+    fireEvent.click(within(held).getAllByRole("checkbox")[0]!);
+    fireEvent.click(within(held).getByRole("button", { name: "Hades (Epic)" }));
+    await waitFor(() => expect(within(held).getByText(/Added · Hades \(Epic\)/)).toBeInTheDocument());
+    expect(resolve).toHaveBeenCalledWith("imp-1", "hades", "epic:hades", "name:hades");
+    fireEvent.click(within(held).getByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(undo).toHaveBeenCalledWith("tok-hades"));
+    expect(within(held).getByRole("button", { name: "Hades (Epic)" })).toBeInTheDocument();
+    fireEvent.click(within(held).getAllByRole("button", { name: "Leave this row out" })[1]!);
+    await waitFor(() => expect(within(held).getByText("Skipped")).toBeInTheDocument());
+    expect(resolve).toHaveBeenCalledWith("imp-1", "doom", "skip", null);
+  });
+});
+
+

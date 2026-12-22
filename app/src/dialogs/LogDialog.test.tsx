@@ -63,6 +63,39 @@ describe("LogDialog", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalled();
   });
+
+  it("resolves an overlapping session inline and resubmits with the chosen option and remember scope", async () => {
+    const toast = vi.fn();
+    const onClose = vi.fn();
+    const onSave = vi.fn()
+      .mockResolvedValueOnce({
+        toast: "",
+        undo: "",
+        overlap: {
+          id: "overlap:1",
+          kind: "overlap",
+          title: "Logged time overlaps a recorded session",
+          sub: "Your 2h entry overlaps 1h recorded on Steam.",
+          options: [
+            { id: "gaps", label: "Add only the gaps" },
+            { id: "whole", label: "Add the whole time" },
+            { id: "none", label: "Don't add it" },
+          ],
+          offers: [{ scope: "all", label: "For every game" }],
+        },
+      })
+      .mockResolvedValueOnce({ toast: "Logged 1h of Hades.", undo: "tok-1" });
+    host({ ...fixtureApi(), logSession: onSave }, toast, <LogDialog appid="1145360" onClose={onClose} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Log it" }));
+    expect(await screen.findByText("Logged time overlaps a recorded session")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(toast).not.toHaveBeenCalled();
+    await userEvent.selectOptions(screen.getByLabelText("Do the same next time?"), "all");
+    await userEvent.click(screen.getByRole("button", { name: "Add only the gaps" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(onSave).toHaveBeenCalledTimes(2);
+    expect(onSave.mock.calls[1]?.[0]).toMatchObject({ overlap_choice: "gaps", overlap_remember: "all" });
+  });
 });
 
 describe("LogDialog backdrop", () => {

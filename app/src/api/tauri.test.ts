@@ -275,6 +275,7 @@ const ROWS: [keyof MothApi, unknown[], string, unknown?][] = [
   ["answerNotificationPermission", [], "answer_notification_permission"],
   ["importFile", ["csv"], "import_file", { kind: "csv" }],
   ["importFile", ["bottles", true], "import_file", { kind: "bottles", pick: true }],
+  ["resolveCsvImportMatch", ["tok", "hades", "local:b", "process:csv:hades"], "resolve_csv_import_match", { token: "tok", key: "hades", choice: "local:b", remember: "process:csv:hades" }],
   ["exportFile", ["backup"], "export_file", { kind: "backup" }],
   ["deleteAllData", ["DELETE"], "delete_all_data", { confirm: "DELETE" }],
   ["restartApp", [], "restart_app"],

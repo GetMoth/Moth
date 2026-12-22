@@ -99,6 +99,7 @@ import type { RemotePlayButton } from "./RemotePlayButton";
 import type { RemotePlayQuestion } from "./RemotePlayQuestion";
 import type { RepairBanner } from "./RepairBanner";
 import type { ReportPreview } from "./ReportPreview";
+import type { ResolveCsvMatchOutcome } from "./ResolveCsvMatchOutcome";
 import type { RewindMonth } from "./RewindMonth";
 import type { RewindNudge } from "./RewindNudge";
 import type { RewindRebuilt } from "./RewindRebuilt";
@@ -371,6 +372,7 @@ export interface Commands {
   share_with_system: { args: { png: string; suggestedName: string }; result: string };
   copy_share_image: { args: { png: string }; result: void };
   import_file: { args: { kind: ImportKind; pick?: boolean | null }; result: ImportOutcome };
+  resolve_csv_import_match: { args: { token: string; key: string; choice: string; remember?: string | null }; result: ResolveCsvMatchOutcome };
   export_file: { args: { kind: ExportKind }; result: ExportOutcome };
   delete_all_data: { args: { confirm: string }; result: DeleteResult };
   restart_app: { args: null; result: void };
