@@ -1456,7 +1456,7 @@ mod tests {
         let hltb_summary = fill_times_at(&c, &games, &run(&challenged, &Gate::default(), &HashSet::new(), None, &endpoints(&challenged)), at_day(1)).unwrap();
         assert_eq!((hltb_summary.problem, hltb_summary.bot_check), (Some(Problem::Blocked), true));
 
-        let relay = crate::stub_http::serve(|t| if t.starts_with("/v1/lengths") { (200, r#"{"lengths":{"main":8.5,"extra":12.0,"full":20.0}}"#.to_string()) } else { (404, "{}".to_string()) });
+        let relay = crate::stub_http::serve(|t| if t == "/v1/lengths" { (200, r#"{"lengths":{"main":8.5,"extra":12.0,"full":20.0}}"#.to_string()) } else { (404, "{}".to_string()) });
         static TOKENS: crate::igdb::TokenCache = crate::igdb::TokenCache::new();
         static WAIT: crate::igdb::RelayWait = crate::igdb::RelayWait::new();
         let igdb_ep = crate::igdb::IgdbEndpoints { token: String::new(), api: String::new(), relay: format!("{}/v1/lengths", relay.base), pace: Duration::ZERO, tokens: &TOKENS, relay_wait: &WAIT };

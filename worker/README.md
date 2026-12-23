@@ -68,6 +68,19 @@ only the matched game's three lengths in hours.
   with the lengths answered. Nothing ties a cache row to who asked. The only log line
   is the error code (`igdb busy`). Tested in `test/lengths.test.js`.
 
+### Many games at once: `POST /v1/lengths/bulk` (0.1.6)
+
+- **Request:** at most 32 KB, `{"games": [{"name": .., "steam": ..}, ..]}`, 1 to 25 games under the
+  single route's rules. Each game counts as one request against the per-address limit.
+- **Answer:** `{"results": [..]}` in the order sent: `{"lengths": ..}` as above, or `null` for a game
+  this request did not get to. `retry_after` (seconds) is added when IGDB got busy partway; when
+  nothing could be answered it is 429 `busy`. The cache is the single route's.
+- **IGDB calls:** one `external_games` and one `game_time_to_beats` call for all the Steam games, then
+  a search per name, at most 8 (`BULK_MAX_SEARCHES`), and one `game_time_to_beats` for their matches.
+  Every IGDB call takes 2 to 4 D1 queries and a free Worker gets 50 per request, so 25 searches would
+  fail. The matches are looked up even when a later search was refused, so a retry starts further on.
+  The app sends games without a Steam appid 8 at a time.
+
 ## Update routes and the user count: `updates.getmoth.app` (0.1.4)
 
 `updates.getmoth.app` is an R2 custom domain on the bucket `moth-updates` (filled by

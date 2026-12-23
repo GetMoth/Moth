@@ -315,3 +315,35 @@ test("bulk charges games.length against the hourly IP rate limit", async () => {
   assert.equal(second.status, 429);
   assert.equal(second.headers.get("retry-after"), "3600");
 });
+
+test("bulk searches at most 8 names within a free Worker's 50 queries, and a busy IGDB keeps what was matched", async () => {
+  const games = Array.from({ length: 25 }, (_, i) => ({ name: `Zeta ${String.fromCharCode(97 + i)}quux` }));
+  const upstream = (searches) => (path, calls) => {
+    const { body } = calls.at(-1);
+    if (path === "/oauth2/token") return [200, { access_token: "tok", expires_in: 5000000 }];
+    if (path === "/v4/games") {
+      if (calls.filter((c) => c.path === path).length > searches) return [429, {}];
+      const name = /search "([^"]+)"/.exec(body)[1];
+      return [200, [{ id: 100 + games.findIndex((g) => g.name === name), name }]];
+    }
+    return [200, [...body.matchAll(/\d+/g)].map(([id]) => ({ game_id: Number(id), hastily: 36000 }))];
+  };
+  const answered = async (res) => (await res.json()).results.filter(Boolean).length;
+
+  const e = env();
+  let queries = 0;
+  const { prepare } = e.DB;
+  e.DB.prepare = (sql) => (queries++, prepare(sql));
+  const calls = igdb(upstream(Infinity));
+  assert.equal(await answered(await askBulk(e, { games })), 8);
+  assert.equal(calls.filter((c) => c.path === "/v4/games").length, 8);
+  assert.ok(queries <= 50, `${queries} queries`);
+
+  const busy = env();
+  igdb(upstream(3));
+  const res = await askBulk(busy, { games });
+  const body = await res.json();
+  assert.equal(body.results.filter(Boolean).length, 3);
+  assert.equal(body.retry_after, 60);
+  assert.equal(busy.DB.raw.prepare("SELECT count(*) AS n FROM igdb_cache").get().n, 3);
+});

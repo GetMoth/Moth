@@ -7,6 +7,7 @@ import { CoverArt } from "../../components/CoverArt";
 import { MothSwarm } from "../../fx/MothSwarm";
 import { LiveDot } from "../../shell/fxSlots";
 import { clockText } from "../../shell/liveState";
+import { hhmm } from "../../shell/clockLabel";
 import { useNow } from "../../shell/useNow";
 import { useStops } from "../../pad/useStops";
 import { useDisplay } from "../../shell/display";
@@ -74,12 +75,6 @@ function ElsewhereKicker({ elsewhere }: { elsewhere: LiveElsewhere }) {
       </span>
     </span>
   );
-}
-
-function hhmm(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
 function ElsewhereClock({ start }: { start: string }) {

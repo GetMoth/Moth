@@ -248,6 +248,8 @@ pub fn lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, creds: &Cred
 
 /// How many games one bulk request to Moth's relay carries (matches `BULK_MAX_GAMES` in `worker/`).
 const BULK_BATCH_SIZE: usize = 25;
+/// Games without a Steam appid need a name search each; the relay does at most this many per request (`BULK_MAX_SEARCHES` in `worker/`).
+const BULK_NAME_BATCH_SIZE: usize = 8;
 
 fn parse_lengths_entry(entry: &Value) -> Result<Option<Lengths>, NetError> {
     let lengths = entry.get("lengths").filter(|l| l.is_null() || l.is_object()).ok_or(NetError::Unreadable)?;
@@ -286,8 +288,7 @@ fn relay_lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, appid: &st
 
 #[derive(Debug, PartialEq)]
 struct BulkAnswer {
-    /// One slot per sent game: `Some(lengths)` when resolved, `None` when the relay stopped early on
-    /// an upstream 429 before reaching that item.
+    /// One slot per sent game: `Some(lengths)` when resolved, `None` when the relay did not get to it.
     results: Vec<Option<Option<Lengths>>>,
     retry_after: Option<u64>,
 }
@@ -439,11 +440,12 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     }
 
     let mut use_bulk = true;
-    for chunk in queue.chunks(BULK_BATCH_SIZE) {
+    let (steam, named): (Vec<_>, Vec<_>) = queue.into_iter().partition(|(appid, _)| igdb::steam_body(appid).is_some());
+    for chunk in steam.chunks(BULK_BATCH_SIZE).chain(named.chunks(BULK_NAME_BATCH_SIZE)) {
         if run.gate.check().is_err() {
             break;
         }
-        if use_bulk && chunk.len() > 1 {
+        if use_bulk {
             if requests > 0 {
                 std::thread::sleep(run.endpoints.pace);
             }
@@ -452,7 +454,6 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             match relay_lookup_bulk(&http, run.endpoints, &batch) {
                 Ok(answer) => {
                     in_a_row = 0;
-                    let mut had_unresolved = false;
                     for ((appid, _), item) in chunk.iter().zip(answer.results) {
                         match item {
                             Some(Some(found)) => {
@@ -462,15 +463,11 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
                             Some(None) => {
                                 summary.looked_up += 1;
                             }
-                            None => had_unresolved = true,
+                            None => {}
                         }
                     }
                     if let Some(secs) = answer.retry_after {
                         run.endpoints.relay_wait.wait(secs);
-                        summary.stopped = true;
-                        break;
-                    }
-                    if had_unresolved {
                         summary.stopped = true;
                         break;
                     }
@@ -503,7 +500,6 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             }
         }
 
-        // Single-game relay path (either 1-item tail chunk or fallback when `/bulk` is unavailable).
         for (i, (appid, g)) in chunk.iter().enumerate() {
             if run.gate.check().is_err() {
                 return Ok(summary);
@@ -679,7 +675,7 @@ mod tests {
         let games = library(&[("620", "Hades"), ("gog:2", "Celeste"), ("local:x", "Unknown"), ("local:empty", "\"\"\"")]);
         let summary = fill_with(&c, &endpoints(&stub), None, &games, &HashSet::new());
         assert_eq!(summary, IgdbSummary { looked_up: 3, found: 2, failed: 0, stopped: false });
-        assert_eq!(stub.requests(), vec!["/v1/lengths/bulk"]);
+        assert_eq!(stub.requests(), vec!["/v1/lengths/bulk"; 2], "Steam games and names go in separate requests");
         assert!(stub.heads().iter().all(|h| !h.contains("gog:2") && !h.contains("local:")));
         let times = crate::repo::load_hltb_times(&c).unwrap();
         assert_eq!((times["620"].main, times["620"].full, times["620"].source), (Some(22.0), Some(60.0), TimeSource::Igdb));

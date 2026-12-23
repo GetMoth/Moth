@@ -92,7 +92,7 @@ fn pull_of(g: &ViewGame, live: bool, queue_index: Option<usize>) -> Glow {
     }))
 }
 
-pub fn night_title(lang: Lang, date: NaiveDate, _hour: u32) -> String {
+pub fn night_title(lang: Lang, date: NaiveDate) -> String {
     tr(lang, weekday_name(date.weekday()))
 }
 
@@ -135,8 +135,8 @@ pub fn build(inp: &TonightInput) -> TonightView {
     let p = plan(&games, inp.lanes, inp.goal_hours);
     TonightView {
         header: HeaderView {
-            title: night_title(inp.lang, inp.today, inp.hour),
-            meta: format!("{} · {:02}:{:02}", crate::i18n::day_label(inp.lang, inp.today, inp.today.year()), inp.hour, inp.minute),
+            title: night_title(inp.lang, inp.today),
+            meta: crate::i18n::day_label(inp.lang, inp.today, inp.today.year()),
             date: inp.today.to_string(),
             streak: streak(inp),
         },

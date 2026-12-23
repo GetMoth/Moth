@@ -2,6 +2,7 @@ const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const API = "https://api.igdb.com/v4";
 const STEAM_SOURCE = 1;
 const SEARCH_LIMIT = 10;
+const BULK_MAX_SEARCHES = 8;
 const PER_SECOND = 2;
 const BUDGET_TRIES = 3;
 const TIMEOUT_MS = 2000;
@@ -157,7 +158,7 @@ export async function lengthsBulk(env, games, now) {
     }
 
     const matchedByName = [];
-    for (const [nk, entry] of byNameKey) {
+    for (const [nk, entry] of [...byNameKey].slice(0, BULK_MAX_SEARCHES)) {
       let searchAnswer;
       try {
         searchAnswer = await ask(env, "games", `search "${entry.game.search}"; fields name,alternative_names.name; limit ${SEARCH_LIMIT};`, now);
@@ -178,7 +179,7 @@ export async function lengthsBulk(env, games, now) {
       }
     }
 
-    if (!busy && matchedByName.length) {
+    if (matchedByName.length) {
       const gameIds = [...new Set(matchedByName.map((m) => m.gameId))];
       let ttbAnswer = null;
       try {

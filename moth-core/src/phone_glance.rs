@@ -313,8 +313,6 @@ mod tests {
             lang,
             dlc: Vec::new(),
             today,
-            hour: 21,
-            minute: 14,
             goals_on: true,
             goal_hours: 14.0,
             lanes: 2,

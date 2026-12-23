@@ -75,8 +75,6 @@ fn base() -> TonightInput {
         lang: crate::i18n::Lang::English,
         dlc: Vec::new(),
         today: date(9, 26),
-        hour: 21,
-        minute: 14,
         goals_on: true,
         goal_hours: 14.0,
         lanes: 2,

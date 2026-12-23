@@ -245,8 +245,6 @@ pub(crate) fn tonight_input(conn: &Connection, data_dir: &Path) -> Result<Tonigh
         lang: repo::language(conn),
         dlc,
         today,
-        hour: now.hour(),
-        minute: now.minute(),
         goals_on,
         goal_hours: prefs.hours_per_week,
         lanes: prefs.plan_slots.clamp(1, crate::prefs::MAX_PLAN_LANES) as usize,

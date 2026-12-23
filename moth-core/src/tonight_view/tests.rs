@@ -20,8 +20,6 @@ fn input() -> TonightInput {
         lang: crate::i18n::Lang::English,
         dlc: Vec::new(),
         today: NaiveDate::from_ymd_opt(2026, 9, 26).unwrap(),
-        hour: 21,
-        minute: 14,
         goals_on: true,
         goal_hours: 14.0,
         lanes: 2,
@@ -49,10 +47,7 @@ fn d(day: u32) -> NaiveDate {
 
 #[test]
 fn night_label_follows_the_hour() {
-    assert_eq!(night_title(Lang::English, d(26), 21), "Saturday");
-    assert_eq!(night_title(Lang::English, d(26), 2), "Saturday");
-    assert_eq!(night_title(Lang::English, d(26), 13), "Saturday");
-    assert_eq!(night_title(Lang::English, d(26), 8), "Saturday");
+    assert_eq!(night_title(Lang::English, d(26)), "Saturday");
 }
 
 #[test]

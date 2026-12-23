@@ -69,8 +69,6 @@ pub struct TonightInput {
     pub lang: crate::i18n::Lang,
     pub dlc: Vec<DlcIn>,
     pub today: NaiveDate,
-    pub hour: u32,
-    pub minute: u32,
     pub goals_on: bool,
     pub goal_hours: f64,
     pub lanes: usize,
@@ -120,7 +118,7 @@ pub struct TonightView {
 pub struct HeaderView {
     /// "Saturday night"
     pub title: String,
-    /// "26 Sep · 21:14"
+    /// "26 Sep"
     pub meta: String,
     pub date: String,
     pub streak: Option<StreakView>,

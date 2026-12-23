@@ -7,6 +7,6 @@ export type HeaderView = {
  */
 title: string, 
 /**
- * "26 Sep · 21:14"
+ * "26 Sep"
  */
 meta: string, date: string, streak: StreakView | null, };
