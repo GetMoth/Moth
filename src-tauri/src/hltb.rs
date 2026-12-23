@@ -11,6 +11,9 @@ use moth_core::hltb_problem::Problem;
 use crate::sync_control::Gate;
 
 const BASE_URL: &str = "https://howlongtobeat.com/";
+const GOG_API: &str = "https://api.gog.com/";
+const GOG_STORE: &str = "https://www.gog.com/";
+const PCGAMINGWIKI: &str = "https://www.pcgamingwiki.com/";
 const STATIC_SEARCH_PATH: &str = "api/s/";
 const CONFIDENCE_FLOOR: f64 = 0.85;
 const MINIMUM_SIMILARITY: f64 = 0.4;
@@ -97,10 +100,8 @@ fn cached(cell: &'static OnceLock<Option<Regex>>, pattern: &str) -> Option<&'sta
 fn extract_search_url(script_content: &str) -> Option<String> {
     static RE: OnceLock<Option<Regex>> = OnceLock::new();
     let re = cached(&RE, r#"(?is)fetch\s*\(\s*["']/api/([a-zA-Z0-9_/]+)[^"']*["']\s*,\s*\{[^}]*method:\s*["']POST["'][^}]*\}"#)?;
-    let caps = re.captures(script_content)?;
-    let path_suffix = caps.get(1)?.as_str();
-    let base_path = path_suffix.split('/').next().unwrap_or(path_suffix);
-    Some(format!("api/{base_path}"))
+    let path = re.captures_iter(script_content).filter_map(|c| c.get(1)).map(|m| m.as_str().trim_end_matches('/')).find(|path| *path != "error")?;
+    Some(format!("api/{path}"))
 }
 
 fn find_app_scripts(html: &str, only_app_bundle: bool) -> Vec<String> {
@@ -497,12 +498,15 @@ impl FillTimesSummary {
 /// Where the lookups go and how fast.
 pub struct HltbEndpoints {
     pub base: String,
+    pub gog_api: String,
+    pub gog_store: String,
+    pub wiki: String,
     pub pace: Duration,
 }
 
 impl HltbEndpoints {
     pub fn production() -> Self {
-        Self { base: BASE_URL.to_string(), pace: LOOKUP_PACE }
+        Self { base: BASE_URL.to_string(), gog_api: GOG_API.to_string(), gog_store: GOG_STORE.to_string(), wiki: PCGAMINGWIKI.to_string(), pace: LOOKUP_PACE }
     }
 }
 
@@ -517,6 +521,87 @@ const MIN_PAUSE_SECS: u64 = 60;
 struct CacheMeta {
     hltb_id: Option<i64>,
     checked_at: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+/// The answer's text, `None` for a page that does not exist.
+fn read_page(client: &reqwest::blocking::Client, url: &str) -> Result<Option<String>> {
+    let resp = client.get(url).header("User-Agent", USER_AGENT).timeout(Duration::from_secs(20)).send()?;
+    if resp.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
+    Ok(Some(crate::bounded::text(resp.error_for_status()?, crate::bounded::PAGE)?))
+}
+
+/// The HowLongToBeat box on a GOG store page: main, main + extras, completionist.
+fn parse_gog_box(html: &str) -> [Option<f64>; 3] {
+    static RE: OnceLock<Option<Regex>> = OnceLock::new();
+    let mut times = [None; 3];
+    let Some(re) = cached(&RE, r##"(?s)howlongtobeat-box__time">\s*([0-9.]+)\s*h\s*</span>.{0,200}?#hltb-(main-plus|main|completionist)""##) else { return times };
+    for c in re.captures_iter(html) {
+        let slot = match &c[2] {
+            "main" => 0,
+            "main-plus" => 1,
+            _ => 2,
+        };
+        times[slot] = c[1].parse::<f64>().ok().filter(|h| *h > 0.0);
+    }
+    times
+}
+
+fn gog_times(client: &reqwest::blocking::Client, ep: &HltbEndpoints, product: &str) -> Result<[Option<f64>; 3]> {
+    let Some(answer) = read_page(client, &format!("{}products/{product}", ep.gog_api))? else { return Ok([None; 3]) };
+    let doc: Value = serde_json::from_str(&answer)?;
+    let Some(page) = doc.pointer("/links/product_card").and_then(Value::as_str).and_then(|card| card.strip_prefix(GOG_STORE)) else { return Ok([None; 3]) };
+    Ok(read_page(client, &format!("{}{page}", ep.gog_store))?.map_or([None; 3], |html| parse_gog_box(&html)))
+}
+
+/// Before the HowLongToBeat run, and also while its lookups are held: GOG games without a HowLongToBeat main time
+/// get the times GOG's own store page shows from HowLongToBeat, found by product id. A game whose page has none
+/// waits `NO_MATCH_WAIT_DAYS`. Answers how many games got a time.
+pub fn fill_from_gog(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, run: &FillRun, now: chrono::DateTime<chrono::Utc>) -> Result<usize> {
+    let existing = crate::repo::load_hltb_times(conn)?;
+    let since = (now - chrono::Duration::days(NO_MATCH_WAIT_DAYS)).to_rfc3339();
+    let asked: HashSet<String> = conn.prepare("SELECT appid FROM hltb_times WHERE gog_checked_at > ?1")?.query_map([since], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    let missing = games
+        .iter()
+        .filter(|(appid, _)| appid.starts_with("gog:") && !asked.contains(appid.as_str()))
+        .filter(|(appid, _)| existing.get(appid.as_str()).is_none_or(|e| e.main.is_none() || e.source == crate::repo::TimeSource::Igdb))
+        .collect();
+    let client = client();
+    let mut found = 0;
+    let mut in_a_row = 0;
+    for (n, (appid, _)) in lookup_order(missing, run.finished).into_iter().take(run.limit.unwrap_or(usize::MAX)).enumerate() {
+        if run.gate.check().is_err() || in_a_row >= MAX_CONSECUTIVE_ERRORS {
+            break;
+        }
+        if n > 0 {
+            std::thread::sleep(run.endpoints.pace);
+        }
+        let Ok(times) = gog_times(&client, run.endpoints, appid.trim_start_matches("gog:")) else {
+            in_a_row += 1;
+            continue;
+        };
+        in_a_row = 0;
+        crate::db::write(conn, |tx| {
+            if times[0].is_some() {
+                crate::repo::upsert_hltb_time(tx, appid, times[0], times[1], times[2], false)?;
+            }
+            tx.execute(
+                "INSERT INTO hltb_times (appid, needs_review, gog_checked_at) VALUES (?1, 1, ?2) ON CONFLICT(appid) DO UPDATE SET gog_checked_at = excluded.gog_checked_at",
+                rusqlite::params![appid, now.to_rfc3339()],
+            )?;
+            anyhow::Ok(())
+        })?;
+        found += usize::from(times[0].is_some());
+    }
+    Ok(found)
+}
+
+/// The HowLongToBeat id PCGamingWiki lists for a Steam game.
+fn wiki_hltb_id(client: &reqwest::blocking::Client, wiki: &str, appid: &str) -> Result<Option<i64>> {
+    static RE: OnceLock<Option<Regex>> = OnceLock::new();
+    let page = read_page(client, &format!("{wiki}api/appid.php?appid={appid}"))?;
+    Ok(page.and_then(|html| cached(&RE, r"howlongtobeat\.com/game(?:\.php)?(?:\?id=|/)([0-9]+)")?.captures(&html)?.get(1)?.as_str().parse().ok()))
 }
 
 fn load_cache(conn: &Connection) -> Result<HashMap<String, CacheMeta>> {
@@ -683,6 +768,7 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
 
     let client = client();
     let mut session: Option<HltbSession> = None;
+    let mut wiki_answers = true;
     let mut unmatched_appids: Vec<String> = Vec::new();
     let mut in_a_row = 0;
     for (n, (appid, g)) in queue.into_iter().enumerate() {
@@ -692,13 +778,24 @@ fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGa
         if n > 0 {
             std::thread::sleep(run.endpoints.pace);
         }
-        let stored_id = cache.get(appid.as_str()).and_then(|m| m.hltb_id);
+        let mut stored_id = cache.get(appid.as_str()).and_then(|m| m.hltb_id);
+        let from_wiki = stored_id.is_none() && wiki_answers && moth_core::igdb::steam_body(appid).is_some();
+        if from_wiki {
+            match wiki_hltb_id(&client, &run.endpoints.wiki, appid) {
+                Ok(id) => stored_id = id,
+                Err(_) => wiki_answers = false,
+            }
+        }
         let mut preserve_flagged = None;
         let mut fell_back_from_404 = false;
         let results = if let Some(hltb_id) = stored_id {
             match fetch_game_page(&client, &run.endpoints.base, hltb_id) {
-                Ok(Some(entry)) => {
-                    preserve_flagged = existing.get(appid.as_str()).map(|e| e.needs_review);
+                Ok(Some(mut entry)) => {
+                    if from_wiki {
+                        entry.similarity = similar(&g.name, Some(&entry.game_name), &extract_numbers(&g.name), false);
+                    } else {
+                        preserve_flagged = existing.get(appid.as_str()).map(|e| e.needs_review);
+                    }
                     Ok(vec![entry])
                 }
                 Ok(None) => {
@@ -846,9 +943,9 @@ mod tests {
     }
 
     #[test]
-    fn extract_search_url_finds_post_fetch_endpoint() {
-        let script = r#"something(); fetch("/api/search/v2?x=1", {method: "POST", headers: {}}); other();"#;
-        assert_eq!(extract_search_url(script), Some("api/search".to_string()));
+    fn extract_search_url_keeps_the_whole_path_and_skips_the_error_report() {
+        let script = r#"fetch("/api/error",{method:"POST",body:e}); fetch("/api/search/site?x=1", {method: "POST", headers: {}}); other();"#;
+        assert_eq!(extract_search_url(script), Some("api/search/site".to_string()));
     }
 
     #[test]
@@ -918,7 +1015,7 @@ mod tests {
     }
 
     fn endpoints(stub: &crate::stub_http::Stub) -> HltbEndpoints {
-        HltbEndpoints { base: format!("{}/", stub.base), pace: Duration::ZERO }
+        HltbEndpoints { base: format!("{}/", stub.base), gog_api: format!("{}/gogapi/", stub.base), gog_store: format!("{}/gogstore/", stub.base), wiki: format!("{}/wiki/", stub.base), pace: Duration::ZERO }
     }
 
     fn searched(stub: &crate::stub_http::Stub) -> Vec<String> {
@@ -1243,7 +1340,7 @@ mod tests {
             _ => Answer::status(404),
         });
         let session = establish_session_at(&reqwest::blocking::Client::new(), &format!("{}/", stub.base), &Gate::default());
-        assert!(session.search_url.ends_with("api/find"), "{}", session.search_url);
+        assert!(session.search_url.ends_with("api/find/abc"), "{}", session.search_url);
         let asked = stub.requests();
         assert_eq!(asked.iter().filter(|r| *r == "/").count(), 1, "{asked:?}");
         assert_eq!(asked.iter().filter(|r| *r == "/_app-1.js").count(), 1, "{asked:?}");
@@ -1298,7 +1395,7 @@ mod tests {
         let stub = crate::stub_http::serve_raw(|t| if t == "/" { Answer::bytes(BOT_CHECK.to_vec(), "text/html") } else { Answer::json(r#"{"data":[{"game_name":"Game 00","comp_main":36000}]}"#) });
         let c = conn();
         let summary = fill_times(&c, &many(3), &run(&stub, &Gate::default(), &HashSet::new(), None, &endpoints(&stub))).unwrap();
-        assert_eq!(stub.requests(), ["/"]);
+        assert_eq!(stub.requests(), ["/wiki/api/appid.php?appid=0", "/"]);
         assert_eq!((summary.problem, summary.bot_check, summary.looked_up, summary.pause_secs), (Some(Problem::Blocked), true, 0, Some(MIN_PAUSE_SECS)));
         assert_eq!(summary.log_line(), "hltb: 0 looked up, 0 found, 0 flagged, bot check, problem Blocked");
         assert_eq!(crate::repo::load_hltb_times(&c).unwrap().len(), 3, "every game keeps its placeholder");
@@ -1329,6 +1426,51 @@ mod tests {
     }
 
     #[test]
+    fn gog_games_take_the_times_on_their_store_page_and_a_page_without_them_waits() {
+        use crate::stub_http::Answer;
+        let boxed = |icon: &str, time: &str| format!(r##"<div class="howlongtobeat-box"><span class="howlongtobeat-box__time"> {time} </span><span class="howlongtobeat-box__name">x</span><svg class="howlongtobeat-box__icon"><use xlink:href="#hltb-{icon}"></use></svg></div>"##);
+        let page = [boxed("main", "11.5 h"), boxed("main-plus", "21.5 h"), boxed("completionist", "36 h"), boxed("combined", "15 h")].concat();
+        let stub = crate::stub_http::serve_raw(move |t| match t {
+            "/gogapi/products/1" => Answer::json(r#"{"links":{"product_card":"https://www.gog.com/game/suzerain"}}"#),
+            "/gogapi/products/2" => Answer::json(r#"{"links":{"product_card":"https://www.gog.com/game/plain"}}"#),
+            "/gogstore/game/suzerain" => Answer::bytes(page.clone().into_bytes(), "text/html"),
+            "/gogstore/game/plain" => Answer::bytes(b"<p>no box</p>".to_vec(), "text/html"),
+            _ => Answer::status(404),
+        });
+        let c = conn();
+        let games = library(&[("gog:1", "Suzerain", 5), ("gog:2", "Plain", 0), ("620", "Portal 2", 0)]);
+        crate::repo::upsert_time(&c, "gog:1", [Some(3.0), None, None], false, crate::repo::TimeSource::Igdb).unwrap();
+        let (ep, gate, none) = (endpoints(&stub), Gate::default(), HashSet::new());
+        let fill = |day| fill_from_gog(&c, &games, &run(&stub, &gate, &none, None, &ep), at_day(day)).unwrap();
+        assert_eq!(fill(1), 1);
+        let row = &crate::repo::load_hltb_times(&c).unwrap()["gog:1"];
+        assert_eq!((row.main, row.extra, row.full, row.source, row.needs_review), (Some(11.5), Some(21.5), Some(36.0), crate::repo::TimeSource::Hltb, false));
+        let asked = stub.requests().len();
+        assert_eq!((fill(2), stub.requests().len()), (0, asked), "neither game is asked again the next day");
+        fill(9);
+        assert_eq!(stub.requests().len(), asked + 2, "only the page without times is read again after the wait");
+    }
+
+    #[test]
+    fn a_steam_game_goes_straight_to_the_page_pcgamingwiki_names_and_a_different_game_is_flagged() {
+        use crate::stub_http::Answer;
+        let stub = crate::stub_http::serve_raw(|t| match t {
+            "/wiki/api/appid.php?appid=1145360" => Answer::bytes(br#"<a href="https://howlongtobeat.com/game?id=62941">HLTB</a>"#.to_vec(), "text/html"),
+            "/wiki/api/appid.php?appid=77" => Answer::bytes(br#"<a href="https://howlongtobeat.com/game/62941">HLTB</a>"#.to_vec(), "text/html"),
+            "/game/62941" => Answer::bytes(game_page_html(62941, "Hades", 75600, 144000, 324000), "text/html"),
+            _ => Answer::status(404),
+        });
+        let c = conn();
+        let games = library(&[("1145360", "Hades", 0), ("77", "Hades Technical Test", 0)]);
+        let (ep, gate, none) = (endpoints(&stub), Gate::default(), HashSet::new());
+        fill_times_at(&c, &games, &run(&stub, &gate, &none, None, &ep), at_day(1)).unwrap();
+        let rows = crate::repo::load_hltb_times(&c).unwrap();
+        assert_eq!((rows["1145360"].main, rows["1145360"].needs_review), (Some(21.0), false));
+        assert!(rows["77"].needs_review);
+        assert!(stub.requests().iter().all(|r| !r.contains("/api/s")), "no search was needed: {:?}", stub.requests());
+    }
+
+    #[test]
     fn every_request_sends_the_named_moth_user_agent_and_production_pace_is_at_least_one_second() {
         use crate::stub_http::Answer;
         let expected = format!("Moth/{} (+https://getmoth.app)", env!("CARGO_PKG_VERSION"));
@@ -1338,8 +1480,8 @@ mod tests {
         let stub = crate::stub_http::serve_raw(|t| match t {
             "/" => Answer::bytes(br#"<script src="/_app-1.js"></script>"#.to_vec(), "text/html"),
             "/_app-1.js" => Answer::bytes(br#"fetch("/api/find/x", {method: "POST"})"#.to_vec(), "text/javascript"),
-            t if t.starts_with("/api/find/init") => Answer::json(r#"{"token":"tok","hpKey":"k","hpVal":"v"}"#),
-            "/api/find" => Answer::json(r#"{"data":[{"game_id":68151,"game_name":"Hades","comp_main":72000}]}"#),
+            t if t.starts_with("/api/find/x/init") => Answer::json(r#"{"token":"tok","hpKey":"k","hpVal":"v"}"#),
+            "/api/find/x" => Answer::json(r#"{"data":[{"game_id":68151,"game_name":"Hades","comp_main":72000}]}"#),
             "/game/68151" => Answer::bytes(game_page_html(68151, "Hades", 75600, 144000, 324000), "text/html"),
             _ => Answer::status(404),
         });

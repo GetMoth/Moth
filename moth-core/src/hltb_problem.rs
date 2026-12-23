@@ -59,6 +59,9 @@ pub struct Status {
     pub tries: u32,
     /// UTC, RFC 3339: the earliest time to try again.
     pub retry_at: String,
+    /// The Moth version that ran into it. Empty in files from before 0.1.6.
+    #[serde(default)]
+    pub version: String,
 }
 
 /// Minutes to wait after the nth failed run in a row: 15 minutes, 1 hour, 4 hours, then 12 hours.
@@ -76,7 +79,7 @@ pub fn failed_again(previous: Option<&Status>, problem: Problem, now: chrono::Da
     let same = previous.filter(|p| p.problem == problem);
     let tries = same.map_or(0, |p| p.tries) + 1;
     let since = previous.map_or_else(|| now.to_rfc3339(), |p| p.since.clone());
-    Status { problem, since, tries, retry_at: (now + chrono::Duration::minutes(wait_minutes(tries))).to_rfc3339() }
+    Status { problem, since, tries, retry_at: (now + chrono::Duration::minutes(wait_minutes(tries))).to_rfc3339(), version: String::new() }
 }
 
 /// A stored status whose time has come; a garbled time counts as due, so a bad file never blocks retries.
@@ -145,7 +148,7 @@ mod tests {
 
     #[test]
     fn a_garbled_retry_time_is_due() {
-        let status = Status { problem: Problem::Unreachable, since: String::new(), tries: 1, retry_at: "soon".into() };
+        let status = Status { problem: Problem::Unreachable, since: String::new(), tries: 1, retry_at: "soon".into(), version: String::new() };
         assert!(retry_due(&status, at(10, 0)));
     }
 

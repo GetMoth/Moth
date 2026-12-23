@@ -94,7 +94,8 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 | [Nintendo](https://www.nintendo.com) | Experimental | Play time. |
 | [EA app](https://www.ea.com/ea-app) | Experimental | Play time. |
 | [itch.io](https://itch.io) | Your own key | Library. itch.io shares no play time, so these games start at zero hours and Moth times them from then on. |
-| [HowLongToBeat](https://howlongtobeat.com) | On by default | Game lengths from HowLongToBeat.com, which Moth uses for finish dates. |
+| [HowLongToBeat](https://howlongtobeat.com) | On by default | Game lengths from HowLongToBeat.com, which Moth uses for finish dates. For GOG games Moth reads the HowLongToBeat times on GOG's store page. |
+| [PCGamingWiki](https://www.pcgamingwiki.com) | On by default | Finds the right HowLongToBeat page for a Steam game. |
 | [IGDB](https://www.igdb.com) | On by default | Game lengths and info from IGDB.com, through Moth's relay (or your own free Twitch developer key if you add one). |
 | [SteamGridDB](https://www.steamgriddb.com) | Your own key | Covers for games that are missing one, and more covers to pick from when you change one. |
 | [IsThereAnyDeal](https://isthereanydeal.com) | Your own key | Prices for your wishlist games and DLC, shown in Deals, from IsThereAnyDeal.com. Moth is not affiliated with IsThereAnyDeal. |
@@ -104,11 +105,11 @@ What Moth reads from each service. The same list is at [getmoth.app/data-sources
 - **Your own key.** You create a key on that service's site and paste it into Moth. Moth reads nothing that needs the key until you add it.
 - **Unofficial.** Moth reads your own account using your sign-in. The company doesn't provide or approve this. It can stop working at any time, and the company could block the app or, at worst, ban your account. Don't connect it if you'd rather not take that chance.
 - **Experimental.** Unofficial, newer and less tested. GOG and Epic carry this tag. PlayStation, Switch, the EA app and Microsoft sign-in for Xbox stay hidden until you turn on Show experimental connectors in Settings, Stores.
-- **On by default.** HowLongToBeat, IGDB (via Moth's relay), Steam and CheapShark see the games Moth looks up.
+- **On by default.** HowLongToBeat, PCGamingWiki, GOG's store, IGDB (via Moth's relay), Steam and CheapShark see the games Moth looks up.
 
 Steam and the Steam logo are trademarks and/or registered trademarks of Valve Corporation.
 
-Moth is an independent app. It is not made by, connected to, or endorsed by Valve, Steam, GOG, Epic Games, Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, Electronic Arts, EA, IsThereAnyDeal, CheapShark, ExchangeRate-API, HowLongToBeat, IGDB, Twitch or SteamGridDB. All product names, logos and brands belong to their respective owners and are used only to say which service a game came from.
+Moth is an independent app. It is not made by, connected to, or endorsed by Valve, Steam, GOG, Epic Games, Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, Electronic Arts, EA, IsThereAnyDeal, CheapShark, ExchangeRate-API, HowLongToBeat, PCGamingWiki, IGDB, Twitch or SteamGridDB. All product names, logos and brands belong to their respective owners and are used only to say which service a game came from.
 
 ## Getting Moth
 

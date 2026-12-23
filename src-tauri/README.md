@@ -1254,6 +1254,8 @@ of this section.
   Like a 429, a stored `Blocked` (bot check, 401 or 403) holds lookups in a store sync or manual Refresh until its
   retry time (`hltb_status::lookups_held`, Nenad 2026-12-11), so a Refresh doesn't ask a site that refuses Moth.
 - `routines.rs` retries when the stored time has come (`sync::retry_lengths`), with no action from the person.
+- The file names the Moth version that met the problem. After an update the wait is over at once (`hltb_status::load`),
+  because the update may have fixed how Moth asks.
 - A 429 ends the run at once (no further searches); its `Retry-After` (an hour by default) moves `retry_at`
   later when it is longer than the usual wait (`hltb_status::record_paused`), and a store sync looks nothing up
   while that wait stands (`hltb_status::lookups_held`; placeholders are still written), like Steam's appdetails pause.
@@ -1373,6 +1375,18 @@ variance, not real randomness.
   page without the endpoint already did. howlongtobeat.com's page lists about a dozen scripts, so a real
   setup reads as before; a changed or hostile page listing thousands can no longer hold the sync for
   minutes. A request already sent still runs to its 60 s timeout.
+
+- **The whole search address counts (0.1.6).** The site's script now posts to `/api/search/site`. Discovery used to keep
+  only the first part after `/api/`, which the site refuses (404 on `init`, 403 on the search), so every search failed.
+  `extract_search_url` keeps the full path and skips `/api/error`.
+- **PCGamingWiki names the page (0.1.6).** A Steam game without a stored `hltb_id` first asks PCGamingWiki
+  (`api/appid.php?appid=`), whose article links the game's HowLongToBeat page, and Moth reads that page instead of
+  searching by title. The page's name is compared with the game's, so a playtest that leads to the full game is flagged
+  for review. No link means a normal search. One failed wiki request stops asking the wiki for the rest of the run.
+- **GOG's own box (0.1.6, `fill_from_gog`).** GOG's store pages show HowLongToBeat times. Before the HowLongToBeat run, and
+  also while its lookups are held, each `gog:` game without a HowLongToBeat main time reads its store page by product id.
+  Same pace, order, limit and five-failures stop. The three times are stored as HowLongToBeat's. A page without
+  them waits 7 days (`hltb_times.gog_checked_at`).
 
 ### IGDB after HowLongToBeat, then the person (`igdb.rs`, `igdb_key.rs`, `moth-core/src/igdb.rs`, 2026-11-14)
 
@@ -5949,7 +5963,7 @@ which a file already at version 26 never runs, so every library from 0.1.3 faile
 what is missing. It then refreshes the sessions whose events carry a label (`backfill_labels`): an older Moth keeps
 those fields in its log but had no columns for them. It also adds `unofficial_state.retry_at` (0.1.2),
 `sign_in_expired` (0.1.3) and `phone_dismissed`, which had been added to step 1 the same way: a library from before
-them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. Step 29 adds `pending_match_runs` and backfills active runs from `pending_matches`. Step 30 adds `hltb_times.hltb_id` and `hltb_times.checked_at` so HLTB refreshes can hit `/game/<id>` directly and track staleness. Step 31 adds `hltb_times.igdb_checked_at`, when IGDB last answered for the game. `the_tables_change_only_together_with_the_version` fails when a table or column changes
+them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. Step 29 adds `pending_match_runs` and backfills active runs from `pending_matches`. Step 30 adds `hltb_times.hltb_id` and `hltb_times.checked_at` so HLTB refreshes can hit `/game/<id>` directly and track staleness. Step 31 adds `hltb_times.igdb_checked_at` and `hltb_times.gog_checked_at`, when IGDB and GOG's store page last answered for the game. `the_tables_change_only_together_with_the_version` fails when a table or column changes
 without a new version.
 
 - A file whose version is above `VERSION` is a file a newer Moth made. `db::open` opens it with

@@ -82,10 +82,10 @@ test("valid shapes pass, with one request per endpoint", async () => {
 test("the HowLongToBeat search uses the discovered path and the init token", async () => {
   const { calls, outcome } = await run();
   const search = calls.find((c) => c.route === "hltbSearch");
-  assert.equal(search.url, "https://howlongtobeat.com/api/find");
+  assert.equal(search.url, "https://howlongtobeat.com/api/find/x");
   assert.equal(search.init.headers["x-auth-token"], "t");
   assert.equal(JSON.parse(search.init.body).k, "v");
-  assert.equal(outcome.results[0].note, "search at api/find");
+  assert.equal(outcome.results[0].note, "search at api/find/x");
 });
 
 test("an undiscovered search path falls back to the static one, as the app does", async () => {
@@ -101,7 +101,7 @@ test("a bot check page is reported as blocked and nothing more is asked of the s
 });
 
 test("findSearchPath reads only POST fetches", () => {
-  assert.equal(findSearchPath('fetch("/api/search/v2?x=1", {method: "POST"})'), "api/search");
+  assert.equal(findSearchPath('fetch("/api/error",{method:"POST"});fetch("/api/search/site?x=1", {method: "POST"})'), "api/search/site");
   assert.equal(findSearchPath('fetch("/api/other", {method: "GET"})'), null);
 });
 

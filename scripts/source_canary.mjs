@@ -6,7 +6,6 @@ export const TIMEOUT_MS = 30_000;
 export const PACE_MS = 600;
 const MAX_SCRIPTS = 40;
 const USER_AGENT = "source-canary/1";
-const BROWSER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
 const HLTB = "https://howlongtobeat.com/";
 const STEAM_STORE = "https://store.steampowered.com";
@@ -51,8 +50,9 @@ async function json(ctx, url, options) {
 }
 
 export function findSearchPath(script) {
-  const found = /fetch\s*\(\s*["']\/api\/([a-zA-Z0-9_/]+)[^"']*["']\s*,\s*\{[^}]*method:\s*["']POST["'][^}]*\}/is.exec(script);
-  return found ? `api/${found[1].split("/")[0]}` : null;
+  const posts = script.matchAll(/fetch\s*\(\s*["']\/api\/([a-zA-Z0-9_/]+)[^"']*["']\s*,\s*\{[^}]*method:\s*["']POST["'][^}]*\}/gis);
+  const path = [...posts].map((m) => m[1].replace(/\/+$/, "")).find((p) => p !== "error");
+  return path ? `api/${path}` : null;
 }
 
 async function discoverSearchPath(ctx, headers) {
@@ -107,7 +107,7 @@ function searchPayload(auth) {
 }
 
 async function checkHltb(ctx) {
-  const headers = { "user-agent": BROWSER_AGENT, referer: HLTB };
+  const headers = { referer: HLTB };
   const path = await discoverSearchPath(ctx, headers);
   const auth = { token: "", key: "", value: "" };
   try {

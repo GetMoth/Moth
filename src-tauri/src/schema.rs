@@ -145,7 +145,7 @@ pub fn migrate(conn: &mut Connection, path: &Path) -> Result<()> {
         timed("30", || step_30_hltb_cache(conn))?;
     }
     if stored_version(conn)? < 31 {
-        timed("31", || step_31_igdb_checked(conn))?;
+        timed("31", || step_31_length_checks(conn))?;
     }
     log::info!("migration end from={version} to={} ms={}", stored_version(conn).unwrap_or(0), started.elapsed().as_millis());
     Ok(())
@@ -444,9 +444,10 @@ fn step_30_hltb_cache(conn: &mut Connection) -> Result<()> {
     })
 }
 
-fn step_31_igdb_checked(conn: &mut Connection) -> Result<()> {
+fn step_31_length_checks(conn: &mut Connection) -> Result<()> {
     crate::db::write(conn, |tx| {
         ensure_column(tx, "hltb_times", "igdb_checked_at", "TEXT")?;
+        ensure_column(tx, "hltb_times", "gog_checked_at", "TEXT")?;
         tx.pragma_update(None, "user_version", 31)?;
         Ok::<_, anyhow::Error>(())
     })

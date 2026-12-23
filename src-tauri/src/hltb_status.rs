@@ -9,9 +9,15 @@ use moth_core::hltb_problem::{self as problem, Problem, Status};
 
 const FILE: &str = "hltb_status.json";
 
+/// A problem another version of Moth ran into is due at once: an update may have fixed how Moth asks.
 pub fn load(data_dir: &Path) -> Option<Status> {
     let doc = crate::json_io::read_json(&data_dir.join(FILE)).ok()?;
-    serde_json::from_value(doc).ok()
+    let mut status: Status = serde_json::from_value(doc).ok()?;
+    if status.version != env!("CARGO_PKG_VERSION") {
+        status.tries = 0;
+        status.retry_at = status.since.clone();
+    }
+    Some(status)
 }
 
 /// What a run found out: a problem is stored (with a longer wait each time in a row), no problem removes the file.
@@ -31,6 +37,7 @@ pub fn record_paused(data_dir: &Path, run: Option<Problem>, now: DateTime<Utc>, 
         return;
     };
     let mut status = problem::failed_again(load(data_dir).as_ref(), found, now);
+    status.version = env!("CARGO_PKG_VERSION").to_string();
     if let Some(secs) = pause_secs {
         let until = now + chrono::Duration::seconds(secs as i64);
         if DateTime::parse_from_rfc3339(&status.retry_at).map_or(true, |at| at < until) {
@@ -80,6 +87,19 @@ mod tests {
 
     fn at(h: u32) -> DateTime<Utc> {
         Utc.with_ymd_and_hms(2026, 12, 3, h, 0, 0).unwrap()
+    }
+
+    #[test]
+    fn a_wait_left_by_another_version_is_over_after_the_update() {
+        let dir = dir("update");
+        record(&dir, Some(Problem::Blocked), at(10));
+        assert!(lookups_held(&dir, at(10)));
+        let path = dir.join(FILE);
+        let mut doc = crate::json_io::read_json(&path).unwrap();
+        doc.as_object_mut().unwrap().remove("version");
+        crate::json_io::write_json(&path, &doc).unwrap();
+        assert!(!lookups_held(&dir, at(10)));
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

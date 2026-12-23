@@ -88,6 +88,7 @@ pub(crate) fn retry_lengths(repo_root: &Path, data_dir: &Path, conn: &Connection
     let uuid = repo::current_user(conn).map_err(|e| e.to_string())?;
     let finished = repo::load_prefs(conn, &uuid).map_err(|e| e.to_string())?.completed.into_keys().collect();
     let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate, finished: &finished, limit: config.lookup };
+    let from_gog = crate::hltb::fill_from_gog(conn, &games, &run, now).map_err(|e| e.to_string())?;
     let summary = crate::hltb::fill_times(conn, &games, &run).map_err(|e| e.to_string())?;
     if summary.looked_up > 0 || summary.problem.is_some() {
         crate::store_playtime::append_line(&repo_root.join("logs"), &summary.log_line());
@@ -95,7 +96,7 @@ pub(crate) fn retry_lengths(repo_root: &Path, data_dir: &Path, conn: &Connection
     } else if summary.problem.is_none() && gate.check().is_ok() {
         crate::hltb_status::record(data_dir, None, now);
     }
-    if summary.found > 0 {
+    if summary.found + from_gog > 0 {
         crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library]);
     }
     Ok(())
@@ -431,8 +432,15 @@ impl Run<'_> {
         if limited {
             log::info!("hltb: rate limited or refused, lookups wait");
         }
-        let limit = if limited { Some(0) } else { self.config.lookup };
-        let run = crate::hltb::FillRun { endpoints: &crate::hltb::HltbEndpoints::production(), gate: self.env.gate, finished: &finished, limit };
+        let endpoints = crate::hltb::HltbEndpoints::production();
+        let mut run = crate::hltb::FillRun { endpoints: &endpoints, gate: self.env.gate, finished: &finished, limit: self.config.lookup };
+        let from_gog = crate::hltb::fill_from_gog(&self.conn, &games, &run, chrono::Utc::now()).map_err(|e| e.to_string())?;
+        if from_gog > 0 {
+            crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &format!("hltb: {from_gog} found on GOG"));
+        }
+        if limited {
+            run.limit = Some(0);
+        }
         let summary = crate::hltb::fill_times(&self.conn, &games, &run).map_err(|e| e.to_string())?;
         if summary.looked_up > 0 || summary.problem.is_some() {
             crate::store_playtime::append_line(&self.env.repo_root.join("logs"), &summary.log_line());
