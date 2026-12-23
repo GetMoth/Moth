@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.6 (2026-12-23)
+
+Game lengths from HowLongToBeat work again, setup with a second device is simpler, and Moth finds more games and emulators by itself.
+
+### Game lengths
+
+- Lengths from HowLongToBeat load again. GOG games can also get them from their GOG store page, and Steam games find the right entry more often.
+
+### Sync and devices
+
+- I already use Moth, on the welcome screen, now brings your library over from your other device and opens Moth.
+- Plan stops saying Playing now as soon as your other device stops.
+- The same game added on two devices becomes one, and you can undo it.
+- On Android, Moth no longer syncs in the background on a metered connection.
+
+### Library and Plan
+
+- Play a game or add it to Queue straight from its cover in Library, or add games from Queue itself.
+- Search inside Settings, and use Ctrl+K to play, queue or log a game.
+
+### Sessions and play time
+
+- When imported hours overlap or could belong to more than one game, you choose what to keep.
+- Hours you played before Moth now also come in from DuckStation.
+
+### Finding your games
+
+- Moth finds game folders from Bottles, Faugus Launcher, RetroArch, EmuDeck and ES-DE without setup.
+
+### Look
+
+- The recap share card is a tilted wall of your covers.
+- Moth has a larger, clearer logo.
+
 ## 0.1.5 (2026-12-17)
 
 Fixes the empty Library, Stats and Plan after updating to 0.1.4, and brings everything that was new in 0.1.4.

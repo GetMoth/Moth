@@ -598,7 +598,7 @@ pub struct UpdateInbox {
 }
 
 /// Release notes compiled into the app, one per shipped version. A test keeps this list equal to the `release-notes/` folder.
-pub const EMBEDDED_NOTES: [(&str, &str); 6] = [("0.1.0", include_str!("../../release-notes/0.1.0.json")), ("0.1.1", include_str!("../../release-notes/0.1.1.json")), ("0.1.2", include_str!("../../release-notes/0.1.2.json")), ("0.1.3", include_str!("../../release-notes/0.1.3.json")), ("0.1.4", include_str!("../../release-notes/0.1.4.json")), ("0.1.5", include_str!("../../release-notes/0.1.5.json"))];
+pub const EMBEDDED_NOTES: [(&str, &str); 7] = [("0.1.0", include_str!("../../release-notes/0.1.0.json")), ("0.1.1", include_str!("../../release-notes/0.1.1.json")), ("0.1.2", include_str!("../../release-notes/0.1.2.json")), ("0.1.3", include_str!("../../release-notes/0.1.3.json")), ("0.1.4", include_str!("../../release-notes/0.1.4.json")), ("0.1.5", include_str!("../../release-notes/0.1.5.json")), ("0.1.6", include_str!("../../release-notes/0.1.6.json"))];
 
 pub fn embedded_notes(version: &str) -> Option<ReleaseNotes> {
     EMBEDDED_NOTES.iter().find(|(v, _)| *v == version).and_then(|(_, text)| parse_notes(text).ok())
