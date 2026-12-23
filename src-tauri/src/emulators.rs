@@ -1668,18 +1668,18 @@ mod tests {
         let mut folders = load_folders(&conn).unwrap();
         folders.sort_by(|a, b| a.0.cmp(&b.0));
         let mut expected = vec![
-            (snes_dir.to_string_lossy().into_owned(), System::Snes),
-            (gba_dir.to_string_lossy().into_owned(), System::Gba),
+            (canonical_folder_text(&snes_dir.to_string_lossy()), System::Snes),
+            (canonical_folder_text(&gba_dir.to_string_lossy()), System::Gba),
         ];
         expected.sort_by(|a, b| a.0.cmp(&b.0));
         assert_eq!(folders, expected);
         assert!(game(&conn, "emu:snes:chrono-trigger-usa").unwrap().is_some());
         assert!(game(&conn, "emu:gba:metroid-fusion-usa").unwrap().is_some());
 
-        remove_folder_in(&conn, &snes_dir.to_string_lossy()).unwrap();
+        remove_folder_in(&conn, &canonical_folder_text(&snes_dir.to_string_lossy())).unwrap();
         crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
         let after = load_folders(&conn).unwrap();
-        assert_eq!(after, vec![(gba_dir.to_string_lossy().into_owned(), System::Gba)]);
+        assert_eq!(after, vec![(canonical_folder_text(&gba_dir.to_string_lossy()), System::Gba)]);
 
         std::fs::remove_dir_all(home).ok();
     }
@@ -1722,9 +1722,9 @@ mod tests {
         let mut folders = load_folders(&conn).unwrap();
         folders.sort_by(|a, b| a.0.cmp(&b.0));
         let mut expected = vec![
-            (snes_dir.to_string_lossy().into_owned(), System::Snes),
-            (sd_gc.to_string_lossy().into_owned(), System::Gc),
-            (sd_psx.to_string_lossy().into_owned(), System::Ps1),
+            (canonical_folder_text(&snes_dir.to_string_lossy()), System::Snes),
+            (canonical_folder_text(&sd_gc.to_string_lossy()), System::Gc),
+            (canonical_folder_text(&sd_psx.to_string_lossy()), System::Ps1),
         ];
         expected.sort_by(|a, b| a.0.cmp(&b.0));
         assert_eq!(folders, expected);
@@ -1774,8 +1774,8 @@ mod tests {
         let mut folders = load_folders(&conn).unwrap();
         folders.sort_by(|a, b| a.0.cmp(&b.0));
         let mut expected = vec![
-            (nds_dir.to_string_lossy().into_owned(), System::Nds),
-            (psp_dir.to_string_lossy().into_owned(), System::Psp),
+            (canonical_folder_text(&nds_dir.to_string_lossy()), System::Nds),
+            (canonical_folder_text(&psp_dir.to_string_lossy()), System::Psp),
         ];
         expected.sort_by(|a, b| a.0.cmp(&b.0));
         assert_eq!(folders, expected);
@@ -1866,7 +1866,7 @@ mod tests {
         crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
 
         let folders = load_folders(&conn).unwrap();
-        assert_eq!(folders, vec![(psx_dir.to_string_lossy().into_owned(), System::Ps1)]);
+        assert_eq!(folders, vec![(canonical_folder_text(&psx_dir.to_string_lossy()), System::Ps1)]);
         assert!(game(&conn, "emu:ps1:ff7-usa").unwrap().is_some());
         std::fs::remove_dir_all(home).ok();
     }
@@ -1922,7 +1922,7 @@ mod tests {
         crate::installed_run::run_scan(&mut conn, &env, &wiping).unwrap();
 
         let folders = load_folders(&conn).unwrap();
-        assert_eq!(folders, vec![(psx_dir.to_string_lossy().into_owned(), System::Ps1)]);
+        assert_eq!(folders, vec![(canonical_folder_text(&psx_dir.to_string_lossy()), System::Ps1)]);
         assert!(game(&conn, "emu:ps1:crash-usa").unwrap().is_some());
         assert!(game(&conn, "emu:ps1:ff7-usa").unwrap().is_some());
         std::fs::remove_dir_all(home).ok();

@@ -767,6 +767,7 @@ fn an_install_on_an_absent_drive_is_kept_for_every_source_and_a_vanished_folder_
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn bottles_native_and_flatpak_folders_are_found_without_manual_setup() {
     let home = Tree::new("bottles-auto");
@@ -796,6 +797,7 @@ fn bottles_native_and_flatpak_folders_are_found_without_manual_setup() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn faugus_native_and_flatpak_folders_are_found_without_manual_setup() {
     let home = Tree::new("faugus-auto");
