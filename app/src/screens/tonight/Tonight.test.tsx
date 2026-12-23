@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { ApiContext, type MothApi } from "../../api";
 import { fixtureApi } from "../../api/fixture";
+import type { LiveStatus } from "../../bindings/LiveStatus";
 import type { NightsView } from "../../bindings/NightsView";
 import { ToastProvider } from "../../components/Toast";
 import idleView from "../../api/fixtures/tonight/idle.json";
@@ -103,6 +104,28 @@ describe("Plan", () => {
     expect(within(now).queryByRole("button", { name: "Pause" })).toBeNull();
     expect(within(now).getByRole("button", { name: "Game card" })).toBeInTheDocument();
     expect(screen.getAllByText("Playing now").length).toBeGreaterThan(0);
+  });
+
+  it("loads the plan again when a paired device's recording ends", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const status = { alive: true, open_sessions: [], live: null, detection_paused_until: null };
+      let elsewhere: LiveStatus["elsewhere"] = { appid: "1030300", name: "Hollow Knight: Silksong", start: new Date(Date.now() - 42 * 60_000).toISOString(), device: "Mira's PC" };
+      setup({
+        getTonightView: () => {
+          const v = structuredClone(idleView) as unknown as TonightView;
+          if (elsewhere) v.up_next.items[0]!.elsewhere = true;
+          return Promise.resolve(v);
+        },
+        getLiveStatus: () => Promise.resolve({ ...status, elsewhere }),
+      });
+      await waitFor(() => expect(screen.getAllByText("Playing now").length).toBeGreaterThan(0));
+      elsewhere = null;
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      await waitFor(() => expect(screen.queryByText("Playing now")).toBeNull());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("the game card of a game a paired device is recording says where and for how long, with no controls for that device", async () => {

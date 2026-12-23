@@ -1,7 +1,7 @@
 import { NeedsLine } from "./NeedsLine";
 import { StarLine } from "./StarLine";
 import { PanelGrid } from "../../components/PanelGrid";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { UpNextItem } from "../../bindings/UpNextItem";
 import { pressedByPad } from "../../pad/useStops";
 import { useDisplay } from "../../shell/display";
@@ -46,8 +46,11 @@ const NO_ITEMS: ReadonlyArray<UpNextItem> = [];
 function PeerReload({ reload }: { reload: () => Promise<void> }) {
   const liveLoad = useLiveLoad();
   const peerKey = liveLoad.kind === "ready" && liveLoad.status.elsewhere ? `${liveLoad.status.elsewhere.appid}@${liveLoad.status.elsewhere.start}` : "";
+  const shown = useRef("");
   useEffect(() => {
-    if (peerKey) void reload();
+    if (shown.current === peerKey) return;
+    shown.current = peerKey;
+    void reload();
   }, [peerKey, reload]);
   return null;
 }
