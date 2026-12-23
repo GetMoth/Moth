@@ -1,8 +1,5 @@
 /* Rewind v4, chapter 16 share builder, phone (390x844) and TV (1920x1080) layers. Loaded after rewind-a/b/c. */
 
-.rw-card-id { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.rw-card-id > :first-child { font: 600 22px / 1.1 var(--font-heading); letter-spacing: -0.03em; color: var(--c-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rw-card-id > :last-child { font: 500 13px var(--font-mono); color: var(--p-mist-17); }
 .rw-share-opts { display: flex; flex-direction: column; gap: 24px; }
 .rw-choice small { margin-inline-start: 8px; font: 500 12px var(--font-mono); color: var(--p-mist-16); }
 .rw-choice:focus-visible, .rw-customise:focus-visible { outline: 2px solid var(--c-amber-light); outline-offset: 2px; }

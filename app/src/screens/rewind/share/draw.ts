@@ -87,7 +87,7 @@ function breakWord(ctx: CanvasRenderingContext2D, word: string, width: number, l
 export function wrapText(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number): string[] {
   const lines: string[] = [];
   let line = "";
-  for (const word of text.split(/\s+/).filter(Boolean)) {
+  for (const word of text.split(/[^\S\u00a0]+/).filter(Boolean)) {
     const next = line ? `${line} ${word}` : word;
     if (fits(ctx, next, width)) {
       line = next;
@@ -101,6 +101,21 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, width: num
   const kept = lines.slice(0, maxLines);
   kept[maxLines - 1] = fitText(ctx, kept[maxLines - 1] + ELLIPSIS, width);
   return kept;
+}
+
+/** `wrapText` with the lines evened out: the narrowest width that still needs as many lines as `width` does. */
+export function wrapBalanced(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number): string[] {
+  const count = (w: number) => wrapText(ctx, text, w, Infinity).length;
+  const n = count(width);
+  if (n < 2 || n > maxLines) return wrapText(ctx, text, width, maxLines);
+  let lo = 0;
+  let hi = width;
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2;
+    if (count(mid) <= n) hi = mid;
+    else lo = mid;
+  }
+  return wrapText(ctx, text, hi, maxLines);
 }
 
 export function cardSize(shape: Shape): { w: number; h: number } {

@@ -77,12 +77,9 @@ describe("share builder controls", () => {
   it("leads the card with the name and handle, and Show my name off removes both", async () => {
     phone(false);
     show(year);
-    const lead = card().querySelector(".rw-card-id")!;
-    expect(lead).toHaveTextContent("Mira");
-    expect(lead).toHaveTextContent("@mira.plays");
+    expect(card()).toHaveAccessibleName(expect.stringContaining("Mira, @mira.plays"));
     await userEvent.click(screen.getByRole("switch", { name: "Show my name" }));
-    expect(card().querySelector(".rw-card-id")).toBeNull();
-    expect(card()).not.toHaveTextContent(/Mira|mira\.plays/);
+    expect(card()).not.toHaveAccessibleName(expect.stringMatching(/Mira|mira\.plays/));
   });
 
   it("carries no exclamation mark", () => {
@@ -102,7 +99,7 @@ describe("share builder on a phone", () => {
     const sheet = screen.getByRole("dialog", { name: "Customise your card" });
     for (const name of ["Look", "Lead with"]) expect(within(sheet).getByRole("group", { name })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("switch", { name: "Show my name" }));
-    expect(card().querySelector(".rw-card-id")).toBeNull();
+    expect(card()).not.toHaveAccessibleName(expect.stringContaining("Mira"));
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });

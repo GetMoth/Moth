@@ -79,8 +79,6 @@ export type ShapeSpec = {
   /** Card width in CSS px, and width / height. */
   width: number;
   ratio: number;
-  /** Share of the card the cover mosaic takes. */
-  mosaic: number;
   /** Stats shown under the lead. */
   stats: number;
   /** PNG width in pixels; a Story is 1080 x 1920. */
@@ -88,9 +86,9 @@ export type ShapeSpec = {
 };
 
 export const SHAPE_SPECS: Record<Shape, ShapeSpec> = {
-  story: { width: 300, ratio: 9 / 16, mosaic: 0.36, stats: 6, png: 1080 },
-  square: { width: 420, ratio: 1, mosaic: 0.3, stats: 3, png: 1080 },
-  wide: { width: 580, ratio: 1200 / 630, mosaic: 0.46, stats: 3, png: 1200 },
+  story: { width: 300, ratio: 9 / 16, stats: 6, png: 1080 },
+  square: { width: 420, ratio: 1, stats: 3, png: 1080 },
+  wide: { width: 580, ratio: 1200 / 630, stats: 3, png: 1200 },
 };
 
 /** How many stats the card shows: as many as the shape holds, in full rows (six as 3x2, four or five as 2x2) so no row has a gap. */
@@ -99,10 +97,6 @@ export function shownStats(count: number, shape: Shape): number {
   return n >= 6 ? 6 : n >= 4 ? 4 : n;
 }
 
-/** Columns of the stats grid: two for a 2x2 block, else three. */
-export const statColumns = (shown: number) => (shown === 4 ? 2 : 3);
-
-export const NARROW_PX = 520;
 export const PHONE_QUERY = "(max-width: 719px)";
 
 /** The three sizes the card is saved at (README 4, "For"): Story, Post and Wide, which is also the link preview. */
@@ -112,17 +106,10 @@ export const shapeLabels = (): Record<Shape, { name: string; size: string }> => 
   wide: { name: t("Wide"), size: "1200×630" },
 });
 
-const LEAD_SIZES: Record<string, number> = { hours: 64, finished: 64, days: 64, game: 30, title: 30, type: 34 };
+const luminance = (hex: string) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => {
+  const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+  return sum + k * (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+}, 0);
 
-/** Font size of the big lead: hours and finishes shrink on Wide, and Post scales .62x on narrow screens; Story and Wide never do (Wide shrinks as a whole). */
-export function leadSize(lead: string, shape: Shape, narrow: boolean): number {
-  const base = LEAD_SIZES[lead] ?? 64;
-  const wide = shape === "wide" && (lead === "hours" || lead === "finished") ? 56 : base;
-  return Math.round(wide * (narrow && shape === "square" ? 0.62 : 1));
-}
-
-export const stopsCss = (stops: readonly Stop[]) => stops.map(([c, at]) => `${c} ${(at * 100).toFixed(0)}%`).join(",");
-
-export function cardBackground(theme: Theme): string {
-  return `radial-gradient(90% 60% at 0% 0%,${theme.glowA},transparent 60%),radial-gradient(80% 60% at 100% 100%,${theme.glowB},transparent 60%)`;
-}
+/** The ink for a mark on `accent`: dark or white, whichever has the higher WCAG contrast. */
+export const tickInk = (accent: string) => (1.05 / (luminance(accent) + 0.05) > (luminance(accent) + 0.05) / (luminance("#1a1208") + 0.05) ? "#ffffff" : "#1a1208");

@@ -12,9 +12,8 @@ import type { ShareSpec } from "./canvas";
 import { shareLabels } from "./labels";
 import { Customise, Sizes } from "./Options";
 import { ShareCard } from "./ShareCard";
-import { NARROW_PX, PHONE_QUERY, SHAPE_SPECS } from "./theme";
+import { PHONE_QUERY, SHAPE_SPECS } from "./theme";
 import { useMedia } from "./useMedia";
-import { useNarrow } from "./useNarrow";
 import { useShareImage } from "./useShareImage";
 import { useShareOptions } from "./useShareOptions";
 import { useThemeSpec } from "../../../themes";
@@ -113,7 +112,6 @@ const WIDEST = Math.max(...Object.values(SHAPE_SPECS).map((s) => s.width));
 export function Share({ view, chapter, body }: BodyProps<"share">) {
   const opts = useShareOptions(body);
   const themeId = useThemeSpec().id;
-  const narrow = useNarrow(NARROW_PX);
   const phone = useMedia(PHONE_QUERY);
   const [sheet, setSheet] = useState(false);
   const { lead } = opts;
@@ -139,7 +137,7 @@ export function Share({ view, chapter, body }: BodyProps<"share">) {
         </span>
       </div>
       <div className="rw-share-card rw-pop" data-shape={opts.shape} style={{ "--rw-widest": `${WIDEST}px`, "--rw-card-w": `${SHAPE_SPECS[opts.shape].width}px`, ...delay(0.1) } as CSSProperties}>
-        <ShareCard name={body.name} handle={body.handle} showName={opts.showName} period={body.period_label} lead={lead} look={opts.look} shape={opts.shape} mosaic={opts.mosaic} marks={opts.marks} narrow={narrow} />
+        <ShareCard name={body.name} handle={body.handle} showName={opts.showName} period={body.period_label} lead={lead} look={opts.look} shape={opts.shape} mosaic={opts.mosaic} marks={opts.marks} />
       </div>
       <Nudge body={body} />
       {phone && sheet && <Sheet onClose={() => setSheet(false)}>{controls}</Sheet>}

@@ -329,12 +329,12 @@ describe("share builder", () => {
     await userEvent.click(screen.getByRole("button", { name: /^Wide/ }));
     expect(card()).toHaveAttribute("data-shape", "wide");
     await userEvent.click(within(document.querySelector(".rw-share-opts") as HTMLElement).getByRole("button", { name: "Top game" }));
-    expect(card()).toHaveTextContent("my game of the year");
+    expect(card()).toHaveAccessibleName(expect.stringContaining("my game of the year"));
     expect(screen.queryByRole("switch", { name: /covers/i })).toBeNull();
-    expect(card()).toHaveTextContent("Mira");
+    expect(card()).toHaveAccessibleName(expect.stringContaining("Mira"));
     await userEvent.click(screen.getByRole("switch", { name: "Show my name" }));
-    expect(card()).not.toHaveTextContent("Mira");
-    expect(card()).not.toHaveTextContent("mira.plays");
+    expect(card()).not.toHaveAccessibleName(expect.stringContaining("Mira"));
+    expect(card()).not.toHaveAccessibleName(expect.stringContaining("mira.plays"));
   });
 
   it("Save image sends a PNG blob to the backend", async () => {

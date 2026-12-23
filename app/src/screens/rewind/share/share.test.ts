@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setCoverUrls } from "../../../components/coverImage";
 import { renderShareImage, type RenderDeps, type ShareSpec } from "./canvas";
 import { coverCandidates } from "./covers";
-import { leadSize } from "./theme";
 
 afterEach(() => setCoverUrls({}));
 
@@ -23,7 +22,7 @@ describe("cover sources for the share canvas", () => {
     setCoverUrls({ "1": "https://cdn.example/1.jpg" });
     const asked: string[] = [];
     const draws = vi.fn();
-    const ctx = new Proxy({}, { get: (_t, k) => (k === "drawImage" ? draws : k === "measureText" ? (s: string) => ({ width: s.length * 8 }) : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+    const ctx = new Proxy({}, { get: (_t, k) => (k === "drawImage" ? draws : k === "measureText" ? (s: string) => ({ width: s.length * 8, fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 3 }) : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
     const canvas = { width: 0, height: 0, getContext: () => ctx, toBlob: (cb: BlobCallback) => cb(new Blob([], { type: "image/png" })) } as unknown as HTMLCanvasElement;
     const deps: RenderDeps = {
       fontsReady: () => Promise.resolve(),
@@ -47,22 +46,10 @@ describe("cover sources for the share canvas", () => {
     ["square", 1080, 1080],
     ["wide", 1200, 630],
   ] as const)("saves %s at %i x %i", async (shape, w, h) => {
-    const ctx = new Proxy({}, { get: (_t, k) => (k === "measureText" ? (s: string) => ({ width: s.length * 8 }) : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+    const ctx = new Proxy({}, { get: (_t, k) => (k === "measureText" ? (s: string) => ({ width: s.length * 8, fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 3 }) : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
     const canvas = { width: 0, height: 0, getContext: () => ctx, toBlob: (cb: BlobCallback) => cb(new Blob([], { type: "image/png" })) } as unknown as HTMLCanvasElement;
     const deps: RenderDeps = { fontsReady: () => Promise.resolve(), makeCanvas: (cw, ch) => Object.assign(canvas, { width: cw, height: ch }), load: () => Promise.reject(new Error("none")) };
     await renderShareImage({ name: "Mira", handle: "mira.plays", showName: true, period: "2026", lead, look: "dusk", shape, mosaic: [] }, deps);
     expect([canvas.width, canvas.height]).toEqual([w, h]);
-  });
-});
-
-describe("lead sizes", () => {
-  it("follow the handoff", () => {
-    expect(leadSize("hours", "story", false)).toBe(64);
-    expect(leadSize("hours", "wide", false)).toBe(56);
-    expect(leadSize("game", "square", false)).toBe(30);
-    expect(leadSize("type", "square", true)).toBe(21);
-    expect(leadSize("hours", "story", true)).toBe(64);
-    expect(leadSize("title", "story", false)).toBe(30);
-    expect(leadSize("days", "story", false)).toBe(64);
   });
 });

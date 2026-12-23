@@ -14,8 +14,8 @@ export function coverCandidates(cover: CoverRef): string[] {
 export type Picture = { source: CanvasImageSource; width: number; height: number };
 export type PictureLoader = (url: string) => Promise<Picture | null>;
 
-export async function loadCover(cover: CoverRef, load: PictureLoader): Promise<Picture | null> {
-  for (const url of coverCandidates(cover)) {
+export async function loadCover(cover: CoverRef, load: PictureLoader, candidates: (cover: CoverRef) => string[] = coverCandidates): Promise<Picture | null> {
+  for (const url of candidates(cover)) {
     const pic = await load(url);
     if (pic) return pic;
   }

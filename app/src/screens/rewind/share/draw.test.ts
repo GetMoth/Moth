@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { drawShareCard, type ShareSpec } from "./canvas";
 import { fitText, wrapText } from "./draw";
 
-const measure = (s: string) => ({ width: [...s].length * 8 });
+const measure = (s: string) => ({ width: [...s].length * 8, fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 3 });
 const ctx = { measureText: measure } as unknown as CanvasRenderingContext2D;
 const width = (s: string) => measure(s).width;
 
@@ -57,7 +57,7 @@ describe("share card text stays inside the box", () => {
       },
       set: (t, k: string, v) => ((t[k] = v), true),
     }) as unknown as CanvasRenderingContext2D;
-    const lead = { key: "hours", label: "Hours", kicker: long, big: long, sub: long, stats: [{ value: long, label: long }], footer: long };
+    const lead = { key: "hours", label: "Hours", kicker: long, big: "552", sub: long, stats: [{ value: long, label: long }], footer: long };
     const spec = { name: "Mira", handle: "m", showName: true, period: "2026", lead, look: "dusk", shape: "story", mosaic: [] } as unknown as ShareSpec;
     drawShareCard(canvas, spec, []);
     const body = drawn.filter((d) => d.text.length > 20 || d.text.endsWith("…"));
