@@ -7,6 +7,7 @@ Game lengths from HowLongToBeat work again, setup with a second device is simple
 ### Game lengths
 
 - Lengths from HowLongToBeat load again. GOG games can also get them from their GOG store page, and Steam games find the right entry more often.
+- When HowLongToBeat has no length, Moth moves on to games it hasn't asked IGDB about yet instead of asking about the same ones.
 
 ### Sync and devices
 
@@ -17,12 +18,14 @@ Game lengths from HowLongToBeat work again, setup with a second device is simple
 
 ### Library and Plan
 
-- Play a game or add it to Queue straight from its cover in Library, or add games from Queue itself.
+- Play a game or add it to Queue straight from its cover in Library.
+- Add games to Queue without leaving it.
 - Search inside Settings, and use Ctrl+K to play, queue or log a game.
 
 ### Sessions and play time
 
 - When imported hours overlap or could belong to more than one game, you choose what to keep.
+- Every run of a program Moth doesn't recognise is kept, so none is lost when you name the game.
 - Hours you played before Moth now also come in from DuckStation.
 
 ### Finding your games

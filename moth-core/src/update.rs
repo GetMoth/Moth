@@ -17,6 +17,8 @@ pub const AUTO_CHECK_EVERY_SECS: i64 = 24 * 3600;
 pub const MANUAL_GAP_SECS: i64 = 60;
 /// A manifest or installer larger than this is refused.
 pub const MAX_MANIFEST_BYTES: usize = 64 * 1024;
+/// The most changes a release, or one of its sections, lists.
+pub const MAX_CHANGES: usize = 30;
 pub const MAX_INSTALLER_BYTES: u64 = 400 * 1024 * 1024;
 /// The Windows installer runs passive (`/P`, its progress window only), in update mode (`/UPDATE`, no uninstall
 /// first) and starts Moth again when it succeeds (`/R`).
@@ -253,8 +255,8 @@ fn is_one_line(s: &str, max: usize) -> bool {
 }
 
 /// The checks a release-notes file passes before it ships: a real version and date, a one-line
-/// summary and one to twelve short, non-empty changes; sections, when present, are at most eight, each a
-/// one-line title of up to 40 characters over one to twelve changes held to the same rule, and together they hold
+/// summary and one to `MAX_CHANGES` short, non-empty changes; sections, when present, are at most eight, each a
+/// one-line title of up to 40 characters over one to `MAX_CHANGES` changes held to the same rule, and together they hold
 /// exactly the flat list's changes (each as often as it appears there), so the app and the GitHub release say the same.
 pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
     if !is_version(&n.version) {
@@ -266,8 +268,8 @@ pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
     if !is_one_line(&n.summary, 140) {
         return Err("the summary must be one line of 1 to 140 characters, with no space at either end".into());
     }
-    if n.changes.is_empty() || n.changes.len() > 12 {
-        return Err("a release lists 1 to 12 changes".into());
+    if n.changes.is_empty() || n.changes.len() > MAX_CHANGES {
+        return Err(format!("a release lists 1 to {MAX_CHANGES} changes"));
     }
     if let Some(bad) = n.changes.iter().find(|c| !is_one_line(c, 200)) {
         return Err(format!("a change must be one line of 1 to 200 characters, with no space at either end: \"{bad}\""));
@@ -279,8 +281,8 @@ pub fn validate_notes(n: &ReleaseNotes) -> Result<(), String> {
         if !is_one_line(&s.title, 40) {
             return Err("a section title must be one line of 1 to 40 characters, with no space at either end".into());
         }
-        if s.changes.is_empty() || s.changes.len() > 12 {
-            return Err(format!("the section \"{}\" lists 1 to 12 changes", s.title));
+        if s.changes.is_empty() || s.changes.len() > MAX_CHANGES {
+            return Err(format!("the section \"{}\" lists 1 to {MAX_CHANGES} changes", s.title));
         }
         if let Some(bad) = s.changes.iter().find(|c| !is_one_line(c, 200)) {
             return Err(format!("a change must be one line of 1 to 200 characters, with no space at either end: \"{bad}\""));
@@ -411,7 +413,7 @@ fn one_line(text: &str, max: usize) -> String {
 
 /// The one place that decides what a signed manifest's notes may carry. They are held to what the app can show rather
 /// than to the release rules: a bad date becomes empty, the summary and each change are cut to one line of 140 and 200
-/// characters, empty changes go and only the first twelve stay; section titles and changes are cut the same way (to
+/// characters, empty changes go and only the first `MAX_CHANGES` stay; section titles and changes are cut the same way (to
 /// 40 and 200), so they still match the flat list they group; a section's `theme` that is not a string naming a theme
 /// this build ships is dropped, and sections that still break the rules (or cannot be read) are dropped whole.
 fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) {
@@ -419,7 +421,7 @@ fn lenient_notes(n: &mut ReleaseNotes, sections: Option<serde_json::Value>) {
         n.date.clear();
     }
     n.summary = one_line(&n.summary, 140);
-    n.changes = n.changes.iter().map(|c| one_line(c, 200)).filter(|c| !c.is_empty()).take(12).collect();
+    n.changes = n.changes.iter().map(|c| one_line(c, 200)).filter(|c| !c.is_empty()).take(MAX_CHANGES).collect();
     let mut sections = sections.unwrap_or_default();
     for s in sections.as_array_mut().into_iter().flatten().filter_map(serde_json::Value::as_object_mut) {
         if !s.get("theme").and_then(serde_json::Value::as_str).is_some_and(is_theme) {
@@ -1473,7 +1475,7 @@ mod tests {
 
     #[test]
     fn a_manifest_whose_notes_break_the_release_rules_still_reads_trimmed() {
-        let changes: Vec<String> = (1..=13).map(|i| format!("Change {i}.")).collect();
+        let changes: Vec<String> = (1..=MAX_CHANGES + 1).map(|i| format!("Change {i}.")).collect();
         let long = "b".repeat(250);
         let all = [changes.clone(), vec![" ".into(), format!("Two\nlines {long}")]].concat();
         let raw = serde_json::json!({
@@ -1488,7 +1490,7 @@ mod tests {
         assert_eq!(m.min_sync_version, Some(3));
         assert_eq!(m.notes.date, "");
         assert_eq!(m.notes.summary, "a".repeat(140));
-        assert_eq!(m.notes.changes, changes[..12]);
+        assert_eq!(m.notes.changes, changes[..MAX_CHANGES]);
         let mut late = raw.clone();
         late["notes"]["changes"] = serde_json::json!([" ", format!("Two\nlines {long}")]);
         let m = parse_manifest(&late.to_string()).unwrap();

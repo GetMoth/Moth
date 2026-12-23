@@ -27,8 +27,9 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// The limits of moth_core::update (MAX_MANIFEST_BYTES, MAX_INSTALLER_BYTES, InstallKind, validate_notes).
+// The limits of moth_core::update (MAX_MANIFEST_BYTES, MAX_CHANGES, MAX_INSTALLER_BYTES, InstallKind, validate_notes).
 export const MAX_MANIFEST_BYTES = 64 * 1024;
+export const MAX_CHANGES = 30;
 export const MAX_INSTALLER_BYTES = 400 * 1024 * 1024;
 export const KINDS = ["windows_exe", "app_image", "deb", "rpm", "apk"];
 
@@ -109,14 +110,14 @@ export function notesProblem(n, themes = themeIds()) {
   if (!isVersion(n.version)) return "the release notes name no valid version";
   if (!isDate(n.date)) return `"${n.date}" is not a date (YYYY-MM-DD)`;
   if (!oneLine(n.summary, 140)) return "the summary must be one line of 1 to 140 characters, with no space at either end";
-  if (!Array.isArray(n.changes) || n.changes.length < 1 || n.changes.length > 12) return "a release lists 1 to 12 changes";
+  if (!Array.isArray(n.changes) || n.changes.length < 1 || n.changes.length > MAX_CHANGES) return `a release lists 1 to ${MAX_CHANGES} changes`;
   const bad = n.changes.find((c) => !oneLine(c, 200));
   if (bad !== undefined) return `a change must be one line of 1 to 200 characters, with no space at either end: "${bad}"`;
   if (n.sections === undefined) return null;
   if (!Array.isArray(n.sections) || n.sections.length > 8) return "a release has at most 8 sections";
   for (const s of n.sections) {
     if (!oneLine(s?.title, 40)) return "a section title must be one line of 1 to 40 characters, with no space at either end";
-    if (!Array.isArray(s.changes) || s.changes.length < 1 || s.changes.length > 12) return `the section "${s.title}" lists 1 to 12 changes`;
+    if (!Array.isArray(s.changes) || s.changes.length < 1 || s.changes.length > MAX_CHANGES) return `the section "${s.title}" lists 1 to ${MAX_CHANGES} changes`;
     const badIn = s.changes.find((c) => !oneLine(c, 200));
     if (badIn !== undefined) return `a change must be one line of 1 to 200 characters, with no space at either end: "${badIn}"`;
     if (s.theme != null && !(typeof s.theme === "string" && themes.includes(s.theme))) return `the section "${s.title}" names "${s.theme}", which is not a theme Moth ships`;

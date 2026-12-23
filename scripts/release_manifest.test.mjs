@@ -55,11 +55,11 @@ test("release notes pass the app's checks", () => {
   assert.equal(notesProblem(notes), null);
   assert.match(notesProblem({ ...notes, date: "2026-13-01" }), /not a date/);
   assert.match(notesProblem({ ...notes, summary: "two\nlines" }), /one line/);
-  assert.match(notesProblem({ ...notes, changes: [] }), /1 to 12/);
+  assert.match(notesProblem({ ...notes, changes: [] }), /1 to 30/);
   assert.match(notesProblem({ ...notes, changes: ["x".repeat(201)] }), /1 to 200/);
   assert.equal(notesProblem({ ...notes, sections: [{ title: "Steam", changes: ["One change."] }] }), null);
   assert.match(notesProblem({ ...notes, sections: [{ title: " ", changes: ["One change."] }] }), /section title/);
-  assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [] }] }), /1 to 12/);
+  assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [] }] }), /1 to 30/);
   assert.match(notesProblem({ ...notes, sections: [{ title: "Steam", changes: [""] }] }), /1 to 200/);
   for (const bad of ["Fix\r# heading", "    four spaces", "\tTab start", "Trailing ", "\u3000Ideographic", "Fix\u0085"]) {
     assert.match(notesProblem({ ...notes, summary: bad }), /no space at either end/, JSON.stringify(bad));
