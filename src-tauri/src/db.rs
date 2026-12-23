@@ -623,6 +623,13 @@ mod read_pool_tests {
 
     #[test]
     fn open_read_reuses_pooled_connections_enforces_query_only_and_sees_new_writes() {
+        if std::env::var_os("MOTH_POOL_TEST").is_none() {
+            let name = "db::read_pool_tests::open_read_reuses_pooled_connections_enforces_query_only_and_sees_new_writes";
+            let alone = std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact", name]).env("MOTH_POOL_TEST", "1").output().unwrap();
+            assert!(alone.status.success(), "{}", String::from_utf8_lossy(&alone.stdout));
+            assert!(String::from_utf8_lossy(&alone.stdout).contains("1 passed"));
+            return;
+        }
         let dir = std::env::temp_dir().join(format!("moth-db-read-pool-{}", uuid::Uuid::new_v4().simple()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("moth.sqlite3");
