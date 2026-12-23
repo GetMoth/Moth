@@ -6,7 +6,7 @@ import { MothSwarm, useReducedMotion } from "../../../fx";
 import { useThemeSpec } from "../../../themes";
 import { browserDeps } from "./browser";
 import { drawShareCard, type ShareSpec } from "./canvas";
-import { loadCover, placeholderUrl, type PictureLoader } from "./covers";
+import { loadCover, placeholderUrl, type Picture, type PictureLoader } from "./covers";
 import { cardSize } from "./draw";
 import { SHAPE_SPECS, cardStyle, shownStats, type Look, type Shape } from "./theme";
 
@@ -50,24 +50,31 @@ export function ShareCard(props: ShareCardProps) {
   const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
   const spec = useMemo<ShareSpec>(() => ({ name, handle, showName, period, lead, look, shape, mosaic, marks, style: styleId }), [name, handle, showName, period, lead, look, shape, mosaic, marks, styleId]);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const loaded = useRef(new Map<string, Picture | null>());
 
   useEffect(() => {
     const cv = canvas.current;
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
     let live = true;
+    const covers = spec.mosaic.slice(0, 9).map((cover) => ({ cover, key: previewCandidates(cover)[0]! }));
     const paint = async () => {
-      const pics = await Promise.all(spec.mosaic.slice(0, 9).map((c) => loadCover(c, loadPreviewPicture, previewCandidates)));
       await browserDeps.fontsReady(JSON.stringify(spec));
       if (!live) return;
       const { w, h } = cardSize(spec.shape);
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawShareCard(ctx, { ...spec, mosaic: spec.mosaic.slice(0, 9) }, pics);
+      drawShareCard(ctx, { ...spec, mosaic: covers.map((c) => c.cover) }, covers.map((c) => loaded.current.get(c.key) ?? null));
     };
     const again = () => void paint();
     void paint();
+    covers
+      .filter((c) => !loaded.current.has(c.key))
+      .forEach(async ({ cover, key }) => {
+        loaded.current.set(key, await loadCover(cover, loadPreviewPicture, previewCandidates));
+        if (live) void paint();
+      });
     document.fonts?.addEventListener("loadingdone", again);
     return () => {
       live = false;

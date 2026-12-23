@@ -508,7 +508,11 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, spec: ShareSpec, pi
   const wall: Box | null = !covers ? null : spec.shape === "wide" ? { ...inner, x: rtl ? inner.x : inner.x + inner.w - WALL_WIDE_WIDTH, w: WALL_WIDE_WIDTH } : { ...inner, h: text.top - inner.y };
   const live = wall && wall.h > 0 ? wall : null;
   drawFrame(ctx, size, theme, style.radius, () => live && drawWall(ctx, live, spec, pics, style, rtl));
+  ctx.save();
+  roundedRect(ctx, size, style.radius);
+  ctx.clip();
   drawDeco(ctx, style.deco, live ? speckZone(live, spec.shape, rtl) : inner, Math.max(0, style.radius - 2), decoSeed(spec));
+  ctx.restore();
   text.paint();
 }
 

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiContext } from "../../../api";
@@ -63,6 +63,24 @@ describe("share builder controls", () => {
     unmount();
     show(sparse);
     expect(names(screen.getByRole("group", { name: "Lead with" }))).toEqual(["Hours", "Top game", "A title"]);
+  });
+
+  it("draws the preview's words while its covers are still loading", async () => {
+    phone(false);
+    const drawn: string[] = [];
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (own, k: string) => {
+        if (k === "measureText") return (s: string) => ({ width: s.length * 8, fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 3 });
+        if (k.startsWith("create")) return () => ({ addColorStop() {} });
+        if (k === "fillText") return (s: string) => drawn.push(s);
+        return k in own ? own[k] : () => {};
+      },
+    });
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as null);
+    vi.stubGlobal("Image", class {});
+    show(year);
+    await waitFor(() => expect(drawn).toContain("getmoth.app"));
+    getContext.mockRestore();
   });
 
   it("sizes: Story, Post and Wide with their pixel sizes", async () => {
