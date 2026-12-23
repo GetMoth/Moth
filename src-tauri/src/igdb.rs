@@ -29,6 +29,8 @@ const LOOKUP_PACE: Duration = Duration::from_millis(1200);
 /// A token is renewed this long before Twitch says it ends.
 const TOKEN_MARGIN: Duration = Duration::from_secs(300);
 const MAX_CONSECUTIVE_ERRORS: usize = 5;
+/// How long a game IGDB answered without a main time waits before it is asked again.
+const NO_MAIN_WAIT_DAYS: i64 = 7;
 
 /// The person's Twitch developer application.
 #[derive(Clone, PartialEq, Eq)]
@@ -368,17 +370,29 @@ pub struct FillRun<'a> {
 /// not expose `/bulk`). A found game's row becomes IGDB's; a game IGDB does not know, or a failed call,
 /// leaves the row as it was. Stops at once when the key is refused or the relay answers 429 (no relay
 /// lookup then until its `Retry-After` has passed), after `MAX_CONSECUTIVE_ERRORS` failures in a row,
-/// or on Cancel.
+/// or on Cancel. A game answered without a main time waits `NO_MAIN_WAIT_DAYS`, so a limited run moves
+/// on to the games not asked yet.
 pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, key: Option<&Credentials>, run: &FillRun) -> Result<IgdbSummary> {
-    let mut summary = IgdbSummary::default();
     if paused() {
-        return Ok(summary);
+        return Ok(IgdbSummary::default());
     }
+    fill_times_at(conn, games, key, run, chrono::Utc::now())
+}
+
+fn answered_since(conn: &Connection, since: chrono::DateTime<chrono::Utc>) -> Result<HashSet<String>> {
+    let mut stmt = conn.prepare("SELECT appid FROM hltb_times WHERE igdb_checked_at > ?1")?;
+    let rows = stmt.query_map([since.to_rfc3339()], |r| r.get(0))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+fn fill_times_at(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, key: Option<&Credentials>, run: &FillRun, now: chrono::DateTime<chrono::Utc>) -> Result<IgdbSummary> {
+    let mut summary = IgdbSummary::default();
     if key.is_none() && (run.endpoints.relay.is_empty() || run.endpoints.relay_wait.waiting()) {
         return Ok(summary);
     }
     let existing = crate::repo::load_hltb_times(conn)?;
-    let missing: Vec<_> = games.iter().filter(|(appid, _)| !run.typed.contains(appid.as_str()) && existing.get(appid.as_str()).is_none_or(|e| e.main.is_none())).collect();
+    let answered = answered_since(conn, now - chrono::Duration::days(NO_MAIN_WAIT_DAYS))?;
+    let missing: Vec<_> = games.iter().filter(|(appid, _)| !run.typed.contains(appid.as_str()) && !answered.contains(appid.as_str()) && existing.get(appid.as_str()).is_none_or(|e| e.main.is_none())).collect();
     let mut queue = crate::hltb::lookup_order(missing, run.finished);
     if key.is_none() {
         // Keyless relay path: drop names whose truncated prefix has nothing searchable before
@@ -394,7 +408,9 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     }
     let Ok(http) = client() else { return Ok(summary) };
 
-    let mut save_if_useful = |appid: &str, found: Lengths| -> Result<()> {
+    let mut save_answer = |appid: &str, answer: Option<Lengths>| -> Result<()> {
+        conn.prepare_cached("UPDATE hltb_times SET igdb_checked_at = ?2 WHERE appid = ?1")?.execute(rusqlite::params![appid, now.to_rfc3339()])?;
+        let Some(found) = answer else { return Ok(()) };
         if found.main.is_some() || existing.get(appid).is_none_or(|e| e.extra.is_none() && e.full.is_none()) {
             summary.found += 1;
             crate::repo::upsert_time(conn, appid, [found.main, found.extra, found.full], false, TimeSource::Igdb)?;
@@ -416,11 +432,10 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             requests += 1;
             summary.looked_up += 1;
             match lookup(&http, run.endpoints, creds, appid, &g.name) {
-                Ok(Some(found)) => {
+                Ok(answer) => {
                     in_a_row = 0;
-                    save_if_useful(appid, found)?;
+                    save_answer(appid, answer)?;
                 }
-                Ok(None) => in_a_row = 0,
                 Err(NetError::Refused | NetError::Paused) => {
                     summary.failed += 1;
                     summary.stopped = true;
@@ -455,15 +470,9 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
                 Ok(answer) => {
                     in_a_row = 0;
                     for ((appid, _), item) in chunk.iter().zip(answer.results) {
-                        match item {
-                            Some(Some(found)) => {
-                                summary.looked_up += 1;
-                                save_if_useful(appid, found)?;
-                            }
-                            Some(None) => {
-                                summary.looked_up += 1;
-                            }
-                            None => {}
+                        if let Some(answer) = item {
+                            summary.looked_up += 1;
+                            save_answer(appid, answer)?;
                         }
                     }
                     if let Some(secs) = answer.retry_after {
@@ -510,11 +519,10 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
             requests += 1;
             summary.looked_up += 1;
             match relay_lookup(&http, run.endpoints, appid, &g.name) {
-                Ok(Some(found)) => {
+                Ok(answer) => {
                     in_a_row = 0;
-                    save_if_useful(appid, found)?;
+                    save_answer(appid, answer)?;
                 }
-                Ok(None) => in_a_row = 0,
                 Err(e @ (NetError::Refused | NetError::Paused | NetError::Busy(_))) => {
                     if let NetError::Busy(secs) = e {
                         run.endpoints.relay_wait.wait(secs);
@@ -711,6 +719,24 @@ mod tests {
         assert!(ep.relay_wait.held().is_some_and(|until| until > Instant::now() + Duration::from_secs(70)));
         let second = fill_with(&c2, &ep, None, &games2, &HashSet::new());
         assert_eq!((second.looked_up, partial_stub.requests().len()), (0, 1));
+    }
+
+    #[test]
+    fn a_limited_run_moves_past_the_games_igdb_has_no_main_time_for_and_asks_them_again_after_the_wait() {
+        let stub = crate::stub_http::serve_posted_raw(relay_like);
+        let c = conn();
+        let games = library(&[("local:a", "Alpha"), ("local:b", "Beta"), ("local:c", "Celeste")]);
+        for appid in games.keys() {
+            crate::repo::upsert_hltb_time(&c, appid, None, None, None, true).unwrap();
+        }
+        let ep = endpoints(&stub);
+        let now = chrono::Utc::now();
+        let run = |at| fill_times_at(&c, &games, None, &FillRun { endpoints: &ep, gate: &Gate::default(), finished: &HashSet::new(), limit: Some(2), typed: &HashSet::new() }, at).unwrap();
+        assert_eq!((run(now).looked_up, crate::repo::load_hltb_times(&c).unwrap()["local:c"].main), (2, None));
+        let second = run(now + chrono::Duration::hours(6));
+        assert_eq!((second.looked_up, second.found), (1, 1), "Alpha and Beta wait, Celeste gets its turn");
+        assert_eq!(crate::repo::load_hltb_times(&c).unwrap()["local:c"].main, Some(10.0));
+        assert_eq!(run(now + chrono::Duration::days(8)).looked_up, 2);
     }
 
     #[test]

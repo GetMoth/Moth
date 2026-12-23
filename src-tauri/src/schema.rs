@@ -9,7 +9,7 @@ const LEGACY_EVENT_TABLES: [&str; 4] = ["events", "derivation_rules_meta", "deri
 
 /// The schema version this build writes (`PRAGMA user_version`). A file with a higher number was made
 /// by a newer Moth and is opened read-only; see src-tauri/README.md "Schema version".
-pub const VERSION: i64 = 30;
+pub const VERSION: i64 = 31;
 
 const REMOVED_PLAY_TABLE: &str = "CREATE TABLE IF NOT EXISTS removed_play (id INTEGER PRIMARY KEY, appid TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL, minutes REAL NOT NULL);";
 
@@ -143,6 +143,9 @@ pub fn migrate(conn: &mut Connection, path: &Path) -> Result<()> {
     }
     if stored_version(conn)? < 30 {
         timed("30", || step_30_hltb_cache(conn))?;
+    }
+    if stored_version(conn)? < 31 {
+        timed("31", || step_31_igdb_checked(conn))?;
     }
     log::info!("migration end from={version} to={} ms={}", stored_version(conn).unwrap_or(0), started.elapsed().as_millis());
     Ok(())
@@ -437,6 +440,14 @@ fn step_30_hltb_cache(conn: &mut Connection) -> Result<()> {
         ensure_column(tx, "hltb_times", "hltb_id", "INTEGER")?;
         ensure_column(tx, "hltb_times", "checked_at", "TEXT")?;
         tx.pragma_update(None, "user_version", 30)?;
+        Ok::<_, anyhow::Error>(())
+    })
+}
+
+fn step_31_igdb_checked(conn: &mut Connection) -> Result<()> {
+    crate::db::write(conn, |tx| {
+        ensure_column(tx, "hltb_times", "igdb_checked_at", "TEXT")?;
+        tx.pragma_update(None, "user_version", 31)?;
         Ok::<_, anyhow::Error>(())
     })
 }

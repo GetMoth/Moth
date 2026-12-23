@@ -1407,7 +1407,9 @@ HowLongToBeat, then IGDB.
   rule, main names first, then alternative names, a tie is no answer), then `game_time_to_beats`
   (hastily, normally, completely in seconds: main, main + extras, 100%). A found game's row becomes
   IGDB's; a game IGDB does not know, or a failed call, leaves the row as it was (an IGDB answer with
-  only the longer lengths does not replace HowLongToBeat's longer lengths either). A refused key
+  only the longer lengths does not replace HowLongToBeat's longer lengths either). A game answered
+  without a main time waits 7 days (`hltb_times.igdb_checked_at`), so a run with a limit moves on
+  instead of asking the same first games every time. A refused key
   stops the run at once; five failures in a row stop it too. One counts-only line goes to
   `logs/sync.log` (`igdb: 12 looked up, 9 found`).
 - **Moth's relay for everyone without a key (0.1.3).** HowLongToBeat now answers with a
@@ -5935,7 +5937,7 @@ The apply path, like adoption, keeps a removed game this device has sessions for
 
 ## Schema version (`schema.rs`)
 
-The database file carries `PRAGMA user_version`. `schema::VERSION` is what this build writes (30).
+The database file carries `PRAGMA user_version`. `schema::VERSION` is what this build writes (31).
 `schema::migrate` is the only place the schema is assembled: step 1 is the old idempotent bundle
 (base `schema.sql`, `added_tables.sql`, the `ensure_column` additions, the v20 tables and the history
 moves), step 2 drops the retired `events`, `derivation_rule_versions`, `derivation_rules_meta` and
@@ -5947,7 +5949,7 @@ which a file already at version 26 never runs, so every library from 0.1.3 faile
 what is missing. It then refreshes the sessions whose events carry a label (`backfill_labels`): an older Moth keeps
 those fields in its log but had no columns for them. It also adds `unofficial_state.retry_at` (0.1.2),
 `sign_in_expired` (0.1.3) and `phone_dismissed`, which had been added to step 1 the same way: a library from before
-them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. Step 29 adds `pending_match_runs` and backfills active runs from `pending_matches`. Step 30 adds `hltb_times.hltb_id` and `hltb_times.checked_at` so HLTB refreshes can hit `/game/<id>` directly and track staleness. `the_tables_change_only_together_with_the_version` fails when a table or column changes
+them failed on Library, Plan and Stats once an experimental store was on. Step 28 adds the index `owned_games_appid` on `owned_games (appid)`. Step 29 adds `pending_match_runs` and backfills active runs from `pending_matches`. Step 30 adds `hltb_times.hltb_id` and `hltb_times.checked_at` so HLTB refreshes can hit `/game/<id>` directly and track staleness. Step 31 adds `hltb_times.igdb_checked_at`, when IGDB last answered for the game. `the_tables_change_only_together_with_the_version` fails when a table or column changes
 without a new version.
 
 - A file whose version is above `VERSION` is a file a newer Moth made. `db::open` opens it with

@@ -144,6 +144,7 @@ const CHOICE_TABLES: [&str; 10] = ["choice_questions", "auto_choices", "placemen
 /// the older shape could hold.
 fn reshape_to(conn: &Connection, version: i64) {
     let undo: Vec<(i64, String)> = vec![
+        (31, "ALTER TABLE hltb_times DROP COLUMN igdb_checked_at;".into()),
         (30, "ALTER TABLE hltb_times DROP COLUMN hltb_id; ALTER TABLE hltb_times DROP COLUMN checked_at;".into()),
         (29, "DROP TABLE pending_match_runs;".into()),
         (28, "DROP INDEX owned_games_appid;".into()),
@@ -209,8 +210,8 @@ fn assert_same_as_template(conn: &Connection, dir: &Path, from: i64) {
     for (table, (cols, data)) in &want {
         let (got_cols, got_data) = &got[table];
         assert_eq!(got_cols, cols, "from version {from}: columns of {table}");
-        if table == "hltb_times" && from < 30 {
-            let kept: Vec<String> = cols.iter().filter(|c| !((from < 22 && *c == "source") || *c == "hltb_id" || *c == "checked_at")).cloned().collect();
+        if table == "hltb_times" && from < 31 {
+            let kept: Vec<String> = cols.iter().filter(|c| !((from < 22 && *c == "source") || (from < 30 && (*c == "hltb_id" || *c == "checked_at")) || *c == "igdb_checked_at")).cloned().collect();
             assert_eq!(rows(conn, table, &kept), rows(&template, table, &kept), "from version {from}: {table}");
             continue;
         }
@@ -237,6 +238,22 @@ fn version_29_gains_hltb_cache_columns_and_keeps_existing_times() {
     conn.execute("UPDATE hltb_times SET hltb_id = 68151, checked_at = '2026-12-22T00:00:00+00:00' WHERE appid = '1000'", []).unwrap();
     let (id, checked): (Option<i64>, Option<String>) = conn.query_row("SELECT hltb_id, checked_at FROM hltb_times WHERE appid = '1000'", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
     assert_eq!((id, checked.as_deref()), (Some(68151), Some("2026-12-22T00:00:00+00:00")));
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn version_30_gains_the_igdb_date_and_keeps_existing_times() {
+    let dir = scratch("v30_igdb_checked");
+    let path = copy_of_template(&dir);
+    let conn = Connection::open(&path).unwrap();
+    reshape_to(&conn, 30);
+    assert!(!columns(&conn, "hltb_times").contains(&"igdb_checked_at".to_string()));
+    drop(conn);
+    let mut conn = Connection::open(&path).unwrap();
+    migrate(&mut conn, &path).unwrap();
+    assert_eq!(stored_version(&conn).unwrap(), VERSION);
+    assert!(columns(&conn, "hltb_times").contains(&"igdb_checked_at".to_string()));
+    assert_eq!(count(&conn, "hltb_times"), 200);
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -270,7 +287,7 @@ fn the_tables_change_only_together_with_the_version() {
     let conn = template_in(&dir);
     let shape: Vec<String> = user_tables(&conn).into_iter().map(|t| format!("{t}({})", columns(&conn, &t).join(","))).collect();
     let digest = format!("{:x}", sha2::Sha256::digest(shape.join(";")));
-    assert_eq!((VERSION, digest.as_str()), (30, "f0c5c24b104bdb96cc950a636806007326f4c783e18e9f69f6d01a61147a6e2e"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
+    assert_eq!((VERSION, digest.as_str()), (31, "022affedff90908541bb80a49b303325e463a89d0f4fbe4735f9e40122e54ef8"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
     std::fs::remove_dir_all(&dir).ok();
 }
 
