@@ -58,6 +58,50 @@ fn note_long_silences_in_skips_when_background_sync_is_off_or_paused() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn forgetting_a_silent_peer_clears_or_updates_the_unreachable_notice() {
+    use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
+    let dir = std::env::temp_dir().join(format!("moth-lan-forget-silence-{}", uuid::Uuid::new_v4().simple()));
+    let logs = dir.join("logs");
+    std::fs::create_dir_all(&logs).unwrap();
+
+    let conn = crate::db::open(&dir.join("db.sqlite3")).unwrap();
+    let old_ms = (chrono::Utc::now().timestamp() - 48 * 3600).max(1) as u64 * 1000;
+    crate::sync_peers::tests::theirs(&conn, "dphone", 1, old_ms);
+    crate::sync_peers::note_paired(&conn, "dphone", "Mira's phone").unwrap();
+    crate::sync_peers::note_address(&conn, "dphone", "127.0.0.1:47210").unwrap();
+    crate::sync_peers::tests::theirs(&conn, "ddeck", 1, old_ms);
+    crate::sync_peers::note_paired(&conn, "ddeck", "Living-room Deck").unwrap();
+    crate::sync_peers::note_address(&conn, "ddeck", "127.0.0.1:47211").unwrap();
+    set_peers(&conn, &["127.0.0.1:47210".into(), "127.0.0.1:47211".into()]).unwrap();
+
+    note_long_silences_in(&conn, &logs);
+    assert!(crate::problems::recent(&logs).iter().any(|p| p.catalog == Some(LanDeviceUnreachable) && p.fixed_at.is_none()));
+
+    // Forget the first peer: the other silent peer remains, so the notice updates to its name.
+    crate::sync_peers::forget(&conn, "dphone").unwrap();
+    reconcile_silences_in(&conn, &logs);
+    assert!(
+        crate::problems::recent(&logs)
+            .iter()
+            .any(|p| p.catalog == Some(LanDeviceUnreachable) && p.detail.as_deref() == Some("Living-room Deck") && p.fixed_at.is_none()),
+        "notice should name the remaining silent peer"
+    );
+
+    // Forget the last peer: no LAN peers left, so the stale notice is marked fixed.
+    crate::sync_peers::forget(&conn, "ddeck").unwrap();
+    reconcile_silences_in(&conn, &logs);
+    assert!(
+        crate::problems::recent(&logs)
+            .iter()
+            .filter(|p| p.catalog == Some(LanDeviceUnreachable))
+            .all(|p| p.fixed_at.is_some()),
+        "notice must be marked fixed once the last peer is forgotten"
+    );
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
 use crate::repo::{self, NewSession, KIND_MANUAL};
 
 fn mem() -> Connection {

@@ -8,7 +8,7 @@ import { useShell } from "../../shell/context";
 import { messageOf } from "../../shell/useUndoable";
 import { VIEW_KEYS, cachedView, forgetMatching, rememberView, sameView } from "../../shell/viewCache";
 
-export const REFRESH_MS = 30_000;
+export const RECORDING_REFRESH_MS = 60_000;
 
 
 export type Mutate = (run: () => Promise<TonightChange>) => Promise<boolean>;
@@ -21,7 +21,7 @@ export type TonightData = {
   mutate: Mutate;
 };
 
-/** Newest response wins: a slow poll never overwrites a mutation's fresher view. */
+/** Newest response wins: a slow reload never overwrites a mutation's fresher view. */
 export function useTonightData(): TonightData {
   const api = useApi();
   const toast = useToast();
@@ -53,9 +53,22 @@ export function useTonightData(): TonightData {
 
   useEffect(() => {
     void reload();
-    const poll = setInterval(() => void (document.hidden ? undefined : reload()), REFRESH_MS);
-    return () => clearInterval(poll);
   }, [reload, revision]);
+
+  const recording = state.view?.now.state === "recording";
+  useEffect(() => {
+    if (!recording) return;
+    const poll = setInterval(() => void (document.hidden ? undefined : reload()), RECORDING_REFRESH_MS);
+    return () => clearInterval(poll);
+  }, [recording, reload]);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) void reload();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [reload]);
 
   useEffect(() => api.onInstalledChanged(() => void reload()), [api, reload]);
 

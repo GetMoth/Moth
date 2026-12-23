@@ -221,7 +221,7 @@ pub fn nudge(conn: &Connection, today: chrono::NaiveDate, available: bool) -> an
 
 #[tauri::command(async)]
 pub fn get_star_nudge(state: State<AppState>) -> IpcResult<StarNudge> {
-    Ok(nudge(&state.open_read()?, chrono::Local::now().date_naive(), star_nudge::client_id().is_some()).map_err(|e| e.to_string())?)
+    Ok(nudge(&*state.open_read()?, chrono::Local::now().date_naive(), star_nudge::client_id().is_some()).map_err(|e| e.to_string())?)
 }
 
 /// Asks GitHub for a code and starts waiting for the person to approve it. `open_browser`: open the address here (not on TV, which shows a QR code).

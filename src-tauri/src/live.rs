@@ -232,18 +232,23 @@ pub fn recover_after_crash(conn: &Connection, data_dir: &Path, running: &[String
 /// while the watcher starts is seen. With no heartbeat the last poll bounds the session instead.
 pub fn recover_after_crash_with(conn: &Connection, _data_dir: &Path, running: impl FnOnce() -> Vec<String>, now: DateTime<Utc>, last_heartbeat: Option<DateTime<Utc>>) -> Result<()> {
     requeue_failed(conn)?;
-    save_pending(conn)?;
+    let saved_pending = save_pending(conn)?;
     let (ended, _) = with_state_ending(conn, |s| {
         let running = running();
         let beat = last_heartbeat.into_iter().chain(s.last_tick).max().map(|b| b.min(now));
         let ended = beat.and_then(|beat| s.end_if_gone_after_restart(now, beat, &running));
         (ended.clone(), ended.into_iter().collect())
     })?;
+    let mut recovered_any = saved_pending > 0;
     if let Some(e) = ended {
         persist_ended(conn, &e)?;
+        recovered_any = true;
         if let Err(err) = crate::lost_play::record(conn, &e, now) {
             log::warn!("live: noting the lost session failed reason={}", moth_core::diag_log::value(&format!("{err:#}")));
         }
+    }
+    if recovered_any {
+        crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Sessions]);
     }
     crate::lost_play::settle_or_warn(conn, now);
     Ok(())

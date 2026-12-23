@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { CoverRef } from "../../../bindings/CoverRef";
 import type { ShareLead } from "../../../bindings/ShareLead";
-import { coverImage } from "../../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../../components/coverImage";
 import { Icon } from "../../../components/Icon";
 import { MothSwarm, useReducedMotion } from "../../../fx";
 import { LogoMark } from "../../../shell/LogoMark";
@@ -25,6 +25,7 @@ export type ShareCardProps = {
 };
 
 function Mosaic({ covers, marks, shape, row }: { covers: CoverRef[]; marks: number[]; shape: Shape; row: boolean }) {
+  useCoverUrlsVersion();
   return (
     <div className="rw-card-mosaic" data-row={row} style={{ flex: `0 ${shape === "wide" ? 0 : 1} ${SHAPE_SPECS[shape].mosaic * 100}%` }}>
       <div className="rw-card-grid">

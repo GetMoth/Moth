@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../../components/Button";
 import { PageLoading } from "../../components/PageLoading";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { yearWall } from "../../fx/yearWall";
 import { promptsFor } from "../../pad/prompts";
 import { usePadAction, usePadTabs } from "../../pad/usePadAction";
@@ -78,8 +78,12 @@ export function Year() {
   usePadAction("pad-right", step("right"));
   usePadAction("pad-up", step("up"));
   usePadAction("pad-down", step("down"));
+  const coverVersion = useCoverUrlsVersion();
   const { view } = data;
-  const wall = useMemo(() => (view ? wallOf(view) : []), [view]);
+  const wall = useMemo(() => {
+    void coverVersion;
+    return view ? wallOf(view) : [];
+  }, [view, coverVersion]);
   const monthRewind = (r: RewindScopeRef) => ({ label: r.label, onPlay: () => shell.openRewind({ kind: "month", year: r.year, month: r.month }) });
   if (!view) return <Fallback message={data.error} onRetry={data.retry} onDefault={data.reset} showDefault={!sameQuery(data.query, defaultQueryFor(layout.mobile))} />;
   return (

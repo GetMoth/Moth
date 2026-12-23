@@ -8,7 +8,7 @@ import type { ReportItem } from "../../bindings/ReportItem";
 import type { SameBlock } from "../../bindings/SameBlock";
 import type { SameGuess } from "../../bindings/SameGuess";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { useToast } from "../../components/toast-context";
 import { messageOf } from "../../shell/useUndoable";
 import { t } from "../../i18n/t";
@@ -279,6 +279,7 @@ function Group({ group, undoLabel, undoneLabel, onChanged }: { group: ReportGrou
 }
 
 export function ImportReport({ report, onChanged, onUndo, onDone }: { report: Report; onChanged: () => void; onUndo?: () => void; onDone?: () => void }) {
+  useCoverUrlsVersion();
   if (report.nothing_new) {
     return (
       <div className="st-report st-report-state" role="status" aria-label={t("Import summary")}>

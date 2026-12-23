@@ -101,6 +101,8 @@ pub struct CoverState {
     pub appid: String,
     pub name: String,
     pub playtime_minutes: i64,
+    /// Higher fills first among missing covers (2 = Tonight/queued/pinned, 1 = installed, 0 = rest).
+    pub priority: u8,
     /// A chosen or account-synced picture exists: it wins, and nothing else is fetched.
     pub has_own_cover: bool,
     /// Age of the store cover on disk.
@@ -148,7 +150,7 @@ fn recent(age: Option<u32>) -> bool {
 }
 
 fn most_played_first(a: &CoverState, b: &CoverState) -> std::cmp::Ordering {
-    b.playtime_minutes.cmp(&a.playtime_minutes).then_with(|| a.appid.cmp(&b.appid))
+    b.priority.cmp(&a.priority).then_with(|| b.playtime_minutes.cmp(&a.playtime_minutes)).then_with(|| a.appid.cmp(&b.appid))
 }
 
 /// Store covers: games with none first (most played first), then covers past their refresh age.
@@ -222,6 +224,7 @@ mod tests {
             appid: appid.into(),
             name: format!("Game {appid}"),
             playtime_minutes: play,
+            priority: 0,
             has_own_cover: false,
             cached_age_days: None,
             miss_age_days: None,
@@ -241,6 +244,16 @@ mod tests {
 
     fn store(states: &[CoverState], max: usize) -> Vec<String> {
         plan(states, Limits { max_store: max, ..LIMITS }).store
+    }
+
+    #[test]
+    fn higher_priority_games_fill_before_more_played_background_games() {
+        let mut pinned = st("100", 5);
+        pinned.priority = 2;
+        let mut installed = st("200", 10);
+        installed.priority = 1;
+        let backlog = st("300", 5000);
+        assert_eq!(store(&[backlog, installed, pinned], 10), vec!["100", "200", "300"]);
     }
 
     #[test]

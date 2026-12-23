@@ -1,6 +1,6 @@
-import { checkRequest, readBody, parseBundle, parseLookup, fingerprint, summaryCode, maxBodyBytes, shouldOpenIssue, KNOWN_OS, ipGroup } from "./validate.js";
+import { checkRequest, readBody, parseBundle, parseLookup, parseLookupBulk, fingerprint, summaryCode, maxBodyBytes, shouldOpenIssue, KNOWN_OS, ipGroup } from "./validate.js";
 import { openIssue, addComment, label } from "./github.js";
-import { lengths, Upstream } from "./igdb.js";
+import { lengths, lengthsBulk, Upstream } from "./igdb.js";
 
 const HOUR = 3600;
 const DAY = 86400;
@@ -9,6 +9,7 @@ const STALE_CLAIM = 600;
 const NEW_ISSUES_PER_HOUR = 5;
 const NEW_ISSUES_PER_DAY = 20;
 const LOOKUP_MAX_BYTES = 4096;
+const BULK_LOOKUP_MAX_BYTES = 32768;
 const BUSY_RETRY_AFTER = "60";
 const UPDATES_HOST = "updates.getmoth.app";
 const MANIFEST_CACHE = "public, max-age=300";
@@ -31,7 +32,9 @@ const worker = {
     const url = new URL(request.url);
     if (url.hostname === UPDATES_HOST) return worker.updates(request, env, ctx, url);
     if (url.pathname === "/health") return json({ ok: true });
-    if (url.pathname !== "/v1/report" && url.pathname !== "/v1/lengths") return json({ error: "not_found" }, 404);
+    if (url.pathname !== "/v1/report" && url.pathname !== "/v1/lengths" && url.pathname !== "/v1/lengths/bulk") {
+      return json({ error: "not_found" }, 404);
+    }
 
     if (!env.IP_SALT) {
       if (!saltWarned) {
@@ -41,6 +44,7 @@ const worker = {
       return json({ error: "not_configured" }, 503);
     }
     if (url.pathname === "/v1/lengths") return worker.lengths(request, env);
+    if (url.pathname === "/v1/lengths/bulk") return worker.lengthsBulk(request, env);
 
     const maxBytes = maxBodyBytes(env.MAX_BODY_BYTES);
     const bad = checkRequest(request, maxBytes);
@@ -120,6 +124,32 @@ const worker = {
 
     try {
       return json(await lengths(env, parsed.game, now));
+    } catch (e) {
+      if (!(e instanceof Upstream)) throw e;
+      console.error("igdb", e.code);
+      return json({ error: e.code }, e.status, e.status === 429 ? { "retry-after": BUSY_RETRY_AFTER } : {});
+    }
+  },
+
+  async lengthsBulk(request, env) {
+    if (!env.IGDB_CLIENT_ID || !env.IGDB_CLIENT_SECRET) return json({ error: "not_configured" }, 503);
+    const bad = checkRequest(request, BULK_LOOKUP_MAX_BYTES);
+    if (bad) return reply(bad);
+
+    const body = await readBody(request, BULK_LOOKUP_MAX_BYTES);
+    if (body.error) return reply(body.error);
+    const parsed = parseLookupBulk(body.bytes);
+    if (parsed.error) return reply(parsed.error);
+
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const now = Math.floor(Date.now() / 1000);
+    const ipKey = `lengths:ip:${await shortHash(ipGroup(ip) + env.IP_SALT)}`;
+    if (!(await allow(env.DB, ipKey, limitOf(env.LENGTHS_IP_LIMIT_PER_HOUR, 300), now, HOUR, parsed.games.length))) {
+      return json({ error: "rate_limited" }, 429, { "retry-after": "3600" });
+    }
+
+    try {
+      return json(await lengthsBulk(env, parsed.games, now));
     } catch (e) {
       if (!(e instanceof Upstream)) throw e;
       console.error("igdb", e.code);
@@ -276,13 +306,13 @@ async function countCheck(request, env, url) {
   }
 }
 
-async function allow(db, key, limit, now, period = HOUR) {
+async function allow(db, key, limit, now, period = HOUR, cost = 1) {
   const window = Math.floor(now / period) * (period / HOUR);
   const row = await db
     .prepare(
-      "INSERT INTO rate (key, window, count) VALUES (?, ?, 1) ON CONFLICT(key) DO UPDATE SET count = CASE WHEN window <> excluded.window THEN 1 WHEN count > ? THEN count ELSE count + 1 END, window = excluded.window RETURNING count",
+      "INSERT INTO rate (key, window, count) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET count = CASE WHEN window <> excluded.window THEN excluded.count WHEN count > ? THEN count ELSE count + excluded.count END, window = excluded.window RETURNING count",
     )
-    .bind(key, window, limit)
+    .bind(key, window, cost, limit)
     .first();
   return row.count <= limit;
 }

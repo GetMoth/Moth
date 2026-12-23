@@ -66,7 +66,7 @@ pub(crate) fn load(state: &AppState) -> Result<(Connection, Arc<World>), String>
     Ok((conn, world))
 }
 
-pub(crate) fn load_read(state: &AppState) -> Result<(Connection, Arc<World>), String> {
+pub(crate) fn load_read(state: &AppState) -> Result<(crate::db::ReadConn, Arc<World>), String> {
     let conn = state.open_read()?;
     let world = World::shared(&conn, &state.data_dir).map_err(err)?;
     Ok((conn, world))

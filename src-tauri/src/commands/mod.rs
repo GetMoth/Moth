@@ -37,10 +37,8 @@ impl AppState {
         crate::db::open(&self.db_path()).map_err(|e| e.to_string())
     }
 
-    pub(crate) fn open_read(&self) -> Result<Connection, String> {
-        let conn = self.open()?;
-        conn.pragma_update(None, "query_only", true).map_err(|e| e.to_string())?;
-        Ok(conn)
+    pub(crate) fn open_read(&self) -> Result<crate::db::ReadConn, String> {
+        crate::db::open_read(&self.db_path()).map_err(|e| e.to_string())
     }
 }
 

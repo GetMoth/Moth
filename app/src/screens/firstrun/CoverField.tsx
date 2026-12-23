@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { CoverArt } from "../../components/CoverArt";
-import { coverFailed, coverUrl } from "../../components/coverImage";
+import { coverFailed, coverUrl, subscribeCoverUrls } from "../../components/coverImage";
 import { MothSwarm } from "../../fx";
 import type { FirstRunCoverLight } from "../../bindings/FirstRunCoverLight";
 import { coverFilter, wallLayout } from "./fieldLayout";
@@ -36,7 +36,7 @@ export function CoverField({ covers }: { covers: readonly FirstRunCoverLight[] }
 
 /** The real cover, kept invisible over the placeholder until the file has loaded, then developed in. */
 function RealCover({ cover, width }: { cover: FirstRunCoverLight; width: number }) {
-  const url = coverUrl(cover.appid, width > 120 ? 480 : 240);
+  const url = useSyncExternalStore(subscribeCoverUrls, () => coverUrl(cover.appid, width > 120 ? 480 : 240));
   const [on, setOn] = useState(false);
   const img = useRef<HTMLImageElement>(null);
   useEffect(() => {

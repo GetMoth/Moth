@@ -613,7 +613,7 @@ pub async fn install_update(app: AppHandle) -> IpcResult<InstallOutcome> {
 fn install_update_blocking(app: AppHandle) -> IpcResult<InstallOutcome> {
     let (state, wiping) = (app.state::<AppState>(), app.state::<Wiping>());
     wiping.check()?;
-    let lang = crate::repo::language(&state.open_read().map_err(|e| e.to_string())?);
+    let lang = crate::repo::language(&*state.open_read().map_err(|e| e.to_string())?);
     let kind = install_kind().ok_or_else(|| tr(lang, "Managed by a package manager. Update it there."))?;
     let (version, asset) = asset_for(lang, &state.data_dir, kind)?;
     let _busy = Busy::take().ok_or_else(|| tr(lang, "Moth is already looking for updates or downloading one."))?;
@@ -670,7 +670,7 @@ fn take_notice(dir: &Path, lang: Lang, can_retry: bool, wiping: &Wiping) -> Opti
 
 #[tauri::command(async)]
 pub fn take_update_notice(state: State<AppState>, wiping: State<Wiping>) -> IpcResult<Option<UpdateNotice>> {
-    let lang = crate::repo::language(&state.open_read().map_err(|e| e.to_string())?);
+    let lang = crate::repo::language(&*state.open_read().map_err(|e| e.to_string())?);
     let can_retry = install_kind().is_some_and(|k| asset_for(lang, &state.data_dir, k).is_ok());
     Ok(take_notice(&state.data_dir, lang, can_retry, &wiping))
 }

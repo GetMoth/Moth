@@ -18,11 +18,16 @@ pub fn sync_lan_set_now(app: &tauri::AppHandle, listen: bool, peers: Vec<String>
     app.state::<crate::wiping::Wiping>().check()?;
     let state = app.state::<AppState>();
     let conn = state.open()?;
+    let prev_peers = super::peers(&conn).unwrap_or_default();
     check_peers(&peers).map_err(|e| format!("{e:#}"))?;
+    let dropped: Vec<String> = prev_peers.into_iter().filter(|p| !peers.iter().any(|c| c == p)).collect();
     crate::db::write_msg(&conn, |conn| {
         set_listening(conn, listen).map_err(|e| e.to_string())?;
-        store_peers(conn, &peers).map_err(|e| e.to_string())
+        store_peers(conn, &peers).map_err(|e| e.to_string())?;
+        crate::sync_problems::prune_network(conn, &dropped, peers.is_empty());
+        Ok(())
     })?;
+    reconcile_silences(&conn);
     apply_listening(app, listen)?;
     crate::phone_glance::nudge(app);
     crate::device_sync::view(&state)

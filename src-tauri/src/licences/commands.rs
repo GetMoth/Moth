@@ -31,7 +31,7 @@ async fn add_key(app: &tauri::AppHandle, text: String) -> IpcResult<String> {
 
 fn lang_of(app: &tauri::AppHandle) -> IpcResult<moth_core::i18n::Lang> {
     let state: State<AppState> = tauri::Manager::state(app);
-    Ok(crate::repo::language(&state.open_read()?))
+    Ok(crate::repo::language(&*state.open_read()?))
 }
 
 /// Opens the native Open dialog (the page never supplies a path) and adds the key in the chosen file, read up to

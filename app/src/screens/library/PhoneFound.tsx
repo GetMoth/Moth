@@ -3,7 +3,7 @@ import type { PhoneFoundApp } from "../../bindings/PhoneFoundApp";
 import type { PhoneFoundView } from "../../bindings/PhoneFoundView";
 import { useApi } from "../../api/context";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/toast-context";
 import { useFocusTrap } from "../../components/useFocusTrap";
@@ -17,6 +17,7 @@ type Choice = "same" | "new";
 const gamesOf = (view: PhoneFoundView) => view.apps.filter((a) => a.is_game);
 
 function AppIcon({ app }: { app: PhoneFoundApp }) {
+  useCoverUrlsVersion();
   const cover = app.matched;
   return (
     <span
@@ -44,6 +45,7 @@ function Row({
   onTick: () => void;
   onChoice: (c: Choice) => void;
 }) {
+  useCoverUrlsVersion();
   return (
     <div className="pf-row" data-game={app.is_game}>
       <AppIcon app={app} />

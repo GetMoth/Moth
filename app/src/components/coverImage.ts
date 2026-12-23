@@ -1,12 +1,35 @@
+import { useSyncExternalStore } from "react";
 import { art, flatArt } from "../brand/art";
 import { pageTheme } from "../themes";
 
 /** Where covers live, as the backend reports it; replaced as a whole when covers change. */
 let urls: Readonly<Record<string, string>> = {};
+let urlsVersion = 0;
 
 let showCovers = true;
 
 const flagListeners = new Set<() => void>();
+const urlListeners = new Set<() => void>();
+
+function notifyUrls(): void {
+  urlsVersion += 1;
+  urlListeners.forEach((cb) => cb());
+}
+
+/** Calls `cb` when the cover URL map or visibility changes, so tiles can paint progressively without reloading views. */
+export function subscribeCoverUrls(cb: () => void): () => void {
+  urlListeners.add(cb);
+  return () => void urlListeners.delete(cb);
+}
+
+export function getCoverUrlsVersion(): number {
+  return urlsVersion;
+}
+
+/** Re-renders the caller when the cached cover URL map updates (without waking screen IPC reloads). */
+export function useCoverUrlsVersion(): number {
+  return useSyncExternalStore(subscribeCoverUrls, getCoverUrlsVersion);
+}
 
 /** Calls `cb` when a cover flag changes, so the app can draw its covers again. */
 export function onCoverFlagsChanged(cb: () => void): () => void {
@@ -16,7 +39,9 @@ export function onCoverFlagsChanged(cb: () => void): () => void {
 
 /** Off: every game shows its generated placeholder, a text-only Library. */
 export function setShowCovers(on: boolean): void {
+  if (showCovers === on) return;
   showCovers = on;
+  notifyUrls();
 }
 
 let flat = false;
@@ -28,8 +53,19 @@ export function setFlatCovers(on: boolean): void {
   flagListeners.forEach((cb) => cb());
 }
 
+function sameUrls(a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): boolean {
+  const keys = Object.keys(b);
+  if (keys.length !== Object.keys(a).length) return false;
+  for (const k of keys) {
+    if (a[k] !== b[k]) return false;
+  }
+  return true;
+}
+
 export function setCoverUrls(next: Record<string, string>): void {
+  if (sameUrls(urls, next)) return;
   urls = next;
+  notifyUrls();
 }
 
 /**

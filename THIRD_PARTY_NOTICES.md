@@ -139,7 +139,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | cfg-if | 1.0.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/cfg-if |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 | moth-core | https://github.com/rust-lang/cfg-if |
 | chacha20 | 0.9.1 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/RustCrypto/stream-ciphers |
-| chacha20 | 0.10.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/stream-ciphers |
+| chacha20 | 0.10.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/stream-ciphers |
 | chacha20poly1305 | 0.10.1 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305 |
 | chrono | 0.4.46 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/chronotope/chrono |
 | cipher | 0.4.4 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
@@ -670,7 +670,7 @@ Used by:
 - cbc 0.1.2: Copyright (c) 2018-2022 RustCrypto Developers; Copyright (c) 2018 Artyom Pavlov
 - cfg-if 1.0.4: Copyright (c) 2014 Alex Crichton
 - cfg-if 1.0.5: Copyright (c) 2014 Alex Crichton
-- chacha20 0.10.1: Copyright (c) 2019-2026 The RustCrypto Project Developers
+- chacha20 0.10.2: Copyright (c) 2019-2026 The RustCrypto Project Developers
 - chacha20 0.9.1: Copyright (c) 2019-2023 The RustCrypto Project Developers
 - chacha20poly1305 0.10.1: Copyright (c) 2019 The RustCrypto Project Developers
 - cipher 0.4.4: Copyright (c) 2016-2020 RustCrypto Developers
@@ -1004,7 +1004,7 @@ Used by:
 - cbc 0.1.2
 - cfg-if 1.0.4
 - cfg-if 1.0.5
-- chacha20 0.10.1
+- chacha20 0.10.2
 - chacha20 0.9.1
 - chacha20poly1305 0.10.1
 - cipher 0.4.4

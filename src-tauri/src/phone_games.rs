@@ -289,7 +289,7 @@ pub(crate) fn add_items(conn: &mut rusqlite::Connection, items: Vec<PhoneAddItem
 
 #[tauri::command(async)]
 pub fn get_phone_games(state: State<AppState>) -> IpcResult<PhoneGamesView> {
-    Ok(build_view(&state.open_read()?).map_err(|e| e.to_string())?)
+    Ok(build_view(&*state.open_read()?).map_err(|e| e.to_string())?)
 }
 
 #[tauri::command(async)]
@@ -311,7 +311,7 @@ pub fn remove_phone_game(state: State<AppState>, package: String) -> IpcResult<P
 /// The Library row and sheet: what Moth found on this phone that is not added or dismissed.
 #[tauri::command(async)]
 pub fn get_phone_found(state: State<AppState>) -> IpcResult<PhoneFoundView> {
-    Ok(build_found(&state.open_read()?).map_err(|e| e.to_string())?)
+    Ok(build_found(&*state.open_read()?).map_err(|e| e.to_string())?)
 }
 
 /// Adds the ticked apps in one call, each as `same_game` (phone play lands on that library game, next to its
@@ -427,6 +427,7 @@ fn round(app: &tauri::AppHandle) {
             Ok(n) => {
                 log::info!("usage round finished sessions_added={n}");
                 if n > 0 {
+                    crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Sessions]);
                     crate::lan_sync::nudge(app);
                     crate::phone_glance::nudge(app);
                 }

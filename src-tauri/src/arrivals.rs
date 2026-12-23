@@ -91,7 +91,7 @@ fn count_as_unplayed(tx: &Connection, appid: &str) -> Result<()> {
 
 #[tauri::command(async)]
 pub fn get_arrivals(state: State<AppState>) -> IpcResult<ArrivalsView> {
-    Ok(build_view(&state.open_read()?).map_err(|e| e.to_string())?)
+    Ok(build_view(&*state.open_read()?).map_err(|e| e.to_string())?)
 }
 
 #[tauri::command]

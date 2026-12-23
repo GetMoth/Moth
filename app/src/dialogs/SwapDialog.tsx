@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useApi } from "../api";
 import type { SwapView } from "../bindings/SwapView";
 import { Button } from "../components/Button";
-import { coverImage } from "../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../components/coverImage";
 import { Dialog } from "../components/Dialog";
 import { LoadFailed } from "../components/LoadFailed";
 import { useToast } from "../components/toast-context";
@@ -14,6 +14,7 @@ import { t } from "../i18n/t";
 const thumb = (name: string, appid: string) => ({ backgroundImage: coverImage(name, appid) });
 
 export function SwapDialog({ onClose }: { onClose: () => void }) {
+  useCoverUrlsVersion();
   const api = useApi();
   const toast = useToast();
   const { bumpRevision } = useShell();

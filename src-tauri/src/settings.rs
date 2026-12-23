@@ -444,7 +444,7 @@ pub fn set_handle_now(app: tauri::AppHandle, state: State<AppState>, undo: State
 
 #[tauri::command(async)]
 pub fn get_shell_prefs(state: State<AppState>) -> IpcResult<ShellPrefs> {
-    Ok(shell_prefs(&state.open_read()?).map_err(|e| e.to_string())?)
+    Ok(shell_prefs(&*state.open_read()?).map_err(|e| e.to_string())?)
 }
 
 #[cfg(test)]

@@ -817,7 +817,7 @@ fn changed(app: &AppHandle, conn: &mut Connection, toast: Option<String>) -> Res
 
 #[tauri::command(async)]
 pub fn get_emulation(state: State<AppState>) -> IpcResult<EmulationView> {
-    Ok(view(&state.open_read()?)?)
+    Ok(view(&*state.open_read()?)?)
 }
 
 const DISMISSED_KEY: &str = "emu_auto_dismissed";

@@ -39,6 +39,7 @@ import { Week } from "./Week";
 import { usePhone } from "../../shell/usePhonePlatform";
 import { useNightsData } from "./useNightsData";
 import { t } from "../../i18n/t";
+import { useCoverUrlsVersion } from "../../components/coverImage";
 
 const NO_ITEMS: ReadonlyArray<UpNextItem> = [];
 
@@ -62,6 +63,7 @@ function NowSlot({ now, fetchedAt, compact, actions, onOpen }: { now: NowView; f
 }
 
 export function Tonight() {
+  useCoverUrlsVersion();
   const data = useTonightData();
   const nights = useNightsData();
   const top = nights.view?.top ?? null;

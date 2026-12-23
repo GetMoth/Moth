@@ -192,3 +192,126 @@ test("health and the report route answer as before", async () => {
   assert.equal((await worker.fetch(new Request("https://reports.getmoth.app/v1/report"), e)).status, 405);
   assert.equal((await worker.fetch(new Request("https://reports.getmoth.app/v1/other"), e)).status, 404);
 });
+
+const askBulk = (e, body, headers = {}) => {
+  const text = typeof body === "string" ? body : JSON.stringify(body);
+  return worker.fetch(
+    new Request("https://reports.getmoth.app/v1/lengths/bulk", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": String(new TextEncoder().encode(text).length), "cf-connecting-ip": IP, ...headers },
+      body: text,
+    }),
+    e,
+  );
+};
+
+test("bulk batches Steam external_games and game_time_to_beats, shares D1 cache with single, and stores only lengths", async () => {
+  const e = env();
+  const calls = igdb((path, list) => {
+    if (path === "/oauth2/token") return [200, { access_token: `tok${list.length}`, expires_in: 5000000 }];
+    if (path === "/v4/external_games") {
+      return [
+        200,
+        [
+          { id: 1, uid: "1145360", game: 113112 },
+          { id: 2, uid: "620", game: 72 },
+        ],
+      ];
+    }
+    if (path === "/v4/games") return [200, [{ id: 26226, name: "Celeste" }]];
+    if (path === "/v4/game_time_to_beats") {
+      return [
+        200,
+        [
+          { game_id: 113112, hastily: 79200, normally: 108000, completely: 216000 },
+          { game_id: 26226, hastily: 36000 },
+        ],
+      ];
+    }
+    return [404, {}];
+  });
+
+  const res = await askBulk(e, {
+    games: [
+      { name: "Hades", steam: "1145360" },
+      { name: "Portal 2", steam: "620" },
+      { name: "Celeste", steam: "504230" }, // Steam miss -> falls back to name
+    ],
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), {
+    results: [
+      { lengths: { main: 22, extra: 30, full: 60 } },
+      { lengths: null },
+      { lengths: { main: 10, extra: null, full: null } },
+    ],
+  });
+  assert.equal(calls.filter((c) => c.path === "/v4/external_games").length, 1, "all Steam UIDs fetched in one external_games call");
+  assert.equal(calls.filter((c) => c.path === "/v4/games").length, 1, "only Steam miss fell back to name search");
+
+  // Second bulk call and single call both hit D1 cache with zero upstream requests.
+  const countBefore = calls.length;
+  const again = await askBulk(e, {
+    games: [
+      { name: "Hades", steam: "1145360" },
+      { name: "Celeste" },
+    ],
+  });
+  assert.equal(again.status, 200);
+  assert.deepEqual(await again.json(), {
+    results: [{ lengths: { main: 22, extra: 30, full: 60 } }, { lengths: { main: 10, extra: null, full: null } }],
+  });
+  const single = await ask(e, { name: "Hades", steam: "1145360" });
+  assert.deepEqual(await single.json(), { lengths: { main: 22, extra: 30, full: 60 } });
+  assert.equal(calls.length, countBefore, "all cached entries reused without calling IGDB");
+
+  const stored = JSON.stringify(e.DB.raw.prepare("SELECT answer FROM igdb_cache").all());
+  assert.ok(!stored.includes("113112") && !stored.includes("26226") && !stored.includes("Hades") && !stored.includes("79200"), stored);
+});
+
+test("bulk returns partial results with retry_after on mid-batch 429 and HTTP 429 when zero resolved", async () => {
+  const e = env();
+  // Seed one cached game first.
+  igdb(normal);
+  assert.equal((await ask(e, { name: "Celeste" })).status, 200);
+
+  // Now IGDB returns 429 on every new lookup.
+  igdb((p, c) => (p === "/oauth2/token" ? normal(p, c) : [429, {}]));
+  const partial = await askBulk(e, {
+    games: [{ name: "Celeste" }, { name: "Unknown New Game" }],
+  });
+  assert.equal(partial.status, 200);
+  assert.deepEqual(await partial.json(), {
+    results: [{ lengths: { main: 10, extra: null, full: null } }, null],
+    retry_after: 60,
+  });
+
+  // Zero cached games + 429 -> HTTP 429 with Retry-After.
+  const allBusy = await askBulk(e, { games: [{ name: "Another Uncached Game" }] });
+  assert.equal(allBusy.status, 429);
+  assert.equal(allBusy.headers.get("retry-after"), "60");
+  assert.deepEqual(await allBusy.json(), { error: "busy" });
+});
+
+test("bulk validates array bounds and items before asking IGDB", async () => {
+  const calls = igdb(normal);
+  const e = env();
+  assert.equal((await askBulk(e, "{bad")).status, 400);
+  assert.equal((await askBulk(e, { games: [] })).status, 422);
+  assert.equal((await askBulk(e, { games: Array.from({ length: 26 }, (_, i) => ({ name: `G${i}` })) })).status, 422);
+  assert.equal((await askBulk(e, { games: [{ name: "Hades", steam: "bad" }] })).status, 422);
+  assert.equal((await askBulk(e, { games: [{ name: "" }] })).status, 422);
+  assert.equal((await askBulk(e, "x".repeat(33000))).status, 413);
+  assert.equal((await worker.fetch(new Request("https://reports.getmoth.app/v1/lengths/bulk"), e)).status, 405);
+  assert.equal(calls.length, 0);
+});
+
+test("bulk charges games.length against the hourly IP rate limit", async () => {
+  igdb(normal);
+  const e = env({ LENGTHS_IP_LIMIT_PER_HOUR: "3" });
+  const first = await askBulk(e, { games: [{ name: "Celeste" }, { name: "Hades" }] });
+  assert.equal(first.status, 200);
+  const second = await askBulk(e, { games: [{ name: "Celeste" }, { name: "Hades" }] });
+  assert.equal(second.status, 429);
+  assert.equal(second.headers.get("retry-after"), "3600");
+});

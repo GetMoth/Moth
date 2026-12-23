@@ -113,6 +113,30 @@ pub(crate) fn mark_fixed_in(logs_dir: &Path, catalog: CatalogKind, detail_starts
     }
 }
 
+/// Reconciles an already-open catalog notice without creating or reopening one when none is open,
+/// and without touching `problems.json` when the open notice already names one of `keep_details`.
+pub(crate) fn reconcile_open_catalog_in(logs_dir: &Path, catalog: CatalogKind, keep_details: &[String]) {
+    let _one = WRITE.lock().unwrap_or_else(|p| p.into_inner());
+    let path = logs_dir.join(PROBLEMS_FILE);
+    let mut list: Vec<ProblemRecord> = read(&path);
+    let Some(open) = list.iter_mut().find(|r| r.catalog == Some(catalog) && r.fixed_at.is_none()) else {
+        return;
+    };
+    if keep_details.is_empty() {
+        open.fixed_at = Some(now());
+        let _ = write(&path, &list);
+        return;
+    }
+    let home = home_dir();
+    let ctx = ScrubContext { home, ..Default::default() };
+    let scrubbed: Vec<String> = keep_details.iter().map(|d| pr::scrub(d, &ctx)).collect();
+    if open.detail.as_deref().is_some_and(|cur| scrubbed.iter().any(|k| k == cur)) {
+        return;
+    }
+    open.detail = scrubbed.into_iter().next().filter(|d| !d.is_empty());
+    let _ = write(&path, &list);
+}
+
 /// Records a failure text only when it matches a catalog kind; anything else is left to the log.
 pub fn record_known(kind: ProblemKind, message: &str, source: Source) {
     if let Some(c) = error_catalog::classify(message, source) {

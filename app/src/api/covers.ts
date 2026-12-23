@@ -36,13 +36,54 @@ export async function refreshCovers(api: MothApi, tell = true): Promise<void> {
   }
 }
 
-/** While a fill runs: re-reads the cover map quietly on each `covers-progress`, then calls `cb`. Only first run's Lighting follows it. */
-export function followCoverProgress(api: MothApi, cb: () => void): () => void {
-  return api.onCoversProgress(() => void refreshCovers(api, false).then(cb));
+interface ProgressEntry {
+  followers: Set<() => void>;
+  unsubscribe: () => void;
+  started: boolean;
 }
 
-/** Loads the cover map before the first screen draws, and again whenever the backend caches more. */
+const progressEntries = new WeakMap<MothApi, ProgressEntry>();
+
+function ensureProgressEntry(api: MothApi): ProgressEntry {
+  const existing = progressEntries.get(api);
+  if (existing) return existing;
+  const followers = new Set<() => void>();
+  const unsubscribe = api.onCoversProgress(() => {
+    void refreshCovers(api, false).then(() => {
+      followers.forEach((cb) => cb());
+    });
+  });
+  const entry: ProgressEntry = { followers, unsubscribe, started: false };
+  progressEntries.set(api, entry);
+  return entry;
+}
+
+/** While a fill runs: re-reads the cover map quietly on each `covers-progress`, then calls `cb`. Only first run's Lighting follows it. */
+export function followCoverProgress(api: MothApi, cb: () => void): () => void {
+  const entry = ensureProgressEntry(api);
+  entry.followers.add(cb);
+  return () => {
+    entry.followers.delete(cb);
+    if (!entry.started && entry.followers.size === 0 && progressEntries.get(api) === entry) {
+      progressEntries.delete(api);
+      entry.unsubscribe();
+    }
+  };
+}
+
+/** Loads the cover map before the first screen draws, refreshes it quietly as covers arrive, and wakes screens when a fill finishes. */
 export async function startCovers(api: MothApi): Promise<void> {
   await refreshCovers(api);
-  api.onCoversChanged(() => void refreshCovers(api));
+  const entry = ensureProgressEntry(api);
+  if (entry.started) return;
+  try {
+    api.onCoversChanged(() => void refreshCovers(api));
+    entry.started = true;
+  } catch (err) {
+    if (entry.followers.size === 0 && progressEntries.get(api) === entry) {
+      progressEntries.delete(api);
+      entry.unsubscribe();
+    }
+    throw err;
+  }
 }

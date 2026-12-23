@@ -17,22 +17,219 @@ export class Upstream extends Error {
   }
 }
 
+function steamKey(steam) {
+  return `v2:steam:${steam}`;
+}
+
+function nameKey(game) {
+  return `v2:name:${normalise(game.name)}|${game.search.toLowerCase()}`;
+}
+
 export async function lengths(env, { steam, name, search }, now) {
   if (steam) {
-    const known = await cached(env, `v2:steam:${steam}`, now, async () => {
+    const known = await cached(env, steamKey(steam), now, async () => {
       const game = parseSteam(await ask(env, "external_games", `fields game; where external_game_source = ${STEAM_SOURCE} & uid = "${steam}"; limit 1;`, now));
       return game === null ? null : { lengths: await times(env, game, now) };
     });
     if (known) return known;
   }
-  return cached(env, `v2:name:${normalise(name)}|${search.toLowerCase()}`, now, async () => {
+  return cached(env, nameKey({ name, search }), now, async () => {
     const game = parseSearch(await ask(env, "games", `search "${search}"; fields name,alternative_names.name; limit ${SEARCH_LIMIT};`, now), name);
     return { lengths: game === null ? null : await times(env, game, now) };
   });
 }
 
+export async function lengthsBulk(env, games, now) {
+  const results = new Array(games.length).fill(null);
+  const keys = new Set();
+  for (const g of games) {
+    if (g.steam) keys.add(steamKey(g.steam));
+    keys.add(nameKey(g));
+  }
+  const cacheMap = await readCacheBatch(env.DB, [...keys], now);
+  const writes = new Map();
+  const queueWrite = (key, answer) => {
+    cacheMap.set(key, answer);
+    writes.set(key, { answer, expires: now + (answer && answer.lengths ? FOUND_FOR : MISSING_FOR) });
+  };
+
+  const steamMisses = [];
+  const nameMisses = [];
+  for (let i = 0; i < games.length; i++) {
+    const g = games[i];
+    if (g.steam) {
+      const sk = steamKey(g.steam);
+      if (cacheMap.has(sk)) {
+        const hit = cacheMap.get(sk);
+        if (hit !== null) {
+          results[i] = hit;
+          continue;
+        }
+      } else {
+        steamMisses.push(i);
+        continue;
+      }
+    }
+    const nk = nameKey(g);
+    if (cacheMap.has(nk)) results[i] = cacheMap.get(nk);
+    else nameMisses.push(i);
+  }
+
+  let busy = false;
+  let flushed = false;
+  const flushWrites = async () => {
+    if (flushed) return;
+    flushed = true;
+    await writeCacheBatch(env.DB, writes);
+  };
+  const finish = async () => {
+    await flushWrites();
+    if (busy) {
+      if (results.some((r) => r !== null)) return { results, retry_after: 60 };
+      throw new Upstream(429, "busy");
+    }
+    return { results };
+  };
+
+  try {
+    const steamUids = [...new Set(steamMisses.map((i) => games[i].steam))];
+    if (steamUids.length) {
+      let extAnswer;
+      try {
+        const list = steamUids.map((u) => `"${u}"`).join(",");
+        extAnswer = await ask(env, "external_games", `fields uid,game; where external_game_source = ${STEAM_SOURCE} & uid = (${list}); limit 500;`, now);
+      } catch (e) {
+        if (e instanceof Upstream && e.status === 429) {
+          busy = true;
+          return finish();
+        }
+        throw e;
+      }
+      const steamToGame = parseSteamBatch(extAnswer);
+      const matchedUids = steamUids.filter((u) => steamToGame.has(u));
+      const unmatchedUids = steamUids.filter((u) => !steamToGame.has(u));
+
+      // Only negative-cache unmatched Steam UIDs when IGDB did not hit the 500-row response cap.
+      if (extAnswer.length < 500) {
+        for (const u of unmatchedUids) queueWrite(steamKey(u), null);
+      }
+
+      if (matchedUids.length) {
+        const gameIds = [...new Set(matchedUids.map((u) => steamToGame.get(u)))];
+        let ttbAnswer;
+        try {
+          ttbAnswer = await timesBatch(env, gameIds, now);
+        } catch (e) {
+          if (e instanceof Upstream && e.status === 429) {
+            busy = true;
+            for (const i of steamMisses) {
+              if (!steamToGame.has(games[i].steam)) {
+                const nk = nameKey(games[i]);
+                if (cacheMap.has(nk)) results[i] = cacheMap.get(nk);
+              }
+            }
+            return finish();
+          }
+          throw e;
+        }
+        for (const u of matchedUids) {
+          queueWrite(steamKey(u), { lengths: parseTimes(ttbAnswer, steamToGame.get(u)) });
+        }
+      }
+
+      for (const i of steamMisses) {
+        const hit = cacheMap.get(steamKey(games[i].steam));
+        if (hit !== null && hit !== undefined) {
+          results[i] = hit;
+        } else {
+          const nk = nameKey(games[i]);
+          if (cacheMap.has(nk)) results[i] = cacheMap.get(nk);
+          else nameMisses.push(i);
+        }
+      }
+    }
+
+    const byNameKey = new Map();
+    for (const i of nameMisses) {
+      const nk = nameKey(games[i]);
+      if (!byNameKey.has(nk)) byNameKey.set(nk, { game: games[i], indices: [] });
+      byNameKey.get(nk).indices.push(i);
+    }
+
+    const matchedByName = [];
+    for (const [nk, entry] of byNameKey) {
+      let searchAnswer;
+      try {
+        searchAnswer = await ask(env, "games", `search "${entry.game.search}"; fields name,alternative_names.name; limit ${SEARCH_LIMIT};`, now);
+      } catch (e) {
+        if (e instanceof Upstream && e.status === 429) {
+          busy = true;
+          break;
+        }
+        throw e;
+      }
+      const gameId = parseSearch(searchAnswer, entry.game.name);
+      if (gameId === null) {
+        const ans = { lengths: null };
+        queueWrite(nk, ans);
+        for (const i of entry.indices) results[i] = ans;
+      } else {
+        matchedByName.push({ nk, gameId, indices: entry.indices });
+      }
+    }
+
+    if (!busy && matchedByName.length) {
+      const gameIds = [...new Set(matchedByName.map((m) => m.gameId))];
+      let ttbAnswer = null;
+      try {
+        ttbAnswer = await timesBatch(env, gameIds, now);
+      } catch (e) {
+        if (e instanceof Upstream && e.status === 429) busy = true;
+        else throw e;
+      }
+      if (ttbAnswer !== null) {
+        for (const m of matchedByName) {
+          const ans = { lengths: parseTimes(ttbAnswer, m.gameId) };
+          queueWrite(m.nk, ans);
+          for (const i of m.indices) results[i] = ans;
+        }
+      }
+    }
+
+    return await finish();
+  } finally {
+    await flushWrites().catch(() => {});
+  }
+}
+
 async function times(env, game, now) {
   return parseTimes(await ask(env, "game_time_to_beats", `fields game_id,hastily,normally,completely; where game_id = ${game}; limit 1;`, now), game);
+}
+
+async function timesBatch(env, gameIds, now) {
+  return ask(env, "game_time_to_beats", `fields game_id,hastily,normally,completely; where game_id = (${gameIds.join(",")}); limit ${gameIds.length};`, now);
+}
+
+async function readCacheBatch(db, keys, now) {
+  const map = new Map();
+  if (!keys.length) return map;
+  const placeholders = keys.map(() => "?").join(",");
+  const { results } = await db
+    .prepare(`SELECT key, answer FROM igdb_cache WHERE expires_at > ? AND key IN (${placeholders})`)
+    .bind(now, ...keys)
+    .all();
+  for (const row of results) map.set(row.key, JSON.parse(row.answer));
+  return map;
+}
+
+async function writeCacheBatch(db, writes) {
+  if (!writes.size) return;
+  const sql = "INSERT INTO igdb_cache (key, answer, expires_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET answer = excluded.answer, expires_at = excluded.expires_at";
+  const stmts = [];
+  for (const [key, { answer, expires }] of writes) {
+    stmts.push(db.prepare(sql).bind(key, JSON.stringify(answer), expires));
+  }
+  await db.batch(stmts);
 }
 
 async function cached(env, key, now, find) {
@@ -52,6 +249,16 @@ const isId = (v) => Number.isSafeInteger(v) && v >= 0;
 export function parseSteam(answer) {
   const row = answer.find((r) => r && isId(r.game));
   return row ? row.game : null;
+}
+
+export function parseSteamBatch(answer) {
+  const map = new Map();
+  for (const r of answer) {
+    if (r && typeof r.uid === "string" && isId(r.game) && !map.has(r.uid)) {
+      map.set(r.uid, r.game);
+    }
+  }
+  return map;
 }
 
 export function parseSearch(answer, query) {

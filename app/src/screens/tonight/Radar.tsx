@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { RadarItem } from "../../bindings/RadarItem";
 import type { RadarView } from "../../bindings/RadarView";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { glowStyle } from "../../components/glowStyle";
 import { Icon } from "../../components/Icon";
 import { usePanel } from "../../components/panelContext";
@@ -29,6 +29,7 @@ function action(item: RadarItem): { icon: string; label: string } {
 }
 
 export function RadarRow({ item, onOpen, onAct, onGoal, added = false, fold }: { item: RadarItem; onOpen: () => void; onAct: () => void; onGoal: (() => void) | null; added?: boolean; fold?: { open: boolean; toggle: () => void } }) {
+  useCoverUrlsVersion();
   const w = item as WishItem;
   const look = glowStyle(item.glow);
   const act = item.dlc_of ? { icon: "arrow-right", label: t("Open game") } : action(item);

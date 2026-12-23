@@ -177,10 +177,22 @@ function checkShape(root) {
 }
 
 const MAX_NAME = 200;
+export const BULK_MAX_GAMES = 25;
 
 export function searchName(text) {
   const clean = [...text].filter((c) => !/[\p{Cc}"\\]/u.test(c)).slice(0, MAX_NAME).join("");
   return clean.split(/\p{White_Space}+/u).filter(Boolean).join(" ");
+}
+
+function validateLookupItem(item) {
+  if (item === null || typeof item !== "object" || Array.isArray(item)) return { error: fail(422, "body_must_be_object") };
+  if (typeof item.name !== "string" || len(item.name) > MAX_NAME) return { error: fail(422, "invalid_name") };
+  const search = searchName(item.name);
+  if (!search) return { error: fail(422, "invalid_name") };
+  if ("steam" in item && (typeof item.steam !== "string" || !/^[0-9]{1,12}$/.test(item.steam))) {
+    return { error: fail(422, "invalid_steam") };
+  }
+  return { game: { name: item.name, search, steam: item.steam } };
 }
 
 export function parseLookup(bytes) {
@@ -190,14 +202,27 @@ export function parseLookup(bytes) {
   } catch {
     return { error: fail(400, "invalid_json") };
   }
-  if (json === null || typeof json !== "object" || Array.isArray(json)) return { error: fail(422, "body_must_be_object") };
-  if (typeof json.name !== "string" || len(json.name) > MAX_NAME) return { error: fail(422, "invalid_name") };
-  const search = searchName(json.name);
-  if (!search) return { error: fail(422, "invalid_name") };
-  if ("steam" in json && (typeof json.steam !== "string" || !/^[0-9]{1,12}$/.test(json.steam))) {
-    return { error: fail(422, "invalid_steam") };
+  return validateLookupItem(json);
+}
+
+export function parseLookupBulk(bytes) {
+  let json;
+  try {
+    json = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return { error: fail(400, "invalid_json") };
   }
-  return { game: { name: json.name, search, steam: json.steam } };
+  if (json === null || typeof json !== "object" || Array.isArray(json)) return { error: fail(422, "body_must_be_object") };
+  if (!Array.isArray(json.games) || json.games.length === 0 || json.games.length > BULK_MAX_GAMES) {
+    return { error: fail(422, "invalid_games") };
+  }
+  const games = [];
+  for (const item of json.games) {
+    const parsed = validateLookupItem(item);
+    if (parsed.error) return parsed;
+    games.push(parsed.game);
+  }
+  return { games };
 }
 
 export async function fingerprint({ kind, app_version, schema_version, step }) {

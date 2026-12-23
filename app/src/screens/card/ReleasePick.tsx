@@ -4,7 +4,7 @@ import type { PlanRelease } from "../../bindings/PlanRelease";
 import type { ReleaseOption } from "../../bindings/ReleaseOption";
 import type { ReleaseTrack } from "../../bindings/ReleaseTrack";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { cx } from "../../components/cx";
 import { useLineNav } from "../../pad/useLineNav";
 import { t } from "../../i18n/t";
@@ -12,6 +12,7 @@ import { t } from "../../i18n/t";
 const NEAR = 0.25;
 
 function Cover({ appid, name, large }: { appid: string; name: string; large?: boolean }) {
+  useCoverUrlsVersion();
   return <span className={cx("cd-rl-cover", large && "cd-rl-cover-large")} aria-hidden="true" style={{ backgroundImage: coverImage(name, appid) }} />;
 }
 

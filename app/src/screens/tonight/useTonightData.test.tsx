@@ -2,13 +2,15 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiContext } from "../../api";
+import type { DataChanged } from "../../bindings/DataChanged";
 import { fixtureApi } from "../../api/fixture";
 import type { TonightChange } from "../../bindings/TonightChange";
+import type { TonightView } from "../../bindings/TonightView";
 import { ToastContext } from "../../components/toast-context";
 import { OverlayProvider } from "../../shell/overlays";
 import { ShellProvider } from "../../shell/ShellProvider";
 import { VIEW_KEYS, cachedView, rememberView } from "../../shell/viewCache";
-import { useTonightData } from "./useTonightData";
+import { RECORDING_REFRESH_MS, useTonightData } from "./useTonightData";
 
 describe("useTonightData.mutate", () => {
   it("is single-flight: a second change while one runs is ignored, then the next one runs", async () => {
@@ -99,5 +101,68 @@ describe("useTonightData.mutate cache", () => {
     expect(cachedView(api, VIEW_KEYS.library)).toBeNull();
     expect(cachedView(api, VIEW_KEYS.year({}))).toBeNull();
     expect(cachedView(api, VIEW_KEYS.tonight)).not.toBeNull();
+  });
+});
+
+describe("useTonightData refresh schedule", () => {
+  it("does not poll while idle, reloads on data_changed and visibilitychange, and polls only while recording", async () => {
+    vi.useFakeTimers();
+    try {
+      const base = fixtureApi();
+      const baseView = await base.getTonightView();
+      let currentView: TonightView = { ...baseView, now: { ...baseView.now, state: "idle" } };
+      let dataChanged: (change: DataChanged) => void = () => undefined;
+      const getTonightView = vi.fn(() => Promise.resolve(currentView));
+      const api = {
+        ...base,
+        getTonightView,
+        onDataChanged: (cb: (change: DataChanged) => void) => {
+          dataChanged = cb;
+          return () => undefined;
+        },
+      };
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <ApiContext.Provider value={api}>
+          <ToastContext.Provider value={vi.fn()}>
+            <ShellProvider initialScreen="tonight" captureKeys={false}>
+              <OverlayProvider firstRunDue={false}>{children}</OverlayProvider>
+            </ShellProvider>
+          </ToastContext.Provider>
+        </ApiContext.Provider>
+      );
+      renderHook(() => useTonightData(), { wrapper });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(getTonightView).toHaveBeenCalledTimes(1);
+
+      // Idle: 5 minutes elapse with zero polls.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+      });
+      expect(getTonightView).toHaveBeenCalledTimes(1);
+
+      // Returning to the window triggers a refresh.
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+        await Promise.resolve();
+      });
+      expect(getTonightView).toHaveBeenCalledTimes(2);
+
+      // Switching to recording via data_changed enables the active-session interval.
+      currentView = { ...baseView, now: { ...baseView.now, state: "recording" } };
+      await act(async () => {
+        dataChanged({ areas: ["sessions"] });
+        await Promise.resolve();
+      });
+      expect(getTonightView).toHaveBeenCalledTimes(3);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(RECORDING_REFRESH_MS);
+      });
+      expect(getTonightView).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

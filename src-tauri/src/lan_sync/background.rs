@@ -43,8 +43,7 @@ fn key_step(app: &tauri::AppHandle, data_dir: &std::path::Path, conn: &Connectio
     if gained == 0 {
         return;
     }
-    use tauri::Emitter;
-    app.emit(crate::events::DATA_CHANGED, ()).ok();
+    crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library, moth_core::data_changed::DataArea::Settings]);
     if let Some(gate) = app.try_state::<crate::sync_control::SyncControl>().map(|c| c.gate(&wiping)) {
         let data_dir = data_dir.to_path_buf();
         std::thread::spawn(move || {
@@ -149,6 +148,8 @@ pub fn start(app: &tauri::AppHandle) {
         }
         let outcome = state.open().map_err(|e| anyhow::anyhow!(e)).and_then(|conn| {
             if peers(&conn)?.is_empty() {
+                crate::sync_problems::prune_network(&conn, &[], true);
+                reconcile_silences(&conn);
                 return Ok(());
             }
             let key = crate::device_sync::load_or_create_key(&state.data_dir.join("sync_key"))?;

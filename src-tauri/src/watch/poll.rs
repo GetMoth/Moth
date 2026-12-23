@@ -239,6 +239,7 @@ impl Poller<'_> {
 
     fn save_waiting_sessions(&self) -> anyhow::Result<()> {
         if crate::live::save_pending(self.conn)? > 0 {
+            crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Sessions]);
             self.debug.log_line("saved a finished session that was waiting to be written");
         }
         Ok(())

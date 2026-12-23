@@ -32,6 +32,43 @@ pub fn record(conn: &Connection, ran: &[SyncVia], failures: Vec<SyncFailure>) {
     }
 }
 
+/// Drops any kept failures for a forgotten device (and any network failures for its dropped addresses,
+/// or all network failures when no LAN peers remain).
+pub fn forget_device(conn: &Connection, device: &str, dropped_addrs: &[String], no_lan_peers: bool) {
+    prune_failures(conn, Some(device), dropped_addrs, no_lan_peers);
+}
+
+/// Drops kept network failures for removed LAN peer addresses (or all network failures when no peers remain).
+pub fn prune_network(conn: &Connection, dropped_addrs: &[String], no_lan_peers: bool) {
+    prune_failures(conn, None, dropped_addrs, no_lan_peers);
+}
+
+fn prune_failures(conn: &Connection, device: Option<&str>, dropped_addrs: &[String], no_lan_peers: bool) {
+    let owner = device.map(moth_core::events::sessions::owner_of);
+    let before = load(conn);
+    if before.failures.is_empty() {
+        return;
+    }
+    let mut after = before.clone();
+    after.failures.retain(|f| {
+        let same_device = owner.is_some_and(|o| f.device.as_deref().is_some_and(|d| moth_core::events::sessions::owner_of(d) == o));
+        let dropped_network = f.via == SyncVia::Network && (no_lan_peers || f.detail.as_deref().is_some_and(|d| dropped_addrs.iter().any(|a| a == d)));
+        !same_device && !dropped_network
+    });
+    if after == before {
+        return;
+    }
+    let written = if after.failures.is_empty() {
+        conn.execute("DELETE FROM install WHERE key = ?1", [KEY])
+    } else {
+        let Ok(text) = serde_json::to_string(&after) else { return };
+        conn.execute("INSERT OR REPLACE INTO install (key, value) VALUES (?1, ?2)", rusqlite::params![KEY, text])
+    };
+    if let Err(e) = written {
+        log::warn!("sync problems not pruned reason={}", moth_core::diag_log::value(&e.to_string()));
+    }
+}
+
 fn local(secs: i64) -> chrono::NaiveDateTime {
     chrono::Local.timestamp_opt(secs, 0).single().map_or_else(|| chrono::Local::now().naive_local(), |t| t.naive_local())
 }
@@ -72,5 +109,23 @@ mod tests {
         let conn = crate::db::open(std::path::Path::new(":memory:")).unwrap();
         conn.execute("INSERT INTO install (key, value) VALUES (?1, 'not json')", [KEY]).unwrap();
         assert_eq!(load(&conn), LastSync::default());
+    }
+
+    #[test]
+    fn forgetting_a_device_drops_its_problems_and_keeps_other_peers() {
+        let conn = crate::db::open(std::path::Path::new(":memory:")).unwrap();
+        let kept_folder = SyncFailure { step: SyncStep::Receive, reason: SyncReason::FileDamaged, via: SyncVia::Folder, device: Some("dc".into()), detail: None };
+        let kept_lan = SyncFailure { step: SyncStep::Reach, reason: SyncReason::NoAnswer, via: SyncVia::Network, device: None, detail: Some("10.0.0.2:47210".into()) };
+        let forgotten_folder = SyncFailure { step: SyncStep::Receive, reason: SyncReason::FileDamaged, via: SyncVia::Folder, device: Some("db".into()), detail: None };
+        let forgotten_lan = SyncFailure { step: SyncStep::Reach, reason: SyncReason::NoAnswer, via: SyncVia::Network, device: None, detail: Some("10.0.0.1:47210".into()) };
+        record(&conn, &ALL_WAYS, vec![kept_folder.clone(), kept_lan.clone(), forgotten_folder, forgotten_lan]);
+
+        forget_device(&conn, "db", &["10.0.0.1:47210".into()], false);
+        assert_eq!(load(&conn).failures, vec![kept_folder.clone(), kept_lan]);
+
+        forget_device(&conn, "dc", &[], true);
+        assert!(load(&conn).failures.is_empty());
+        let rows: i64 = conn.query_row("SELECT count(*) FROM install WHERE key = ?1", [KEY], |r| r.get(0)).unwrap();
+        assert_eq!(rows, 0);
     }
 }

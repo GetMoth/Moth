@@ -377,7 +377,11 @@ pub fn sync_discovered_games(conn: &Connection, games: &[crate::launchers::Disco
     crate::db::write(conn, |tx| {
         let identities = load_identities(tx)?;
         let mut asked = Vec::new();
+        let mut seen = std::collections::HashSet::new();
         for game in games {
+            if !seen.insert(game.appid.as_str()) {
+                continue;
+            }
             match identities.get(&game.appid).filter(|c| **c != game.appid && !game_exists(tx, &game.appid)) {
                 Some(canonical) => keep_alias_launcher(tx, canonical, game)?,
                 None => register_discovered(tx, game, &mut asked)?,
@@ -421,7 +425,8 @@ pub(super) fn set_installed_via(conn: &Connection, appid: &str, via: &moth_core:
     };
     conn.execute(
         "INSERT INTO game_launchers (appid, launcher, launch_ref, runner) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(appid) DO UPDATE SET launcher = excluded.launcher, launch_ref = excluded.launch_ref, runner = excluded.runner",
+         ON CONFLICT(appid) DO UPDATE SET launcher = excluded.launcher, launch_ref = excluded.launch_ref, runner = excluded.runner
+         WHERE launcher IS NOT excluded.launcher OR launch_ref IS NOT excluded.launch_ref OR runner IS NOT excluded.runner",
         params![appid, launcher, launch_ref, runner],
     )?;
     Ok(())

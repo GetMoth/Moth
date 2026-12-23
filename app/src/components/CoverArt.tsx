@@ -1,12 +1,18 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { art, artColour, artHash, artInitials, artLines, artStyle } from "../brand/art";
 import { MARK_VIEWBOX, MKP } from "../brand/mark";
 import { t } from "../i18n/t";
 import { pageTheme } from "../themes";
 import { useDisplay } from "../shell/display";
-import { coverFailed, coverUrl, type CoverWidth } from "./coverImage";
+import { coverFailed, coverImage, coverUrl, subscribeCoverUrls, useCoverUrlsVersion, type CoverWidth } from "./coverImage";
 
 export type CoverArtProps = { name: string; appid?: string; filter?: string; className?: string; /** A smaller copy for a tile (480) or a row (240); none for the full picture. */ width?: CoverWidth };
+
+/** Background-image cover box that re-renders whenever the cover URL map changes. */
+export function CoverImageSpan({ name, appid, className }: { name: string; appid: string; className: string }) {
+  useCoverUrlsVersion();
+  return <span className={className} aria-hidden="true" style={{ backgroundImage: coverImage(name, appid) }} />;
+}
 
 /**
  * A game's picture as a layer inside a box that already has its shape. With a cover address it is a lazy, asynchronously decoded
@@ -15,7 +21,7 @@ export type CoverArtProps = { name: string; appid?: string; filter?: string; cla
  * at once while the picture loads), so offline the page reads the same as online without art.
  */
 export function CoverArt({ name, appid, filter, className, width }: CoverArtProps) {
-  const url = coverUrl(appid, width);
+  const url = useSyncExternalStore(subscribeCoverUrls, () => coverUrl(appid, width));
   const [failed, setFailed] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const img = useRef<HTMLImageElement>(null);

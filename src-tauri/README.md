@@ -6246,6 +6246,7 @@ Rule: a lock in this table is taken for a short in-memory change unless the Held
 | `FLOW` | `github_star.rs` | memory | the one GitHub star device flow: its run number and state, read by `star_status`, replaced by `star_start`/`star_cancel` |
 | `WIPED` | `db.rs` | memory | files refused after a delete |
 | `NEWER` | `db.rs` | memory | files from a newer build, opened read-only |
+| `READ_POOL` | `db.rs` | memory | small bounded pool of idle `query_only = ON` SQLite read connections, keyed by path and file identity; invalidated on init/wipe/exit and never held across database calls or another lock |
 | `PASSES` | `device_sync/pass.rs` | database | read guard for the length of a pass; delete-all writes |
 | `BUSY_FILES` | `device_sync/pass.rs` | memory | one pass per file; waiters poll, 5 s limit |
 | `KEY_LOCK` | `device_sync/key.rs` | file | the sync key file |

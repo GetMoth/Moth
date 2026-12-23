@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useApi } from "../../api";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { Icon } from "../../components/Icon";
 import { usePanel } from "../../components/panelContext";
 import { PanelBar, PanelHead } from "../../components/PanelParts";
@@ -155,6 +155,7 @@ function TopStores({ item }: { item: PriceItem }) {
  * lowest ever to regular, how often it goes on sale, a year of prices, and the stores.
  */
 export function PriceDetail({ item, view, onOpen }: { item: PriceItem; view: Pick<PricesView, "today" | "checked" | "itad" | "rates">; onOpen: () => void }) {
+  useCoverUrlsVersion();
   const openLink = useOpenLink();
   return (
     <div className="tn-wish-detail" aria-live="polite">

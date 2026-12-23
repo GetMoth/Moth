@@ -205,9 +205,12 @@ pub fn forget(conn: &Connection, device: &str) -> Result<()> {
     for prefix in [SEEN, VECTOR, HELD_MTIME, NAME, KIND, PAIRED_AT, FORMAT, LEVEL] {
         drop_key(conn, &format!("{prefix}{device}"))?;
     }
-    drop_addresses(conn, device)?;
+    let dropped = drop_addresses(conn, device)?;
     conn.execute("DELETE FROM event_held WHERE device = ?1 OR device = 'origin-' || ?1", [device])?;
     crate::peer_live::forget(device);
+    let no_lan_peers = crate::lan_sync::peers(conn).is_ok_and(|p| p.is_empty());
+    crate::sync_problems::forget_device(conn, device, &dropped, no_lan_peers);
+    crate::lan_sync::reconcile_silences(conn);
     Ok(())
 }
 
@@ -227,20 +230,20 @@ pub(crate) fn move_address(conn: &Connection, old: &str, new: &str, owner: &str)
     put(conn, &format!("{ADDRESS}{new}"), owner)
 }
 
-fn drop_addresses(conn: &Connection, device: &str) -> Result<()> {
+fn drop_addresses(conn: &Connection, device: &str) -> Result<Vec<String>> {
     let mut stmt = conn.prepare("SELECT key FROM install WHERE key LIKE ?1 AND value = ?2")?;
     let keys: Vec<String> = stmt.query_map(rusqlite::params![format!("{ADDRESS}%"), device], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
     drop(stmt);
     if keys.is_empty() {
-        return Ok(());
+        return Ok(Vec::new());
     }
-    let gone: Vec<&str> = keys.iter().filter_map(|k| k.strip_prefix(ADDRESS)).collect();
-    let kept: Vec<String> = crate::lan_sync::peers(conn)?.into_iter().filter(|a| !gone.contains(&a.as_str())).collect();
+    let gone: Vec<String> = keys.iter().filter_map(|k| k.strip_prefix(ADDRESS).map(String::from)).collect();
+    let kept: Vec<String> = crate::lan_sync::peers(conn)?.into_iter().filter(|a| !gone.iter().any(|g| g == a)).collect();
     crate::lan_sync::store_peers(conn, &kept)?;
     for key in &keys {
         drop_key(conn, key)?;
     }
-    Ok(())
+    Ok(gone)
 }
 
 /// Entering a sync code pairs again: every forgotten device is welcome back.

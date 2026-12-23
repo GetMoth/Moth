@@ -263,7 +263,7 @@ pub async fn set_launch_advanced(app: tauri::AppHandle, appid: String, env: Stri
 
 #[tauri::command(async)]
 pub fn check_launch_env(state: State<AppState>, env: String) -> IpcResult<Option<String>> {
-    env_check(&state.open_read()?, &env)
+    env_check(&*state.open_read()?, &env)
 }
 
 /// The confirmation the Advanced lines need before they are saved, in the reader's language.

@@ -193,7 +193,7 @@ pub fn questions(conn: &Connection) -> anyhow::Result<Vec<RemotePlayQuestion>> {
 
 #[tauri::command(async)]
 pub fn get_remote_play_questions(state: State<AppState>) -> IpcResult<Vec<RemotePlayQuestion>> {
-    Ok(questions(&state.open_read()?).map_err(|e| e.to_string())?)
+    Ok(questions(&*state.open_read()?).map_err(|e| e.to_string())?)
 }
 
 pub fn answer(conn: &Connection, id: i64, appid: &str) -> Result<String, String> {

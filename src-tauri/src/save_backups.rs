@@ -361,7 +361,7 @@ pub fn get_save_backup_settings(state: State<AppState>) -> IpcResult<Option<Save
     if !crate::platform::DESKTOP_LOOPS {
         return Ok(None);
     }
-    Ok(Some(settings_view(&state.open_read()?, &state.data_dir)))
+    Ok(Some(settings_view(&*state.open_read()?, &state.data_dir)))
 }
 
 #[derive(Debug, Serialize)]

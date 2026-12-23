@@ -1,5 +1,5 @@
 import { Button } from "../components/Button";
-import { coverImage } from "../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../components/coverImage";
 import { LiveDot } from "./fxSlots";
 import { clockText } from "./liveState";
 import { t } from "../i18n/t";
@@ -17,6 +17,7 @@ export type LivePillProps = {
 };
 
 export function LivePill({ name, appid, seconds, paused, wide, showPause, progress, onOpen, onTogglePause }: LivePillProps) {
+  useCoverUrlsVersion();
   const label = paused ? t("Resume") : t("Pause");
   return (
     <div className="m-live-pill" data-paused={paused}>

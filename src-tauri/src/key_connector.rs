@@ -139,7 +139,7 @@ pub async fn set_store_key(app: AppHandle, wiping: tauri::State<'_, Wiping>, sto
         return Err(moth_core::unofficial::turned_off_message(crate::repo::language(&conn), store.name()).into());
     }
     let (data_dir, flag) = (app.state::<AppState>().data_dir.clone(), wiping.inner().clone());
-    let lang = crate::repo::language(&app.state::<AppState>().open_read()?);
+    let lang = crate::repo::language(&*app.state::<AppState>().open_read()?);
     let setup = tauri::async_runtime::spawn_blocking(move || connect(lang, &data_dir, &ConnectorNet::default(), &flag, store, &key))
         .await
         .map_err(|_| IpcError::localized(lang, moth_core::ipc_error::INTERRUPTED))??;
@@ -152,7 +152,7 @@ pub async fn set_store_key(app: AppHandle, wiping: tauri::State<'_, Wiping>, sto
 
 #[tauri::command(async)]
 pub fn get_store_setup(state: tauri::State<AppState>, store: String) -> IpcResult<KeyStoreSetup> {
-    Ok(read_setup(crate::repo::language(&state.open_read()?), &state.data_dir, store_of(&store)?))
+    Ok(read_setup(crate::repo::language(&*state.open_read()?), &state.data_dir, store_of(&store)?))
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "../api";
 import type { ReleaseMovedRow } from "../bindings/ReleaseMovedRow";
-import { coverImage } from "../components/coverImage";
+import { CoverImageSpan } from "../components/CoverArt";
 import { useInboxItems, useShell, type InboxItem } from "./context";
 
 const POLL_MS = 60_000;
@@ -34,7 +34,7 @@ export function useReleaseMovedInbox() {
         tone: "var(--c-violet)",
         title: row.text,
         sub: `${row.title} · ${row.source}`,
-        leading: <span className="m-inbox-cover" aria-hidden="true" style={{ backgroundImage: coverImage(row.title, row.appid) }} />,
+        leading: <CoverImageSpan name={row.title} appid={row.appid} className="m-inbox-cover" />,
         info: true,
         actions: [],
       })),

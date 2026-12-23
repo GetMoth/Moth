@@ -349,6 +349,7 @@ fn manage_state(app: &tauri::App) -> bool {
   let tasks = tasks::Tasks::new(wiping);
   app.manage(tasks.clone());
   app.manage(writer::Writer::start(&tasks));
+  data_changed::install(app.handle());
   let (watch_handle, watch_debug) = watch::spawn(db_path, data_dir.clone(), repo_root.clone(), Some(app.handle().clone()));
   app.manage(watch_handle);
   app.manage(watch_debug);
@@ -369,7 +370,6 @@ fn manage_state(app: &tauri::App) -> bool {
   }
   secrets::start(app.handle());
   routines::start(app.handle());
-  data_changed::install(app.handle());
   device_sync::start(app.handle());
   phone_games::start(app.handle());
   share::sweep_on_start(app.handle());
@@ -863,6 +863,7 @@ fn on_run_event(app_handle: &tauri::AppHandle, event: tauri::RunEvent) {
       }
     }
     desktop::save(app_handle);
+    db::clear_all_read_pools();
     problems::end();
     single_instance::release(app_handle);
   }

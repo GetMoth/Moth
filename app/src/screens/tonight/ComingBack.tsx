@@ -5,7 +5,7 @@ import type { ComingBackKey } from "../../bindings/ComingBackKey";
 import type { ComingBackView } from "../../bindings/ComingBackView";
 import type { SwapCandidate } from "../../bindings/SwapCandidate";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { CoverArt } from "../../components/CoverArt";
 import { useFocusTrap } from "../../components/useFocusTrap";
 import { useToast } from "../../components/toast-context";
@@ -26,6 +26,7 @@ const ICONS: Record<ComingBackKey, string> = { keep: "queue", add: "queue", fini
 
 /** Frame 1s: one obvious next action after a game. Rationale in app/README.md, "Coming back, disconnect, offline and Deck battery (step 7)". */
 export function ComingBack({ view, onClose }: { view: ComingBackView; onClose: () => void }) {
+  useCoverUrlsVersion();
   const api = useApi();
   const toast = useToast();
   const { go, keyCtx } = useShell();

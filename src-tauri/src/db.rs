@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -7,6 +8,8 @@ use anyhow::Result;
 use rusqlite::Connection;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(10);
+const MAX_READ_CONNS_PER_PATH: usize = 4;
+const MAX_READ_POOLED_PATHS: usize = 4;
 
 /// Every thread that opens the database (the watcher, the cover filler, each UI command) runs the
 /// create-and-migrate steps below. Unserialised, two of them on a fresh or not-yet-migrated file both
@@ -23,8 +26,105 @@ static READY: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
 /// loop that was already running cannot recreate the schema or write into the folder being wiped.
 static WIPED: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct FileId {
+    #[cfg(unix)]
+    dev: u64,
+    #[cfg(unix)]
+    ino: u64,
+    #[cfg(not(unix))]
+    created: std::time::SystemTime,
+}
+
+fn current_file_id(path: &Path) -> Option<FileId> {
+    let meta = std::fs::metadata(path).ok()?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some(FileId { dev: meta.dev(), ino: meta.ino() })
+    }
+    #[cfg(not(unix))]
+    {
+        Some(FileId { created: meta.created().ok()? })
+    }
+}
+
+struct PooledConn {
+    conn: Connection,
+    file_id: FileId,
+}
+
+#[derive(Default)]
+struct ReadPool {
+    generation: u64,
+    /// Small LRU list keyed by path (`len <= MAX_READ_POOLED_PATHS`).
+    entries: Vec<(PathBuf, Vec<PooledConn>)>,
+}
+
+static READ_POOL: Mutex<ReadPool> = Mutex::new(ReadPool { generation: 0, entries: Vec::new() });
+
+/// A read-only (`query_only = ON`) SQLite connection checked out from the process pool.
+/// Returns to the pool on drop when healthy and the database has not been wiped or re-initialised.
+pub struct ReadConn {
+    path: PathBuf,
+    generation: u64,
+    file_id: Option<FileId>,
+    conn: Option<Connection>,
+}
+
+impl Deref for ReadConn {
+    type Target = Connection;
+
+    fn deref(&self) -> &Connection {
+        self.conn.as_ref().expect("ReadConn only drops its connection in Drop")
+    }
+}
+
+impl Drop for ReadConn {
+    fn drop(&mut self) {
+        let Some(conn) = self.conn.take() else { return };
+        let Some(file_id) = self.file_id else { return };
+        if self.path.as_os_str() == ":memory:" || opens_refused(&self.path) || !is_ready(&self.path) || !conn.is_autocommit() {
+            return;
+        }
+        let mut pool = READ_POOL.lock().unwrap_or_else(|p| p.into_inner());
+        if pool.generation != self.generation {
+            return;
+        }
+        if let Some(pos) = pool.entries.iter().position(|(p, _)| p == &self.path) {
+            let entry = pool.entries.remove(pos);
+            let mut conns = entry.1;
+            if conns.len() < MAX_READ_CONNS_PER_PATH {
+                conns.push(PooledConn { conn, file_id });
+            }
+            pool.entries.push((entry.0, conns));
+            return;
+        }
+        if pool.entries.len() >= MAX_READ_POOLED_PATHS {
+            pool.entries.remove(0);
+        }
+        pool.entries.push((std::mem::take(&mut self.path), vec![PooledConn { conn, file_id }]));
+    }
+}
+
+/// Closes any idle pooled read-only connections for `path` and invalidates in-flight checkouts
+/// so they close instead of returning to the pool.
+pub fn clear_read_pool(path: &Path) {
+    let mut pool = READ_POOL.lock().unwrap_or_else(|p| p.into_inner());
+    pool.generation = pool.generation.wrapping_add(1);
+    pool.entries.retain(|(p, _)| p != path);
+}
+
+/// Closes all idle pooled read-only connections across every database path (e.g. on process exit).
+pub fn clear_all_read_pools() {
+    let mut pool = READ_POOL.lock().unwrap_or_else(|p| p.into_inner());
+    pool.generation = pool.generation.wrapping_add(1);
+    pool.entries.clear();
+}
+
 pub fn refuse_opens(path: &Path) {
     WIPED.lock().unwrap_or_else(|p| p.into_inner()).get_or_insert_with(HashSet::new).insert(path.to_path_buf());
+    clear_read_pool(path);
 }
 
 /// What a restart does, for tests that open the file again after a delete.
@@ -46,6 +146,7 @@ pub fn forget_ready(path: &Path) {
     if let Some(s) = READY.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
         s.remove(path);
     }
+    clear_read_pool(path);
 }
 
 fn mark_ready(path: &Path) {
@@ -94,6 +195,7 @@ pub fn open(path: &Path) -> Result<Connection> {
         note_newer(path);
         return Ok(conn);
     }
+    clear_read_pool(path);
     init(&mut conn, path)?;
     if !in_memory {
         if let Some(dir) = path.parent() {
@@ -106,6 +208,56 @@ pub fn open(path: &Path) -> Result<Connection> {
         mark_ready(path);
     }
     Ok(conn)
+}
+
+/// Checks out a read-only (`query_only = ON`) connection from the process pool, opening a fresh one
+/// if none is idle. Reusing warm connections avoids repeated SQLite open + WAL shm setup on hot UI reads.
+pub fn open_read(path: &Path) -> Result<ReadConn> {
+    if opens_refused(path) {
+        anyhow::bail!("Moth is deleting its data, so this was stopped.");
+    }
+    let in_memory = path.as_os_str() == ":memory:";
+    if !in_memory && is_ready(path) {
+        let current_id = current_file_id(path);
+        let popped = {
+            let mut pool = READ_POOL.lock().unwrap_or_else(|p| p.into_inner());
+            let generation = pool.generation;
+            let entry = pool.entries.iter().position(|(p, _)| p == path).and_then(|pos| {
+                let mut item = pool.entries.remove(pos);
+                let conn = item.1.pop();
+                if !item.1.is_empty() {
+                    pool.entries.push(item);
+                }
+                conn
+            });
+            entry.map(|c| (c, generation))
+        };
+        if let Some((pooled, generation)) = popped {
+            let same_file = current_id.is_some_and(|id| id == pooled.file_id);
+            if !same_file {
+                clear_read_pool(path);
+            } else if pooled.conn.pragma_query_value(None, "data_version", |r| r.get::<_, i64>(0)).is_ok() {
+                return Ok(ReadConn {
+                    path: path.to_path_buf(),
+                    generation,
+                    file_id: Some(pooled.file_id),
+                    conn: Some(pooled.conn),
+                });
+            }
+        }
+    }
+    let gen_before = READ_POOL.lock().unwrap_or_else(|p| p.into_inner()).generation;
+    let id_before = if in_memory { None } else { current_file_id(path) };
+    let conn = open(path)?;
+    conn.pragma_update(None, "query_only", true)?;
+    let id_after = if in_memory { None } else { current_file_id(path) };
+    let file_id = if id_before.is_some() && id_before == id_after { id_after } else { None };
+    Ok(ReadConn {
+        path: path.to_path_buf(),
+        generation: gen_before,
+        file_id,
+        conn: Some(conn),
+    })
 }
 
 pub(crate) fn init(conn: &mut Connection, path: &Path) -> Result<()> {
@@ -452,5 +604,85 @@ mod write_tests {
             }
         }
         assert!(offenders.is_empty(), "use db::write: {offenders:#?}");
+    }
+}
+
+#[cfg(test)]
+mod read_pool_tests {
+    use super::*;
+
+    fn pooled_count(path: &Path) -> usize {
+        READ_POOL
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .entries
+            .iter()
+            .find(|(p, _)| p == path)
+            .map_or(0, |(_, v)| v.len())
+    }
+
+    #[test]
+    fn open_read_reuses_pooled_connections_enforces_query_only_and_sees_new_writes() {
+        let dir = std::env::temp_dir().join(format!("moth-db-read-pool-{}", uuid::Uuid::new_v4().simple()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("moth.sqlite3");
+
+        let writer = open(&path).unwrap();
+        writer.execute("INSERT OR REPLACE INTO install (key, value) VALUES ('pool_probe', 'v1')", []).unwrap();
+
+        {
+            let ro = open_read(&path).unwrap();
+            let v: String = ro.query_row("SELECT value FROM install WHERE key = 'pool_probe'", [], |r| r.get(0)).unwrap();
+            assert_eq!(v, "v1");
+            assert!(ro.execute("INSERT OR REPLACE INTO install (key, value) VALUES ('pool_probe', 'bad')", []).is_err(), "pooled conn must remain query_only");
+        }
+        assert_eq!(pooled_count(&path), 1, "first read conn returns to pool on drop");
+
+        writer.execute("INSERT OR REPLACE INTO install (key, value) VALUES ('pool_probe', 'v2')", []).unwrap();
+        {
+            let ro = open_read(&path).unwrap();
+            assert_eq!(pooled_count(&path), 0, "checkout took the pooled conn");
+            let v: String = ro.query_row("SELECT value FROM install WHERE key = 'pool_probe'", [], |r| r.get(0)).unwrap();
+            assert_eq!(v, "v2", "reused WAL read conn sees subsequent writes");
+        }
+        assert_eq!(pooled_count(&path), 1);
+
+        // Concurrent checkouts above the cap return at most MAX_READ_CONNS_PER_PATH.
+        let held: Vec<ReadConn> = (0..(MAX_READ_CONNS_PER_PATH + 2)).map(|_| open_read(&path).unwrap()).collect();
+        drop(held);
+        assert_eq!(pooled_count(&path), MAX_READ_CONNS_PER_PATH);
+
+        // Replacing the file on disk (new inode on Unix) drains ALL stale pooled connections, not just one.
+        #[cfg(unix)]
+        {
+            drop(writer);
+            let replacement = dir.join("moth-new.sqlite3");
+            let new_w = open(&replacement).unwrap();
+            new_w.execute("INSERT OR REPLACE INTO install (key, value) VALUES ('pool_probe', 'replaced')", []).unwrap();
+            let _: (i64, i64, i64) = new_w.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap();
+            drop(new_w);
+            forget_ready(&replacement);
+            let _ = std::fs::remove_file(dir.join("moth.sqlite3-wal"));
+            let _ = std::fs::remove_file(dir.join("moth.sqlite3-shm"));
+            std::fs::rename(&replacement, &path).unwrap();
+            let ro = open_read(&path).unwrap();
+            let v: String = ro.query_row("SELECT value FROM install WHERE key = 'pool_probe'", [], |r| r.get(0)).unwrap();
+            assert_eq!(v, "replaced");
+            assert_eq!(pooled_count(&path), 0, "all stale pooled connections for the old inode were drained");
+            drop(ro);
+            assert_eq!(pooled_count(&path), 1, "only the fresh replacement connection entered the pool");
+        }
+
+        // Wipe drains idle connections and invalidates in-flight checkouts.
+        let in_flight = open_read(&path).unwrap();
+        refuse_opens(&path);
+        assert_eq!(pooled_count(&path), 0);
+        drop(in_flight);
+        assert_eq!(pooled_count(&path), 0);
+        assert!(open_read(&path).is_err());
+
+        allow_opens(&path);
+        forget_ready(&path);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

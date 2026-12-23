@@ -75,18 +75,25 @@ pub(super) fn long_silent(peers: &[moth_core::sync_status::PeerFacts]) -> Vec<St
     peers.iter().filter(|p| p.last_seen_secs.is_some_and(|s| s > SILENT_AFTER_SECS)).map(|p| p.name.clone()).collect()
 }
 
-fn silences_enabled(conn: &Connection) -> bool {
-    !crate::secrets::background_paused() && !crate::needs_repair::is_set(conn) && peers(conn).is_ok_and(|p| !p.is_empty())
+fn silences_paused(conn: &Connection) -> bool {
+    crate::secrets::background_paused() || crate::needs_repair::is_set(conn)
+}
+
+fn current_silent_peers(conn: &Connection) -> Vec<String> {
+    if !peers(conn).is_ok_and(|p| !p.is_empty()) {
+        return Vec::new();
+    }
+    crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())
+        .map(|r| long_silent(&r.peers))
+        .unwrap_or_default()
 }
 
 pub(super) fn note_long_silences(conn: &Connection) {
     use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
-    if !silences_enabled(conn) {
+    if silences_paused(conn) {
         return;
     }
-    let silent = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())
-        .map(|r| long_silent(&r.peers))
-        .unwrap_or_default();
+    let silent = current_silent_peers(conn);
     for name in &silent {
         crate::problems::record_catalog(moth_core::problem_report::ProblemKind::Sync, LanDeviceUnreachable, Some(name));
     }
@@ -97,18 +104,30 @@ pub(super) fn note_long_silences(conn: &Connection) {
 
 pub fn note_long_silences_in(conn: &Connection, logs_dir: &std::path::Path) {
     use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
-    if !silences_enabled(conn) {
+    if silences_paused(conn) {
         return;
     }
-    let silent = crate::sync_peers::roster(conn, chrono::Utc::now().timestamp())
-        .map(|r| long_silent(&r.peers))
-        .unwrap_or_default();
+    let silent = current_silent_peers(conn);
     for name in &silent {
         crate::problems::record_catalog_in(logs_dir, moth_core::problem_report::ProblemKind::Sync, LanDeviceUnreachable, Some(name));
     }
     if silent.is_empty() {
         crate::problems::mark_fixed_in(logs_dir, LanDeviceUnreachable, None);
     }
+}
+
+/// Reconciles the open "Can't reach" notice after peer list changes (e.g. forgetting a device or
+/// removing saved LAN peers) without triggering automatic problem-report prompts.
+pub fn reconcile_silences(conn: &Connection) {
+    if let Some(dir) = crate::problems::logs() {
+        reconcile_silences_in(conn, dir);
+    }
+}
+
+pub fn reconcile_silences_in(conn: &Connection, logs_dir: &std::path::Path) {
+    use moth_core::error_catalog::CatalogKind::LanDeviceUnreachable;
+    let silent = current_silent_peers(conn);
+    crate::problems::reconcile_open_catalog_in(logs_dir, LanDeviceUnreachable, &silent);
 }
 
 /// One pass over every saved peer. A peer that is off or refuses is skipped and listed, and stops

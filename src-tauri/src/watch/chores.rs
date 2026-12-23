@@ -69,8 +69,11 @@ pub(super) fn sync_launchers(conn: &mut Connection, repo_root: &Path) -> anyhow:
     let prefs = crate::launcher_places::load(conn)?;
     let paths = crate::installed_scan::Env::from_process(None, vec![]).paths;
     let discovered = crate::launcher_places::enabled_games(&paths, &prefs, &exclude);
+    let before_lib = conn.total_changes();
     repo::sync_discovered_games(conn, &discovered)?;
+    let lib_changed = conn.total_changes() != before_lib;
     let today = chrono::Local::now().date_naive().to_string();
+    let mut sessions_added = 0usize;
     if prefs.lutris.enabled {
         let mut played: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
         for place in crate::launcher_places::places(&paths, &prefs.lutris, moth_core::installed::launchers::Launcher::Lutris) {
@@ -79,7 +82,7 @@ pub(super) fn sync_launchers(conn: &mut Connection, repo_root: &Path) -> anyhow:
                 *have = have.max(minutes);
             }
         }
-        crate::imported_hours::record_local(conn, &played, crate::imported_hours::LUTRIS_SOURCE, &today)?;
+        sessions_added += crate::imported_hours::record_local(conn, &played, crate::imported_hours::LUTRIS_SOURCE, &today)?;
     }
     if prefs.heroic.enabled {
         let mut played: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
@@ -89,8 +92,16 @@ pub(super) fn sync_launchers(conn: &mut Connection, repo_root: &Path) -> anyhow:
                 *have = have.max(minutes);
             }
         }
-        crate::imported_hours::record_local(conn, &played, crate::imported_hours::HEROIC_SOURCE, &today)?;
+        sessions_added += crate::imported_hours::record_local(conn, &played, crate::imported_hours::HEROIC_SOURCE, &today)?;
     }
+    let mut areas = Vec::new();
+    if lib_changed {
+        areas.push(moth_core::data_changed::DataArea::Library);
+    }
+    if sessions_added > 0 {
+        areas.push(moth_core::data_changed::DataArea::Sessions);
+    }
+    crate::data_changed::announce(areas);
     Ok(())
 }
 
@@ -115,11 +126,17 @@ pub(super) fn stamp_wishlist_days_once_a_day(conn: &Connection, today: &str, las
         let mut prefs = repo::load_prefs(conn, &uuid)?;
         if moth_core::wishlist_import::stamp_added(&mut prefs, &Default::default(), today) {
             repo::save_prefs(conn, &uuid, &prefs)?;
+            return Ok(true);
         }
-        Ok(())
+        Ok(false)
     });
     match stamped {
-        Ok(()) => *last = Some(today.to_string()),
+        Ok(changed) => {
+            *last = Some(today.to_string());
+            if changed {
+                crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library]);
+            }
+        }
         Err(e) => log::warn!("could not date the wishlist: {e:#}"),
     }
 }

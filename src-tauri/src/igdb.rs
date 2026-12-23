@@ -246,6 +246,28 @@ pub fn lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, creds: &Cred
     Ok(igdb::parse_times(&ask("game_time_to_beats", igdb::times_body(game))?, game))
 }
 
+/// How many games one bulk request to Moth's relay carries (matches `BULK_MAX_GAMES` in `worker/`).
+const BULK_BATCH_SIZE: usize = 25;
+
+fn parse_lengths_entry(entry: &Value) -> Result<Option<Lengths>, NetError> {
+    let lengths = entry.get("lengths").filter(|l| l.is_null() || l.is_object()).ok_or(NetError::Unreadable)?;
+    let hours = |field: &str| lengths.get(field).and_then(Value::as_f64).filter(|h| h.is_finite() && *h > 0.0);
+    let found = Lengths { main: hours("main"), extra: hours("extra"), full: hours("full") };
+    Ok((found.main.is_some() || found.extra.is_some() || found.full.is_some()).then_some(found))
+}
+
+fn relay_bulk_url(relay: &str) -> String {
+    format!("{}/bulk", relay.trim_end_matches('/'))
+}
+
+fn relay_item(appid: &str, name: &str) -> Value {
+    let mut request = serde_json::json!({ "name": name.chars().take(igdb::MAX_QUERY_CHARS).collect::<String>() });
+    if igdb::steam_body(appid).is_some() {
+        request["steam"] = appid.into();
+    }
+    request
+}
+
 /// The relay's lengths for one game. One request sends the name and, for a Steam game only, its appid;
 /// the relay matches the game itself and answers only its three lengths in hours,
 /// `{"lengths": {"main": .., "extra": .., "full": ..}}`, or `{"lengths": null}`.
@@ -253,19 +275,57 @@ fn relay_lookup(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, appid: &st
     if !allowed(&ep.relay) {
         return Err(NetError::NotHttps);
     }
-    let mut request = serde_json::json!({ "name": name.chars().take(igdb::MAX_QUERY_CHARS).collect::<String>() });
-    if igdb::steam_body(appid).is_some() {
-        request["steam"] = appid.into();
-    }
+    let request = relay_item(appid, name);
     let response = http.post(&ep.relay).header(CONTENT_TYPE, "application/json").body(request.to_string()).send().map_err(|_| NetError::Unreachable)?;
     if response.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
         return Err(NetError::Busy(crate::fetch::retry_after_secs(response.headers())));
     }
     let answer: Value = serde_json::from_str(&read(response)?).map_err(|_| NetError::Unreadable)?;
-    let lengths = answer.get("lengths").filter(|l| l.is_null() || l.is_object()).ok_or(NetError::Unreadable)?;
-    let hours = |field: &str| lengths.get(field).and_then(Value::as_f64).filter(|h| h.is_finite() && *h > 0.0);
-    let found = Lengths { main: hours("main"), extra: hours("extra"), full: hours("full") };
-    Ok((found.main.is_some() || found.extra.is_some() || found.full.is_some()).then_some(found))
+    parse_lengths_entry(&answer)
+}
+
+#[derive(Debug, PartialEq)]
+struct BulkAnswer {
+    /// One slot per sent game: `Some(lengths)` when resolved, `None` when the relay stopped early on
+    /// an upstream 429 before reaching that item.
+    results: Vec<Option<Option<Lengths>>>,
+    retry_after: Option<u64>,
+}
+
+/// The relay's bulk lengths endpoint (`POST <relay>/bulk`): up to `BULK_BATCH_SIZE` games in one
+/// request, sending only each game's name and, for Steam games, its Steam appid.
+fn relay_lookup_bulk(http: &reqwest::blocking::Client, ep: &IgdbEndpoints, batch: &[(&str, &str)]) -> Result<BulkAnswer, NetError> {
+    let url = relay_bulk_url(&ep.relay);
+    if !allowed(&url) {
+        return Err(NetError::NotHttps);
+    }
+    let games: Vec<Value> = batch.iter().map(|(appid, name)| relay_item(appid, name)).collect();
+    let request = serde_json::json!({ "games": games });
+    let response = http.post(&url).header(CONTENT_TYPE, "application/json").body(request.to_string()).send().map_err(|_| NetError::Unreachable)?;
+    if response.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err(NetError::Busy(crate::fetch::retry_after_secs(response.headers())));
+    }
+    let answer: Value = serde_json::from_str(&read(response)?).map_err(|_| NetError::Unreadable)?;
+    let arr = answer.get("results").and_then(Value::as_array).ok_or(NetError::Unreadable)?;
+    if arr.len() != batch.len() {
+        return Err(NetError::Unreadable);
+    }
+    let mut results = Vec::with_capacity(arr.len());
+    for item in arr {
+        if item.is_null() {
+            results.push(None);
+        } else if item.is_object() {
+            results.push(Some(parse_lengths_entry(item)?));
+        } else {
+            return Err(NetError::Unreadable);
+        }
+    }
+    let retry_after = answer
+        .get("retry_after")
+        .and_then(Value::as_u64)
+        .filter(|&s| s > 0)
+        .map(|s| s.min(86_400));
+    Ok(BulkAnswer { results, retry_after })
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -302,10 +362,12 @@ pub struct FillRun<'a> {
 
 /// After HowLongToBeat's run: every game still without a main time (HowLongToBeat had no match, was
 /// unreachable, or only knew the longer lengths) is looked up on IGDB, in `hltb::lookup_order`, with the
-/// same limit and pace: with `key` when the person has one, else through the relay. A found game's row
-/// becomes IGDB's; a game IGDB does not know, or a failed call, leaves the row as it was. Stops at once
-/// when the key is refused or the relay answers 429 (no relay lookup then until its `Retry-After` has
-/// passed), after `MAX_CONSECUTIVE_ERRORS` failures in a row, or on Cancel.
+/// same limit and pace: with `key` when the person has one, else through the relay (in bulk batches of
+/// up to `BULK_BATCH_SIZE`, falling back automatically to the single-game endpoint if the relay does
+/// not expose `/bulk`). A found game's row becomes IGDB's; a game IGDB does not know, or a failed call,
+/// leaves the row as it was. Stops at once when the key is refused or the relay answers 429 (no relay
+/// lookup then until its `Retry-After` has passed), after `MAX_CONSECUTIVE_ERRORS` failures in a row,
+/// or on Cancel.
 pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedGame>, key: Option<&Credentials>, run: &FillRun) -> Result<IgdbSummary> {
     let mut summary = IgdbSummary::default();
     if paused() {
@@ -317,45 +379,161 @@ pub fn fill_times(conn: &Connection, games: &HashMap<String, crate::repo::OwnedG
     let existing = crate::repo::load_hltb_times(conn)?;
     let missing: Vec<_> = games.iter().filter(|(appid, _)| !run.typed.contains(appid.as_str()) && existing.get(appid.as_str()).is_none_or(|e| e.main.is_none())).collect();
     let mut queue = crate::hltb::lookup_order(missing, run.finished);
+    if key.is_none() {
+        // Keyless relay path: drop names whose truncated prefix has nothing searchable before
+        // applying `limit`, so unsearchable titles neither consume limit budget nor fail a batch with 422.
+        queue.retain(|(_, g)| {
+            let sent: String = g.name.chars().take(igdb::MAX_QUERY_CHARS).collect();
+            igdb::search_body(&sent).is_some()
+        });
+    }
     queue.truncate(run.limit.unwrap_or(usize::MAX));
     if queue.is_empty() {
         return Ok(summary);
     }
     let Ok(http) = client() else { return Ok(summary) };
-    let mut in_a_row = 0;
-    for (n, (appid, g)) in queue.into_iter().enumerate() {
+
+    let mut save_if_useful = |appid: &str, found: Lengths| -> Result<()> {
+        if found.main.is_some() || existing.get(appid).is_none_or(|e| e.extra.is_none() && e.full.is_none()) {
+            summary.found += 1;
+            crate::repo::upsert_time(conn, appid, [found.main, found.extra, found.full], false, TimeSource::Igdb)?;
+        }
+        Ok(())
+    };
+
+    let mut in_a_row = 0usize;
+    let mut requests = 0usize;
+
+    if let Some(creds) = key {
+        for (appid, g) in queue {
+            if run.gate.check().is_err() {
+                break;
+            }
+            if requests > 0 {
+                std::thread::sleep(run.endpoints.pace);
+            }
+            requests += 1;
+            summary.looked_up += 1;
+            match lookup(&http, run.endpoints, creds, appid, &g.name) {
+                Ok(Some(found)) => {
+                    in_a_row = 0;
+                    save_if_useful(appid, found)?;
+                }
+                Ok(None) => in_a_row = 0,
+                Err(NetError::Refused | NetError::Paused) => {
+                    summary.failed += 1;
+                    summary.stopped = true;
+                    break;
+                }
+                Err(_) => {
+                    in_a_row += 1;
+                    summary.failed += 1;
+                    if in_a_row >= MAX_CONSECUTIVE_ERRORS {
+                        summary.stopped = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return Ok(summary);
+    }
+
+    let mut use_bulk = true;
+    for chunk in queue.chunks(BULK_BATCH_SIZE) {
         if run.gate.check().is_err() {
             break;
         }
-        if n > 0 {
-            std::thread::sleep(run.endpoints.pace);
-        }
-        summary.looked_up += 1;
-        let looked = match key {
-            Some(creds) => lookup(&http, run.endpoints, creds, appid, &g.name),
-            None => relay_lookup(&http, run.endpoints, appid, &g.name),
-        };
-        match looked {
-            Ok(Some(found)) if found.main.is_some() || existing.get(appid.as_str()).is_none_or(|e| e.extra.is_none() && e.full.is_none()) => {
-                in_a_row = 0;
-                summary.found += 1;
-                crate::repo::upsert_time(conn, appid, [found.main, found.extra, found.full], false, TimeSource::Igdb)?;
+        if use_bulk && chunk.len() > 1 {
+            if requests > 0 {
+                std::thread::sleep(run.endpoints.pace);
             }
-            Ok(_) => in_a_row = 0,
-            Err(e @ (NetError::Refused | NetError::Paused | NetError::Busy(_))) => {
-                if let NetError::Busy(secs) = e {
-                    run.endpoints.relay_wait.wait(secs);
+            requests += 1;
+            let batch: Vec<(&str, &str)> = chunk.iter().map(|(a, g)| (a.as_str(), g.name.as_str())).collect();
+            match relay_lookup_bulk(&http, run.endpoints, &batch) {
+                Ok(answer) => {
+                    in_a_row = 0;
+                    let mut had_unresolved = false;
+                    for ((appid, _), item) in chunk.iter().zip(answer.results) {
+                        match item {
+                            Some(Some(found)) => {
+                                summary.looked_up += 1;
+                                save_if_useful(appid, found)?;
+                            }
+                            Some(None) => {
+                                summary.looked_up += 1;
+                            }
+                            None => had_unresolved = true,
+                        }
+                    }
+                    if let Some(secs) = answer.retry_after {
+                        run.endpoints.relay_wait.wait(secs);
+                        summary.stopped = true;
+                        break;
+                    }
+                    if had_unresolved {
+                        summary.stopped = true;
+                        break;
+                    }
+                    continue;
                 }
-                summary.failed += 1;
-                summary.stopped = true;
-                break;
-            }
-            Err(_) => {
-                in_a_row += 1;
-                summary.failed += 1;
-                if in_a_row >= MAX_CONSECUTIVE_ERRORS {
+                Err(NetError::Status(404 | 405 | 501)) => {
+                    // Older relay deployment without `/bulk`: fall through to 1-by-1 for this chunk
+                    // and the rest of the run.
+                    use_bulk = false;
+                }
+                Err(e @ (NetError::Refused | NetError::Paused | NetError::Busy(_))) => {
+                    if let NetError::Busy(secs) = e {
+                        run.endpoints.relay_wait.wait(secs);
+                    }
+                    summary.looked_up += 1;
+                    summary.failed += 1;
                     summary.stopped = true;
                     break;
+                }
+                Err(_) => {
+                    in_a_row += 1;
+                    summary.looked_up += chunk.len();
+                    summary.failed += chunk.len();
+                    if in_a_row >= MAX_CONSECUTIVE_ERRORS {
+                        summary.stopped = true;
+                        break;
+                    }
+                    continue;
+                }
+            }
+        }
+
+        // Single-game relay path (either 1-item tail chunk or fallback when `/bulk` is unavailable).
+        for (i, (appid, g)) in chunk.iter().enumerate() {
+            if run.gate.check().is_err() {
+                return Ok(summary);
+            }
+            if requests > 0 && !(i == 0 && !use_bulk && requests == 1) {
+                std::thread::sleep(run.endpoints.pace);
+            }
+            requests += 1;
+            summary.looked_up += 1;
+            match relay_lookup(&http, run.endpoints, appid, &g.name) {
+                Ok(Some(found)) => {
+                    in_a_row = 0;
+                    save_if_useful(appid, found)?;
+                }
+                Ok(None) => in_a_row = 0,
+                Err(e @ (NetError::Refused | NetError::Paused | NetError::Busy(_))) => {
+                    if let NetError::Busy(secs) = e {
+                        run.endpoints.relay_wait.wait(secs);
+                    }
+                    summary.failed += 1;
+                    summary.stopped = true;
+                    return Ok(summary);
+                }
+                Err(_) => {
+                    in_a_row += 1;
+                    summary.failed += 1;
+                    if in_a_row >= MAX_CONSECUTIVE_ERRORS {
+                        summary.stopped = true;
+                        return Ok(summary);
+                    }
                 }
             }
         }
@@ -465,10 +643,78 @@ mod tests {
         assert_eq!((times["620"].main, times["620"].full, times["620"].source), (Some(22.0), Some(60.0), TimeSource::Igdb));
         assert_eq!((times["gog:2"].main, times["gog:2"].source), (Some(10.0), TimeSource::Igdb));
         assert!(!times.contains_key("local:x") && !times.contains_key("local:typed"));
-        assert_eq!((stub.count("/v1/lengths"), stub.count("/oauth2/token"), stub.count("/v4/")), (3, 0, 0));
+        let reqs = stub.requests();
+        assert_eq!(reqs.iter().filter(|r| r.as_str() == "/v1/lengths/bulk").count(), 1, "probes bulk once then falls back on 404");
+        assert_eq!(reqs.iter().filter(|r| r.as_str() == "/v1/lengths").count(), 3);
+        assert_eq!((stub.count("/oauth2/token"), stub.count("/v4/")), (0, 0));
         let heads = stub.heads();
         assert!(heads.iter().any(|h| h.ends_with(r#"{"name":"Hades","steam":"620"}"#)), "{heads:?}");
         assert!(heads.iter().all(|h| !h.contains("gog:2") && !h.contains("local:")), "a store id that is not Steam's stays home");
+    }
+
+    #[test]
+    fn without_a_key_the_bulk_relay_batches_lengths_and_handles_partial_busy() {
+        let stub = crate::stub_http::serve_posted_raw(|target, head| {
+            if target != "/v1/lengths/bulk" {
+                return (Answer::status(404), vec![]);
+            }
+            let body = head.split("\r\n\r\n").nth(1).unwrap_or("");
+            let req: Value = serde_json::from_str(body).unwrap();
+            let games = req["games"].as_array().unwrap();
+            let results: Vec<Value> = games
+                .iter()
+                .map(|g| {
+                    if g.get("steam").and_then(Value::as_str) == Some("620") {
+                        serde_json::json!({"lengths": {"main": 22.0, "extra": 30.0, "full": 60.0}})
+                    } else if g.get("name").and_then(Value::as_str) == Some("Celeste") {
+                        serde_json::json!({"lengths": {"main": 10.0, "extra": null, "full": null}})
+                    } else {
+                        serde_json::json!({"lengths": null})
+                    }
+                })
+                .collect();
+            (Answer::json(&serde_json::json!({ "results": results }).to_string()), vec![])
+        });
+        let c = conn();
+        let games = library(&[("620", "Hades"), ("gog:2", "Celeste"), ("local:x", "Unknown"), ("local:empty", "\"\"\"")]);
+        let summary = fill_with(&c, &endpoints(&stub), None, &games, &HashSet::new());
+        assert_eq!(summary, IgdbSummary { looked_up: 3, found: 2, failed: 0, stopped: false });
+        assert_eq!(stub.requests(), vec!["/v1/lengths/bulk"]);
+        assert!(stub.heads().iter().all(|h| !h.contains("gog:2") && !h.contains("local:")));
+        let times = crate::repo::load_hltb_times(&c).unwrap();
+        assert_eq!((times["620"].main, times["620"].full, times["620"].source), (Some(22.0), Some(60.0), TimeSource::Igdb));
+        assert_eq!((times["gog:2"].main, times["gog:2"].source), (Some(10.0), TimeSource::Igdb));
+        assert!(!times.contains_key("local:x") && !times.contains_key("local:empty"));
+
+        // Mid-batch partial 429: resolved games are saved, relay_wait is armed, and follow-up skips.
+        let partial_stub = crate::stub_http::serve_posted_raw(|target, head| {
+            if target != "/v1/lengths/bulk" {
+                return (Answer::status(404), vec![]);
+            }
+            let body = head.split("\r\n\r\n").nth(1).unwrap_or("");
+            let req: Value = serde_json::from_str(body).unwrap();
+            let games = req["games"].as_array().unwrap();
+            let results: Vec<Value> = games
+                .iter()
+                .map(|g| {
+                    if g.get("steam").and_then(Value::as_str) == Some("620") {
+                        serde_json::json!({"lengths": {"main": 8.0, "extra": null, "full": null}})
+                    } else {
+                        Value::Null
+                    }
+                })
+                .collect();
+            (Answer::json(&serde_json::json!({ "results": results, "retry_after": 90 }).to_string()), vec![])
+        });
+        let c2 = conn();
+        let ep = endpoints(&partial_stub);
+        let games2 = library(&[("620", "Hades"), ("gog:2", "Celeste")]);
+        let first = fill_with(&c2, &ep, None, &games2, &HashSet::new());
+        assert_eq!(first, IgdbSummary { looked_up: 1, found: 1, failed: 0, stopped: true });
+        assert_eq!(crate::repo::load_hltb_times(&c2).unwrap()["620"].main, Some(8.0));
+        assert!(ep.relay_wait.held().is_some_and(|until| until > Instant::now() + Duration::from_secs(70)));
+        let second = fill_with(&c2, &ep, None, &games2, &HashSet::new());
+        assert_eq!((second.looked_up, partial_stub.requests().len()), (0, 1));
     }
 
     #[test]
@@ -541,6 +787,7 @@ mod tests {
         assert_eq!(fetch_token(&client().unwrap(), &ep, &creds()), Err(NetError::NotHttps));
         assert_eq!(api(&client().unwrap(), &ep, &creds(), "games", String::new()), Err(NetError::NotHttps));
         assert_eq!(relay_lookup(&client().unwrap(), &ep, "620", "Hades"), Err(NetError::NotHttps));
+        assert_eq!(relay_lookup_bulk(&client().unwrap(), &ep, &[("620", "Hades")]), Err(NetError::NotHttps));
         let prod = IgdbEndpoints::production();
         assert!(prod.token.starts_with("https://id.twitch.tv/") && prod.api.starts_with("https://api.igdb.com/"));
     }

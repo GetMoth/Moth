@@ -62,8 +62,8 @@ pub fn current_problem(data_dir: &Path) -> Option<Problem> {
 pub fn get_hltb_notice(state: tauri::State<crate::commands::AppState>) -> Option<problem::HltbNotice> {
     let status = load(&state.data_dir)?;
     let conn = state.open_read().ok();
-    let lang = conn.as_ref().map(crate::repo::language).unwrap_or_default();
-    let missing = conn.as_ref().and_then(|c| crate::tonight::build_view(c, &state.data_dir).ok()).map(|v| v.plan.no_length_games.len());
+    let lang = conn.as_deref().map(crate::repo::language).unwrap_or_default();
+    let missing = conn.as_deref().and_then(|c| crate::tonight::build_view(c, &state.data_dir).ok()).map(|v| v.plan.no_length_games.len());
     Some(problem::notice(&status, lang, missing))
 }
 

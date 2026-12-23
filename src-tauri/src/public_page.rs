@@ -31,7 +31,7 @@ pub fn build_view(conn: &Connection, data_dir: &Path) -> Result<PublicPageView> 
 
 #[tauri::command(async)]
 pub fn get_public_page_view(state: State<AppState>) -> IpcResult<PublicPageView> {
-    Ok(build_view(&state.open_read()?, &state.data_dir).map_err(|e| e.to_string())?)
+    Ok(build_view(&*state.open_read()?, &state.data_dir).map_err(|e| e.to_string())?)
 }
 
 #[cfg(test)]

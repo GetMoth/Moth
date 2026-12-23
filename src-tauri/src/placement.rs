@@ -528,7 +528,7 @@ fn respond(state: &AppState, undo: &UndoStore, done: (UndoEntry, String)) -> Res
 
 #[tauri::command(async)]
 pub fn get_pending_placements(state: State<AppState>) -> IpcResult<PlacementView> {
-    Ok(Loaded::load(&state.open_read()?).map_err(err)?.view())
+    Ok(Loaded::load(&*state.open_read()?).map_err(err)?.view())
 }
 
 #[tauri::command]

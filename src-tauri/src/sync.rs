@@ -95,6 +95,9 @@ pub(crate) fn retry_lengths(repo_root: &Path, data_dir: &Path, conn: &Connection
     } else if summary.problem.is_none() && gate.check().is_ok() {
         crate::hltb_status::record(data_dir, None, now);
     }
+    if summary.found > 0 {
+        crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library]);
+    }
     Ok(())
 }
 
@@ -781,6 +784,9 @@ async fn start(app: tauri::AppHandle, state: &AppState, control: &SyncControl, w
     .map_err(|e| e.to_string());
     crate::covers::spawn_fill(app.clone());
     let result = result??.in_lang(lang);
+    if result.outcome != SyncOutcome::AlreadyRunning {
+        crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library, moth_core::data_changed::DataArea::Sessions]);
+    }
     if result.outcome == SyncOutcome::Done {
         crate::installed_run::request(&app, crate::installed_run::Trigger::AfterSync);
     }

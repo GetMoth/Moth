@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { CardHeader as Header } from "../../bindings/CardHeader";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { Cover } from "../../components/Cover";
 import { orderStores } from "../../brand/brands";
 import { LiveDot } from "../../shell/fxSlots";
@@ -48,6 +48,7 @@ export function ElsewhereLine({ header }: { header: Header }) {
 }
 
 export function CardHeader({ header, status, onClose }: { header: Header; status: ReactNode; onClose: () => void }) {
+  useCoverUrlsVersion();
   return (
     <div className="cd-head" style={{ "--cd-art": coverImage(header.name, header.appid) } as CSSProperties}>
       <Cover name={header.name} appid={header.appid} glow={header.glow} live={header.live} liveSwarm="tile" width={92} radius="var(--radius-control)" />

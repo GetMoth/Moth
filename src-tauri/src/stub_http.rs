@@ -28,19 +28,46 @@ impl Stub {
 }
 
 fn read_head(conn: &mut std::net::TcpStream) -> Option<(String, String)> {
-    let mut buf = [0u8; 4096];
-    let mut n = conn.read(&mut buf).ok()?;
-    let wanted = String::from_utf8_lossy(&buf[..n]).to_lowercase().split("content-length:").nth(1).and_then(|r| r.split_whitespace().next()?.parse::<usize>().ok());
-    if let Some(len) = wanted {
-        let head_len = buf[..n].windows(4).position(|w| w == b"\r\n\r\n").map_or(n, |p| p + 4);
-        while n < buf.len() && n < head_len + len {
-            match conn.read(&mut buf[n..]) {
-                Ok(0) | Err(_) => break,
-                Ok(m) => n += m,
+    const MAX_REQ: usize = 64 * 1024;
+    let mut buf = Vec::with_capacity(4096);
+    let mut chunk = [0u8; 4096];
+    let mut head_end: Option<usize> = None;
+    let mut content_len: Option<usize> = None;
+    loop {
+        if buf.len() >= MAX_REQ {
+            break;
+        }
+        let max_read = chunk.len().min(MAX_REQ - buf.len());
+        let m = match conn.read(&mut chunk[..max_read]) {
+            Ok(0) => break,
+            Ok(m) => m,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        };
+        buf.extend_from_slice(&chunk[..m]);
+        if head_end.is_none() {
+            if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                head_end = Some(pos + 4);
+                content_len = String::from_utf8_lossy(&buf[..pos])
+                    .lines()
+                    .find_map(|line| {
+                        let (k, v) = line.split_once(':')?;
+                        k.trim().eq_ignore_ascii_case("content-length").then(|| v.trim().parse::<usize>().ok())?
+                    });
+            }
+        }
+        if let Some(end) = head_end {
+            match content_len {
+                Some(len) if buf.len() >= end.saturating_add(len) => break,
+                None => break,
+                _ => {}
             }
         }
     }
-    let head = String::from_utf8_lossy(&buf[..n]).into_owned();
+    if buf.is_empty() {
+        return None;
+    }
+    let head = String::from_utf8_lossy(&buf).into_owned();
     let target = head.lines().next()?.split_whitespace().nth(1).map(String::from)?;
     Some((target, head))
 }

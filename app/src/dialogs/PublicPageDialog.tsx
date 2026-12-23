@@ -3,7 +3,7 @@ import { useApi } from "../api";
 import type { PageGame } from "../bindings/PageGame";
 import type { PublicPageView } from "../bindings/PublicPageView";
 import { Button } from "../components/Button";
-import { coverImage } from "../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../components/coverImage";
 import { Dialog } from "../components/Dialog";
 import { Icon } from "../components/Icon";
 import { LoadFailed } from "../components/LoadFailed";
@@ -94,6 +94,7 @@ function Body({ view, onRewind }: { view: PublicPageView; onRewind: () => void }
 }
 
 export function PublicPageDialog({ onClose }: { onClose: () => void }) {
+  useCoverUrlsVersion();
   const api = useApi();
     const shell = useShell();
   const undoable = useUndoable();

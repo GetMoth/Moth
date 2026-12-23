@@ -68,7 +68,7 @@ pub fn get_experimental(state: State<AppState>) -> IpcResult<ExperimentalView> {
 #[tauri::command(async)]
 pub fn get_connect_copy(state: State<AppState>, id: String) -> IpcResult<moth_core::unofficial::ConnectCopy> {
     let c = connector(&id)?;
-    Ok(unofficial::connect_copy(repo::language(&state.open_read()?), c))
+    Ok(unofficial::connect_copy(repo::language(&*state.open_read()?), c))
 }
 
 /// The switch itself; off keeps the tokens and rows and stops syncing.

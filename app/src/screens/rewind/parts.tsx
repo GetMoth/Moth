@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import type { CoverRef } from "../../bindings/CoverRef";
 import type { RewindChapter } from "../../bindings/RewindChapter";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { cx } from "../../components/cx";
 import { COUNT_UP_MS, CountUp, MothSwarm } from "../../fx";
 import { useThemeSpec } from "../../themes";
@@ -29,6 +29,7 @@ export function Heading({ chapter }: { chapter: RewindChapter }) {
 }
 
 export function RwCover({ cover, className, style, children }: { cover: CoverRef; className?: string; style?: CSSProperties; children?: ReactNode }) {
+  useCoverUrlsVersion();
   return (
     <span className={cx("rw-cover", className)} title={cover.name} style={{ backgroundImage: coverImage(cover.name, cover.appid), ...style }}>
       {children}

@@ -198,15 +198,8 @@ fn maybe_sync(app: &tauri::AppHandle, state: &AppState) {
     }
     drop(conn);
     log::info!("automatic store sync starts");
-    match tauri::async_runtime::block_on(crate::sync::start_background(app.clone())) {
-        Ok(()) => {
-            if let Ok(conn) = state.open() {
-                if let Ok(live) = crate::live::read_state(&conn) {
-                    crate::live::notify_changed(Some(app), &live);
-                }
-            }
-        }
-        Err(e) => log::warn!("automatic store sync failed reason={}", moth_core::diag_log::value(&e.to_string())),
+    if let Err(e) = tauri::async_runtime::block_on(crate::sync::start_background(app.clone())) {
+        log::warn!("automatic store sync failed reason={}", moth_core::diag_log::value(&e.to_string()));
     }
 }
 
@@ -294,7 +287,7 @@ pub fn start(app: &tauri::AppHandle) {
             return;
         }
         if guarded("connectors", || crate::unofficial_connectors::maybe_sync_all(&state, &wiping)).unwrap_or(false) {
-            crate::phone_glance::nudge(&app);
+            crate::data_changed::announce(vec![moth_core::data_changed::DataArea::Library, moth_core::data_changed::DataArea::Sessions]);
         }
         if work.cancelled() {
             return;

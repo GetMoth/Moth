@@ -21,8 +21,8 @@ use crate::cover_files::{self as files, days_since, key_of, ArtIndex, MissKind};
 const MAX_STORE_PER_RUN: usize = usize::MAX;
 const MAX_LUTRIS_PER_RUN: usize = usize::MAX;
 const MAX_SGDB_PER_RUN: usize = usize::MAX;
-const WORKERS: usize = 2;
-const STORE_PACE: Duration = Duration::from_millis(250);
+const WORKERS: usize = 3;
+const STORE_PACE: Duration = Duration::from_millis(100);
 const LUTRIS_PACE: Duration = Duration::from_millis(400);
 pub(crate) const SGDB_PACE: Duration = Duration::from_millis(400);
 const GIVE_UP_AFTER_TRANSIENT: usize = 3;
@@ -37,6 +37,8 @@ pub struct ArtGame {
     pub appid: String,
     pub name: String,
     pub playtime_minutes: i64,
+    /// Higher fills first among missing covers (2 = Tonight/queued/pinned, 1 = installed, 0 = rest).
+    pub priority: u8,
 }
 
 #[derive(Clone, Copy)]
@@ -77,6 +79,7 @@ fn state_of(index: &ArtIndex, game: &ArtGame, now: SystemTime, connector_urls: &
         appid: game.appid.clone(),
         name: game.name.clone(),
         playtime_minutes: game.playtime_minutes,
+        priority: game.priority,
         has_own_cover: index.file(&key, ArtKind::Custom).is_some() || index.file(&key, ArtKind::Portrait).is_some(),
         cached_age_days: age(ArtKind::Cover),
         miss_age_days: index.miss(&key, MissKind::Store).map(|t| days_since(t, now)),
@@ -360,15 +363,23 @@ pub fn art_games(conn: &rusqlite::Connection) -> rusqlite::Result<Vec<ArtGame>> 
 /// `art_games`, with the number of rows that could not be read.
 pub fn art_games_counted(conn: &rusqlite::Connection) -> rusqlite::Result<(Vec<ArtGame>, usize)> {
     let mut stmt = conn.prepare(
-        "SELECT appid, name, MAX(minutes) FROM (
-             SELECT appid, name, playtime_minutes AS minutes FROM owned_games
+        "SELECT g.appid, g.name, MAX(g.minutes),
+                CASE
+                    WHEN EXISTS (SELECT 1 FROM prefs_queue q WHERE q.appid = g.appid)
+                      OR EXISTS (SELECT 1 FROM plan_pins p WHERE p.appid = g.appid) THEN 2
+                    WHEN MAX(g.installed) > 0
+                      OR EXISTS (SELECT 1 FROM installed_games i WHERE i.appid = g.appid) THEN 1
+                    ELSE 0
+                END AS priority
+         FROM (
+             SELECT appid, name, playtime_minutes AS minutes, COALESCE(installed, 0) AS installed FROM owned_games
              UNION ALL
-             SELECT appid, name, CAST(COALESCE((SELECT SUM(minutes) FROM sessions s WHERE s.appid = local_games.appid), 0) AS INTEGER) FROM local_games
+             SELECT appid, name, CAST(COALESCE((SELECT SUM(minutes) FROM sessions s WHERE s.appid = local_games.appid), 0) AS INTEGER), 0 FROM local_games
              UNION ALL
-             SELECT appid, name, MAX(shared_games.minutes, CAST(COALESCE((SELECT SUM(minutes) FROM sessions s WHERE s.appid = shared_games.appid), 0) AS INTEGER)) FROM shared_games
-         ) GROUP BY appid",
+             SELECT appid, name, MAX(shared_games.minutes, CAST(COALESCE((SELECT SUM(minutes) FROM sessions s WHERE s.appid = shared_games.appid), 0) AS INTEGER)), 0 FROM shared_games
+         ) g GROUP BY g.appid",
     )?;
-    let rows = stmt.query_map([], |r| Ok(ArtGame { appid: r.get(0)?, name: r.get(1)?, playtime_minutes: r.get(2)? }))?;
+    let rows = stmt.query_map([], |r| Ok(ArtGame { appid: r.get(0)?, name: r.get(1)?, playtime_minutes: r.get(2)?, priority: r.get::<_, i64>(3)? as u8 }))?;
     Ok(read_counting(rows, "art games"))
 }
 
@@ -520,6 +531,19 @@ fn lookup_watch(every: Duration, written: impl Fn() -> u64, read: impl Fn() -> b
     }
 }
 
+/// Fires on the very first stored cover so the first tile paints right away, then at most once per `every`.
+fn progress_gate(every: Duration) -> impl Fn() -> bool {
+    let last_told: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    move || {
+        let Ok(mut at) = last_told.lock() else { return false };
+        let due = at.is_none_or(|t| t.elapsed() >= every);
+        if due {
+            *at = Some(std::time::Instant::now());
+        }
+        due
+    }
+}
+
 fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
     let active = ActiveFill::start();
     if work.cancelled() {
@@ -542,11 +566,9 @@ fn fill_once(app: &tauri::AppHandle, work: &crate::tasks::Work) {
     drop(conn);
     let lookup_off = lookup_watch(LOOKUP_RECHECK, || crate::repo::TOGGLES_WRITTEN.load(Ordering::SeqCst), || crate::db::open(db_path).is_ok_and(|c| lookup_allowed(&c)));
     let cut_short = || work.cancelled();
-    let last_told = Mutex::new(std::time::Instant::now());
+    let should_tell = progress_gate(PROGRESS_EVERY);
     let stored = || {
-        let Ok(mut at) = last_told.lock() else { return };
-        if at.elapsed() >= PROGRESS_EVERY {
-            *at = std::time::Instant::now();
+        if should_tell() {
             tauri::Emitter::emit(app, crate::events::COVERS_PROGRESS, ()).ok();
         }
     };
@@ -804,7 +826,31 @@ mod tests {
     }
 
     fn game(appid: &str, name: &str, play: i64) -> ArtGame {
-        ArtGame { appid: appid.into(), name: name.into(), playtime_minutes: play }
+        ArtGame { appid: appid.into(), name: name.into(), playtime_minutes: play, priority: 0 }
+    }
+
+    #[test]
+    fn progress_gate_fires_immediately_on_first_cover_then_throttles() {
+        let gate = progress_gate(Duration::from_secs(60));
+        assert!(gate(), "first cover must notify immediately");
+        assert!(!gate(), "subsequent covers within the window are throttled");
+        let zero = progress_gate(Duration::ZERO);
+        assert!(zero());
+        assert!(zero());
+    }
+
+    #[test]
+    fn art_games_tags_queued_pinned_and_installed_priorities() {
+        let conn = crate::db::open(Path::new(":memory:")).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES ('s', '10', 'Backlog', 500, 0)", []).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES ('s', '20', 'Installed', 50, 1)", []).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES ('s', '30', 'Queued', 5, 0)", []).unwrap();
+        conn.execute("INSERT INTO owned_games (store_account, appid, name, playtime_minutes, installed) VALUES ('s', '40', 'Pinned', 1, 0)", []).unwrap();
+        conn.execute("INSERT INTO prefs_queue (uuid, appid, position) VALUES ('u', '30', 0)", []).unwrap();
+        conn.execute("INSERT INTO plan_pins (uuid, appid, lane) VALUES ('u', '40', 0)", []).unwrap();
+        let games = art_games(&conn).unwrap();
+        let prio = |id: &str| games.iter().find(|g| g.appid == id).unwrap().priority;
+        assert_eq!((prio("10"), prio("20"), prio("30"), prio("40")), (0, 1, 2, 2));
     }
 
     fn options(lookup: bool) -> FillOptions {

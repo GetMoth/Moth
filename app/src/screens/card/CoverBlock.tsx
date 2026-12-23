@@ -3,7 +3,7 @@ import { useApi } from "../../api";
 import { refreshCovers } from "../../api/covers";
 import type { CoverControls } from "../../bindings/CoverControls";
 import { Button } from "../../components/Button";
-import { coverImage } from "../../components/coverImage";
+import { coverImage, useCoverUrlsVersion } from "../../components/coverImage";
 import { useShell } from "../../shell/context";
 import { useUndoable } from "../../shell/useUndoable";
 import { PopMenu, type PopItem } from "./PopMenu";
@@ -11,6 +11,7 @@ import { t } from "../../i18n/t";
 
 /** In Moth → Cover: a thumbnail, where the art came from, and Change; searching for art and removing a custom cover sit in `···`. Rust opens the file dialog; this only asks. */
 export function CoverBlock({ appid, name }: { appid: string; name: string }) {
+  useCoverUrlsVersion();
   const api = useApi();
   const undoable = useUndoable();
   const { revision, openDialog } = useShell();
