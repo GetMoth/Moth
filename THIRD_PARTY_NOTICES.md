@@ -13,13 +13,13 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 239 |
-| MIT | 134 |
+| MIT OR Apache-2.0 | 233 |
+| MIT | 132 |
 | Apache-2.0 OR MIT | 58 |
 | Unicode-3.0 | 19 |
-| MIT/Apache-2.0 | 13 |
-| Unlicense OR MIT | 10 |
+| MIT/Apache-2.0 | 11 |
 | OFL-1.1 | 9 |
+| Unlicense OR MIT | 6 |
 | BSD-3-Clause | 5 |
 | MIT OR Apache-2.0 OR Zlib | 5 |
 | MPL-2.0 | 5 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (526)
+## Rust crates (512)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -116,7 +116,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | base64 | 0.23.1 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/marshallpierce/rust-base64 |
 | bit-set | 0.11.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/contain-rs/bit-vec |
 | bit-vec | 0.10.2 | Apache-2.0 OR MIT | src-tauri | https://github.com/contain-rs/bit-vec |
-| bitflags | 1.3.2 | MIT/Apache-2.0 | src-tauri | https://github.com/bitflags/bitflags |
 | bitflags | 2.13.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/bitflags/bitflags |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/utils |
 | block-buffer | 0.12.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/utils |
@@ -124,7 +123,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | blocking | 1.7.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/smol-rs/blocking |
 | brotli | 9.0.0 | BSD-3-Clause AND MIT | src-tauri | https://github.com/dropbox/rust-brotli |
 | brotli-decompressor | 6.0.1 | BSD-3-Clause/MIT | src-tauri | https://github.com/dropbox/rust-brotli-decompressor |
-| bs58 | 0.5.1 | MIT/Apache-2.0 | src-tauri | https://github.com/Nullus157/bs58-rs |
 | bumpalo | 3.20.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/fitzgen/bumpalo |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | src-tauri | https://github.com/Lokathor/bytemuck |
 | byteorder | 1.5.0 | Unlicense OR MIT | src-tauri | https://github.com/BurntSushi/byteorder |
@@ -143,7 +141,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | chacha20 | 0.9.1 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/RustCrypto/stream-ciphers |
 | chacha20 | 0.10.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/RustCrypto/stream-ciphers |
 | chacha20poly1305 | 0.10.1 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305 |
-| chrono | 0.4.45 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/chronotope/chrono |
+| chrono | 0.4.46 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/chronotope/chrono |
 | cipher | 0.4.4 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/traits |
 | clipboard-win | 5.4.3 | BSL-1.0 | src-tauri | https://github.com/DoumanAsh/clipboard-win |
 | combine | 4.6.7 | MIT | src-tauri | https://github.com/Marwes/combine |
@@ -168,10 +166,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | darling_core | 0.23.0 | MIT | src-tauri | https://github.com/TedDriggs/darling |
 | darling_macro | 0.23.0 | MIT | src-tauri | https://github.com/TedDriggs/darling |
 | dbus | 0.9.12 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
-| dbus-secret-service | 4.2.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/open-source-cooperative/dbus-secret-service.git |
-| defmt | 1.1.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/knurling-rs/defmt |
-| defmt-macros | 1.1.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/knurling-rs/defmt |
-| defmt-parser | 1.0.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/knurling-rs/defmt |
+| dbus-secret-service | 4.2.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/open-source-cooperative/dbus-secret-service.git |
 | deranged | 0.5.8 | MIT OR Apache-2.0 | src-tauri | https://github.com/jhpratt/deranged |
 | derive_more | 2.1.1 | MIT | src-tauri | https://github.com/JelteF/derive_more |
 | derive_more-impl | 2.1.1 | MIT | src-tauri | https://github.com/JelteF/derive_more |
@@ -292,10 +287,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | itoa | 1.0.18 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/dtolnay/itoa |
 | javascriptcore-rs | 2.1.0 | MIT | src-tauri | https://github.com/tauri-apps/javascriptcore-rs |
 | javascriptcore-rs-sys | 2.1.0 | MIT | src-tauri | https://github.com/tauri-apps/javascriptcore-rs |
-| jiff | 0.2.35 | Unlicense OR MIT | src-tauri | https://github.com/BurntSushi/jiff |
-| jiff-core | 0.1.0 | Unlicense OR MIT | src-tauri | https://github.com/BurntSushi/jiff |
-| jiff-tzdb | 0.1.8 | Unlicense OR MIT | src-tauri | https://github.com/BurntSushi/jiff |
-| jiff-tzdb-platform | 0.1.3 | Unlicense OR MIT | src-tauri | https://github.com/BurntSushi/jiff |
 | jni | 0.21.1 | MIT/Apache-2.0 | src-tauri | https://github.com/jni-rs/jni-rs |
 | jni-sys | 0.3.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/jni-rs/jni-sys |
 | jni-sys | 0.4.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/jni-rs/jni-sys |
@@ -388,8 +379,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | rand_core | 0.10.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-random/rand_core |
 | rand_pcg | 0.10.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-random/rngs |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/rust-windowing/raw-window-handle |
-| ref-cast | 1.0.27 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/ref-cast |
-| ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 | src-tauri | https://github.com/dtolnay/ref-cast |
 | regex | 1.13.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
 | regex-automata | 0.4.19 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
 | regex-syntax | 0.8.12 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/regex |
@@ -408,8 +397,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | src-tauri | https://github.com/dtolnay/ryu |
 | same-file | 1.0.6 | Unlicense/MIT | src-tauri | https://github.com/BurntSushi/same-file |
 | schemars | 0.8.22 | MIT | src-tauri | https://github.com/GREsau/schemars |
-| schemars | 0.9.0 | MIT | src-tauri | https://github.com/GREsau/schemars |
-| schemars | 1.2.2 | MIT | src-tauri | https://github.com/GREsau/schemars |
 | schemars_derive | 0.8.22 | MIT | src-tauri | https://github.com/GREsau/schemars |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/bluss/scopeguard |
 | secret-service | 4.0.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/hwchen/secret-service-rs.git |
@@ -441,7 +428,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | smallvec | 1.16.3 | MIT OR Apache-2.0 | moth-core | https://github.com/servo/rust-smallvec |
 | socket-pktinfo | 0.4.1 | MIT | src-tauri | https://github.com/pixsper/socket-pktinfo |
 | socket2 | 0.6.5 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/socket2 |
-| softbuffer | 0.4.8 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-windowing/softbuffer |
 | soup3 | 0.9.0 | MIT | src-tauri | https://gitlab.gnome.org/World/Rust/soup3-rs |
 | soup3-sys | 0.9.0 | MIT | src-tauri | https://gitlab.gnome.org/World/Rust/soup3-rs |
 | spake2 | 0.4.0 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/PAKEs/tree/master/spake2 |
@@ -461,18 +447,18 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | sysinfo | 0.36.1 | MIT | src-tauri | https://github.com/GuillaumeGomez/sysinfo |
 | tao | 0.38.0 | Apache-2.0 | src-tauri | https://github.com/tauri-apps/tao |
 | tao-macros | 0.1.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/tauri-apps/tao |
-| tauri | 2.13.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
-| tauri-codegen | 2.8.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
-| tauri-macros | 2.8.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
+| tauri | 2.13.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
+| tauri-codegen | 2.8.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
+| tauri-macros | 2.8.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
 | tauri-plugin-clipboard-manager | 2.5.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-dialog | 2.9.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-fs | 2.8.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-log | 2.10.2 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-notification | 2.8.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-opener | 2.7.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/plugins-workspace |
-| tauri-runtime | 2.13.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
-| tauri-runtime-wry | 2.13.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
-| tauri-utils | 2.11.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
+| tauri-runtime | 2.13.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
+| tauri-runtime-wry | 2.14.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
+| tauri-utils | 2.11.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
 | tauri-winrt-notification | 0.7.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/tauri-apps/winrt-notification |
 | tendril | 0.5.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/html5ever |
 | termcolor | 1.4.1 | Unlicense OR MIT | src-tauri | https://github.com/BurntSushi/termcolor |
@@ -642,7 +628,7 @@ Production dependencies of the frontend (`app/`). `worker/` has no runtime depen
 
 Each distinct licence text appears once, followed by the components that use it and their copyright lines.
 These components ship no licence file of their own; the standard text of their declared licence applies:
-`alloc-stdlib 0.3.0`, `clipboard-win 5.4.3`, `defmt-parser 1.0.0`, `difflib 0.4.0`, `dlopen2 0.8.2`, `dlopen2_derive 0.4.3`, `jni-sys-macros 0.4.1`, `libappindicator-sys 0.10.0`, `ndk 0.9.0`, `ndk-context 0.1.1`, `ndk-sys 0.6.0+11769913`, `rsqlite-vfs 0.2.0`, `selectors 0.41.0`, `ts-rs 12.0.1`, `ts-rs-macros 12.0.1`, `webview2-com 0.39.1`, `webview2-com-macros 0.8.1`, `webview2-com-sys 0.39.1`, `qrcode-generator 2.0.4 (npm)`.
+`alloc-stdlib 0.3.0`, `clipboard-win 5.4.3`, `difflib 0.4.0`, `dlopen2 0.8.2`, `dlopen2_derive 0.4.3`, `jni-sys-macros 0.4.1`, `libappindicator-sys 0.10.0`, `ndk 0.9.0`, `ndk-context 0.1.1`, `ndk-sys 0.6.0+11769913`, `rsqlite-vfs 0.2.0`, `selectors 0.41.0`, `ts-rs 12.0.1`, `ts-rs-macros 12.0.1`, `webview2-com 0.39.1`, `webview2-com-macros 0.8.1`, `webview2-com-sys 0.39.1`, `qrcode-generator 2.0.4 (npm)`.
 
 ### 1. Permission is hereby granted, free of charge, to any
 
@@ -668,7 +654,6 @@ Used by:
 - atomic-waker 1.1.2
 - bit-set 0.11.1: Copyright (c) 2023 The Rust Project Developers
 - bit-vec 0.10.2: Copyright (c) 2023 The Rust Project Developers
-- bitflags 1.3.2: Copyright (c) 2014 The Rust Project Developers
 - bitflags 2.13.1: Copyright (c) 2014 The Rust Project Developers
 - block-buffer 0.10.4: Copyright (c) 2018-2019 The RustCrypto Project Developers
 - block-buffer 0.12.2: Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -699,9 +684,7 @@ Used by:
 - ctor 1.0.13
 - curve25519-dalek-derive 0.1.1
 - dbus 0.9.12: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
-- dbus-secret-service 4.2.0: Copyright (c) 2016 secret-service Developers
-- defmt 1.1.1: Copyright (c) Ferrous Systems
-- defmt-macros 1.1.1: Copyright (c) Ferrous Systems
+- dbus-secret-service 4.2.1: Copyright (c) 2016 secret-service Developers
 - deranged 0.5.8: Copyright (c) 2024 Jacob Pratt et al.
 - digest 0.10.7: Copyright (c) 2017 Artyom Pavlov
 - digest 0.11.3: Copyright (c) 2017-2025 RustCrypto Developers; Copyright (c) 2017 Artyom Pavlov
@@ -848,8 +831,6 @@ Used by:
 - rand_core 0.10.1: Copyright (c) 2018-2026 The Rand Project Developers
 - rand_core 0.6.4: Copyright 2018 Developers of the Rand project; Copyright (c) 2014 The Rust Project Developers
 - rand_pcg 0.10.2: Copyright (c) 2014-2017 Melissa O'Neill and PCG Project contributors; Copyright 2018 Developers of the Rand project
-- ref-cast 1.0.27
-- ref-cast-impl 1.0.27
 - regex 1.13.2: Copyright (c) 2014 The Rust Project Developers
 - regex-automata 0.4.19: Copyright (c) 2014 The Rust Project Developers
 - regex-syntax 0.8.12: Copyright (c) 2014 The Rust Project Developers
@@ -885,7 +866,6 @@ Used by:
 - smallvec 1.15.2: Copyright (c) 2018 The Servo Project Developers
 - smallvec 1.16.3: Copyright (c) 2018 The Servo Project Developers
 - socket2 0.6.5: Copyright (c) 2014 Alex Crichton
-- softbuffer 0.4.8: Copyright 2022 Kirill Chibisov
 - stable_deref_trait 1.2.1: Copyright (c) 2017 Robert Grosse
 - string_cache 0.11.0: Copyright (c) 2012-2013 Mozilla Foundation
 - syn 2.0.119
@@ -1014,13 +994,11 @@ Used by:
 - base64 0.23.1
 - bit-set 0.11.1
 - bit-vec 0.10.2
-- bitflags 1.3.2
 - bitflags 2.13.1
 - block-buffer 0.10.4
 - block-buffer 0.12.2
 - block-padding 0.3.3
 - blocking 1.7.0
-- bs58 0.5.1
 - bumpalo 3.20.3
 - camino 1.2.5
 - cbc 0.1.2
@@ -1039,9 +1017,7 @@ Used by:
 - crypto-common 0.1.7
 - crypto-common 0.2.2
 - curve25519-dalek-derive 0.1.1
-- dbus-secret-service 4.2.0
-- defmt 1.1.1
-- defmt-macros 1.1.1
+- dbus-secret-service 4.2.1
 - digest 0.10.7
 - digest 0.11.3
 - displaydoc 0.2.7
@@ -1377,7 +1353,6 @@ Used by:
 - @phosphor-icons/web 2.1.2 (npm): Copyright (c) 2020-2021 Phosphor Icons
 - @tauri-apps/api 2.13.0 (npm): Copyright (c) 2017 - Present Tauri Apps Contributors
 - arboard 3.6.1: Copyright (c) 2022 The Arboard contributors
-- bs58 0.5.1: Copyright (c) 2016 The roaring-rs developers.
 - cfb 0.14.0: Copyright (c) 2017 Matthew D. Steele
 - crc32fast 1.5.1: Copyright (c) 2018 Sam Rijs, Alex Crichton and contributors
 - darling 0.23.0: Copyright (c) 2017 Ted Driggs
@@ -1406,8 +1381,6 @@ Used by:
 - rfd 0.18.0: Copyright (c) 2022 Bartłomiej Maryńczak
 - scheduler 0.28.0 (npm): Copyright (c) Meta Platforms, Inc. and affiliates.
 - schemars 0.8.22: Copyright (c) 2019 Graham Esau
-- schemars 0.9.0: Copyright (c) 2019 Graham Esau
-- schemars 1.2.2: Copyright (c) 2019 Graham Esau
 - schemars_derive 0.8.22: Copyright (c) 2019 Graham Esau
 - serialize-to-javascript 0.1.2: Copyright (c) 2021 Chip Reed
 - serialize-to-javascript-impl 0.1.2: Copyright (c) 2021 Chip Reed
@@ -1417,18 +1390,18 @@ Used by:
 - sqlite-wasm-rs 0.6.3: Copyright (c) 2024 Spxg
 - static_assertions 1.1.0: Copyright (c) 2017 Nikolai Vazquez
 - tao-macros 0.1.4: Copyright (c) 2022 - Present Tauri Apps Contributors
-- tauri 2.13.0: Copyright (c) 2017 - Present Tauri Apps Contributors
-- tauri-codegen 2.8.0: Copyright (c) 2017 - Present Tauri Apps Contributors
-- tauri-macros 2.8.0: Copyright (c) 2017 - Present Tauri Apps Contributors
+- tauri 2.13.1: Copyright (c) 2017 - Present Tauri Apps Contributors
+- tauri-codegen 2.8.1: Copyright (c) 2017 - Present Tauri Apps Contributors
+- tauri-macros 2.8.1: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-plugin-clipboard-manager 2.5.0: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-plugin-dialog 2.9.0: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-plugin-fs 2.8.0: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-plugin-log 2.10.2: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-plugin-notification 2.8.1: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-plugin-opener 2.7.3: Copyright (c) 2017 - Present Tauri Apps Contributors
-- tauri-runtime 2.13.0: Copyright (c) 2017 - Present Tauri Apps Contributors
-- tauri-runtime-wry 2.13.0: Copyright (c) 2017 - Present Tauri Apps Contributors
-- tauri-utils 2.11.0: Copyright (c) 2017 - Present Tauri Apps Contributors
+- tauri-runtime 2.13.1: Copyright (c) 2017 - Present Tauri Apps Contributors
+- tauri-runtime-wry 2.14.0: Copyright (c) 2017 - Present Tauri Apps Contributors
+- tauri-utils 2.11.1: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tauri-winrt-notification 0.7.3: Copyright (c) 2017 - Present Tauri Apps Contributors
 - tiff 0.11.3: Copyright (c) 2018 PistonDevelopers
 - tinyvec_macros 0.1.1: Copyright (c) 2020 Soveu
@@ -1491,8 +1464,6 @@ Used by:
 - proc-macro2 1.0.107
 - quote 1.0.47
 - raw-window-handle 0.6.2
-- ref-cast 1.0.27
-- ref-cast-impl 1.0.27
 - rustc-hash 2.1.3
 - rustversion 1.0.23
 - ryu 1.0.23
@@ -1509,18 +1480,18 @@ Used by:
 - syn 3.0.3
 - syn 3.0.9
 - sync_wrapper 1.0.2
-- tauri 2.13.0
-- tauri-codegen 2.8.0
-- tauri-macros 2.8.0
+- tauri 2.13.1
+- tauri-codegen 2.8.1
+- tauri-macros 2.8.1
 - tauri-plugin-clipboard-manager 2.5.0
 - tauri-plugin-dialog 2.9.0
 - tauri-plugin-fs 2.8.0
 - tauri-plugin-log 2.10.2
 - tauri-plugin-notification 2.8.1
 - tauri-plugin-opener 2.7.3
-- tauri-runtime 2.13.0
-- tauri-runtime-wry 2.13.0
-- tauri-utils 2.11.0
+- tauri-runtime 2.13.1
+- tauri-runtime-wry 2.14.0
+- tauri-utils 2.11.1
 - tauri-winrt-notification 0.7.3
 - thiserror 1.0.69
 - thiserror 2.0.20
@@ -1999,10 +1970,6 @@ Used by:
 - generic-array 0.14.7: Copyright (c) 2015 Bartłomiej Kamiński
 - javascriptcore-rs 2.1.0: Copyright (c) 2013-2021, The Gtk-rs Project Developers.; Copyright (c) 2021, Tauri Programme within The Commons Conservancy.
 - javascriptcore-rs-sys 2.1.0: Copyright (c) 2013-2017, The Gtk-rs Project Developers.
-- jiff 0.2.35: Copyright (c) 2015 Andrew Gallant
-- jiff-core 0.1.0: Copyright (c) 2015 Andrew Gallant
-- jiff-tzdb 0.1.8: Copyright (c) 2015 Andrew Gallant
-- jiff-tzdb-platform 0.1.3: Copyright (c) 2015 Andrew Gallant
 - jni 0.21.1: Copyright (c) 2016 Prevoty, Inc. and jni-rs contributors
 - memchr 2.8.3: Copyright (c) 2015 Andrew Gallant
 - nix 0.29.0: Copyright (c) 2015 Carl Lerche + nix-rust Authors
@@ -2403,53 +2370,7 @@ SPDX-License-Identifier: Unicode-3.0
 Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ```
 
-### 10. This is free and unencumbered software released into the public domain.
-
-Used by:
-
-- aho-corasick 1.1.5
-- byteorder 1.5.0
-- byteorder-lite 0.1.0
-- csv 1.4.0
-- csv-core 0.1.13
-- jiff 0.2.35
-- jiff-core 0.1.0
-- jiff-tzdb 0.1.8
-- jiff-tzdb-platform 0.1.3
-- memchr 2.8.3
-- same-file 1.0.6
-- termcolor 1.4.1
-- walkdir 2.5.0
-- winapi-util 0.1.11
-
-```text
-This is free and unencumbered software released into the public domain.
-
-Anyone is free to copy, modify, publish, use, compile, sell, or
-distribute this software, either in source code form or as a compiled
-binary, for any purpose, commercial or non-commercial, and by any
-means.
-
-In jurisdictions that recognize copyright laws, the author or authors
-of this software dedicate any and all copyright interest in the
-software to the public domain. We make this dedication for the benefit
-of the public at large and to the detriment of our heirs and
-successors. We intend this dedication to be an overt act of
-relinquishment in perpetuity of all present and future rights to this
-software under copyright law.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
-
-For more information, please refer to <http://unlicense.org/>
-```
-
-### 11. The gtk-rs Project is licensed under the MIT license, see the LICENSE file or
+### 10. The gtk-rs Project is licensed under the MIT license, see the LICENSE file or
 
 Used by:
 
@@ -2484,6 +2405,48 @@ LGPL or other licenses. For more information check the license of each GNOME
 library.
 ```
 
+### 11. This is free and unencumbered software released into the public domain.
+
+Used by:
+
+- aho-corasick 1.1.5
+- byteorder 1.5.0
+- byteorder-lite 0.1.0
+- csv 1.4.0
+- csv-core 0.1.13
+- memchr 2.8.3
+- same-file 1.0.6
+- termcolor 1.4.1
+- walkdir 2.5.0
+- winapi-util 0.1.11
+
+```text
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org/>
+```
+
 ### 12. This project is dual-licensed under the Unlicense and MIT licenses.
 
 Used by:
@@ -2492,10 +2455,6 @@ Used by:
 - byteorder 1.5.0
 - csv 1.4.0
 - csv-core 0.1.13
-- jiff 0.2.35
-- jiff-core 0.1.0
-- jiff-tzdb 0.1.8
-- jiff-tzdb-platform 0.1.3
 - memchr 2.8.3
 - same-file 1.0.6
 - termcolor 1.4.1
@@ -2532,7 +2491,152 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### 14. Apache License
+### 14. Redistribution and use in source and binary forms, with or without
+
+Used by:
+
+- ed25519-dalek 2.2.0: Copyright (c) 2017-2019 isis agora lovecruft. All rights reserved.
+- if-addrs 0.15.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
+- if-addrs 0.16.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
+- moxcms 0.8.1: Copyright (c) Radzivon Bartoshyk. All rights reserved.
+- pxfm 0.1.30: Copyright (c) Radzivon Bartoshyk. All rights reserved.
+- subtle 2.6.1: Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.; Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
+
+```text
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 15. This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+Used by:
+
+- @fontsource-variable/noto-sans-arabic 5.3.1 (npm): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+- @fontsource-variable/noto-sans-hebrew 5.3.1 (npm): Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
+- @fontsource-variable/onest 5.3.2 (npm): Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
+- @fontsource/geist-mono 5.3.1 (npm): Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) GeistMono-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+- @fontsource/instrument-sans 5.3.1 (npm): Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+- @fontsource/unbounded 5.3.1 (npm): Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+
+```text
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+```
+
+### 16. Apache License
 
 Used by:
 
@@ -2541,7 +2645,6 @@ Used by:
 - dbus 0.9.12: Copyright 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
 - ipnet 2.12.1: Copyright 2017 Juniper Networks, Inc.
 - libdbus-sys 0.2.7: Copyright 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
-- softbuffer 0.4.8: Copyright 2022 Kirill Chibisov
 
 ```text
 Apache License
@@ -2744,151 +2847,6 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
-```
-
-### 15. Redistribution and use in source and binary forms, with or without
-
-Used by:
-
-- ed25519-dalek 2.2.0: Copyright (c) 2017-2019 isis agora lovecruft. All rights reserved.
-- if-addrs 0.15.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
-- if-addrs 0.16.0: Copyright 2018 MaidSafe.net limited.; Copyright 2020 messense
-- moxcms 0.8.1: Copyright (c) Radzivon Bartoshyk. All rights reserved.
-- pxfm 0.1.30: Copyright (c) Radzivon Bartoshyk. All rights reserved.
-- subtle 2.6.1: Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.; Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
-
-```text
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-1. Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright
-notice, this list of conditions and the following disclaimer in the
-documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
-IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
-TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
-PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
-### 16. This Font Software is licensed under the SIL Open Font License, Version 1.1.
-
-Used by:
-
-- @fontsource-variable/noto-sans-arabic 5.3.1 (npm): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
-- @fontsource-variable/noto-sans-hebrew 5.3.1 (npm): Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
-- @fontsource-variable/onest 5.3.2 (npm): Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
-- @fontsource/geist-mono 5.3.1 (npm): Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) GeistMono-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
-- @fontsource/instrument-sans 5.3.1 (npm): Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
-- @fontsource/unbounded 5.3.1 (npm): Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
-
-```text
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
 ### 17. Copyrights in the Rand project are retained by their contributors. No
@@ -7267,7 +7225,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Used by:
 
-- chrono 0.4.45: Apache 2.0 License [2]. Copyright (c) 2014--2026, Kang Seonghoon and; Copyright (c) 2014, Kang Seonghoon.
+- chrono 0.4.46: Apache 2.0 License [2]. Copyright (c) 2014--2026, Kang Seonghoon and; Copyright (c) 2014, Kang Seonghoon.
 
 ```text
 Rust-chrono is dual-licensed under The MIT License [1] and
