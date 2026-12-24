@@ -13,7 +13,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 233 |
+| MIT OR Apache-2.0 | 234 |
 | MIT | 132 |
 | Apache-2.0 OR MIT | 58 |
 | Unicode-3.0 | 19 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (512)
+## Rust crates (513)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -298,7 +298,8 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | keyring | 3.6.3 | MIT OR Apache-2.0 | src-tauri | https://github.com/hwchen/keyring-rs.git |
 | libappindicator | 0.10.0 | Apache-2.0 OR MIT | src-tauri |  |
 | libappindicator-sys | 0.10.0 | Apache-2.0 OR MIT | src-tauri |  |
-| libc | 0.2.191 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/rust-lang/libc |
+| libc | 0.2.191 | MIT OR Apache-2.0 | moth-core | https://github.com/rust-lang/libc |
+| libc | 0.2.192 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/libc |
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
 | libloading | 0.9.1 | ISC | src-tauri | https://github.com/nagisa/rust_libloading/ |
 | libsqlite3-sys | 0.40.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
@@ -776,6 +777,7 @@ Used by:
 - keyboard-types 0.8.3: Copyright (c) 2017 Pyfisch
 - keyring 3.6.3: Copyright (c) 2016 keyring Developers
 - libc 0.2.191: Copyright (c) The Rust Project Developers
+- libc 0.2.192: Copyright (c) The Rust Project Developers
 - libdbus-sys 0.2.7: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
 - libsqlite3-sys 0.40.0: Copyright (c) 2014 The rusqlite developers
 - linux-raw-sys 0.12.1
@@ -1456,6 +1458,7 @@ Used by:
 - image 0.25.10
 - itoa 1.0.18
 - libc 0.2.191
+- libc 0.2.192
 - miniz_oxide 0.8.9
 - num_enum 0.7.6
 - num_enum_derive 0.7.6
