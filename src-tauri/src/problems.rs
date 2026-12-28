@@ -222,7 +222,7 @@ fn install_panic_hook() {
 }
 
 fn boot_time() -> u64 {
-    sysinfo::System::boot_time()
+    sysinfo::System::boot_time().unwrap_or(0)
 }
 
 /// Startup: remembers the logs folder, installs the panic hook, and checks whether the last run
@@ -327,7 +327,7 @@ pub fn snapshot(state: &AppState) -> anyhow::Result<HealthSnapshot> {
         day: chrono::Local::now().format("%Y-%m-%d").to_string(),
         version: about.version,
         build: moth_core::build_stamp::label(&about.build),
-        os: sysinfo::System::long_os_version().unwrap_or_else(|| std::env::consts::OS.to_string()),
+        os: sysinfo::System::long_os_version().unwrap_or_else(|_| std::env::consts::OS.to_string()),
         session: session_kind(),
         desktop: std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(),
         webview: tauri::webview_version().unwrap_or_else(|_| "unknown".into()),

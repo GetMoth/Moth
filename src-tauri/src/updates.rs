@@ -446,7 +446,7 @@ pub fn download_verified(lang: Lang, url: &str, dest: &Path, expected_sha: &str,
         }
         wiping.check()?;
         file.sync_all().map_err(|e| save_failed(lang, &e))?;
-        if !update::sha256_matches(&format!("{:x}", hash.finalize()), expected_sha) {
+        if !update::sha256_matches(&hash.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>(), expected_sha) {
             return Err(tr(lang, "The download was damaged, so Moth deleted it and installed nothing. Try again."));
         }
         place_part(lang, &part, dest, wiping)
@@ -752,7 +752,7 @@ mod tests {
     }
 
     fn sha(bytes: &[u8]) -> String {
-        format!("{:x}", Sha256::digest(bytes))
+        Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
     }
 
     fn manifest_json(version: &str, hash: &str) -> String {

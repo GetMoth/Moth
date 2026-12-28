@@ -256,8 +256,8 @@ fn vulkan_drivers() -> u32 {
 /// Free space on the disk that holds `path`: the mount point that is its longest prefix.
 pub(crate) fn free_bytes(path: &Path) -> Option<u64> {
     let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let disks = sysinfo::Disks::new_with_refreshed_list();
-    disks.list().iter().filter(|d| path.starts_with(d.mount_point())).max_by_key(|d| d.mount_point().as_os_str().len()).map(|d| d.available_space())
+    let disks = sysinfo::Disks::new_with_refreshed_list().ok()?;
+    disks.iter().filter(|d| path.starts_with(d.mount_point())).max_by_key(|d| d.mount_point().as_os_str().len()).map(|d| d.available_space())
 }
 
 pub fn diagnosis(lang: moth_core::i18n::Lang, data_dir: &Path) -> Diagnosis {

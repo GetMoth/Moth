@@ -286,7 +286,7 @@ fn the_tables_change_only_together_with_the_version() {
     let dir = scratch("shape");
     let conn = template_in(&dir);
     let shape: Vec<String> = user_tables(&conn).into_iter().map(|t| format!("{t}({})", columns(&conn, &t).join(","))).collect();
-    let digest = format!("{:x}", sha2::Sha256::digest(shape.join(";")));
+    let digest: String = sha2::Sha256::digest(shape.join(";")).iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!((VERSION, digest.as_str()), (31, "627e70fc31305132d2f5d22459408768ca08adb755e5f235525616eff9401d4a"), "a table or column changed: add a numbered step, raise VERSION, undo it in reshape_to, then update this pair");
     std::fs::remove_dir_all(&dir).ok();
 }

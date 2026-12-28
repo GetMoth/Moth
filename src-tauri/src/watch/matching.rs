@@ -23,7 +23,7 @@ pub struct Proc {
 /// The processes of one refresh and the account Moth runs as.
 #[derive(Default)]
 pub struct Procs {
-    sys: System,
+    sys: Option<System>,
     list: HashMap<u32, Proc>,
     own: Option<Uid>,
 }
@@ -115,9 +115,16 @@ pub fn refresh_processes(sys: &mut Procs) -> bool {
     if crate::flatpak::sandboxed() {
         return apply_host_processes(sys, crate::flatpak::host_processes(), crate::flatpak::own_user());
     }
-    sys.sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, process_refresh());
-    sys.own = sysinfo::get_current_pid().ok().and_then(|pid| sys.sys.process(pid)).and_then(|p| p.user_id()).cloned();
-    sys.list = sys.sys.processes().iter().map(|(pid, p)| read(pid, p)).collect();
+    let system = match sys.sys.take().map_or_else(System::new, Ok) {
+        Ok(system) => sys.sys.insert(system),
+        Err(e) => {
+            log::warn!("watch: the processes could not be read: {e}");
+            return false;
+        }
+    };
+    system.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, process_refresh());
+    sys.own = sysinfo::get_current_pid().ok().and_then(|pid| system.process(pid)).and_then(|p| p.user_id()).cloned();
+    sys.list = system.processes().iter().map(|(pid, p)| read(pid, p)).collect();
     true
 }
 

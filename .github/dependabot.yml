@@ -38,6 +38,9 @@ updates:
         patterns: ["@tauri-apps/*"]
       npm:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
 
   - package-ecosystem: gradle
     directory: /src-tauri/gen/android

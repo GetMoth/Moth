@@ -13,7 +13,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 234 |
+| MIT OR Apache-2.0 | 235 |
 | MIT | 132 |
 | Apache-2.0 OR MIT | 58 |
 | Unicode-3.0 | 19 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (513)
+## Rust crates (514)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -302,14 +302,14 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | libc | 0.2.192 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/libc |
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT | src-tauri | https://github.com/diwic/dbus-rs |
 | libloading | 0.9.1 | ISC | src-tauri | https://github.com/nagisa/rust_libloading/ |
-| libsqlite3-sys | 0.40.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
+| libsqlite3-sys | 0.41.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/sunfishcode/linux-raw-sys |
 | litemap | 0.8.3 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | src-tauri | https://github.com/Amanieu/parking_lot |
 | log | 0.4.35 | MIT OR Apache-2.0 | src-tauri | https://github.com/rust-lang/log |
 | lru-slab | 0.1.2 | MIT OR Apache-2.0 OR Zlib | src-tauri | https://github.com/Ralith/lru-slab |
 | markup5ever | 0.40.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/html5ever |
-| mdns-sd | 0.21.6 | Apache-2.0 OR MIT | src-tauri | https://github.com/keepsimple1/mdns-sd |
+| mdns-sd | 0.23.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/keepsimple1/mdns-sd |
 | memchr | 2.8.3 | Unlicense OR MIT | moth-core, src-tauri | https://github.com/BurntSushi/memchr |
 | memoffset | 0.9.1 | MIT | src-tauri | https://github.com/Gilnaa/memoffset |
 | mime | 0.3.17 | MIT OR Apache-2.0 | src-tauri | https://github.com/hyperium/mime |
@@ -388,7 +388,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | rfd | 0.18.0 | MIT | src-tauri | https://github.com/PolyMeilex/rfd |
 | ring | 0.17.14 | Apache-2.0 AND ISC | src-tauri | https://github.com/briansmith/ring |
 | rsqlite-vfs | 0.2.0 | MIT | src-tauri | https://github.com/Spxg/sqlite-wasm-rs |
-| rusqlite | 0.43.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
+| rusqlite | 0.44.0 | MIT | src-tauri | https://github.com/rusqlite/rusqlite |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/rust-lang/rustc-hash |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | src-tauri | https://github.com/bytecodealliance/rustix |
 | rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT | src-tauri | https://github.com/rustls/rustls |
@@ -433,7 +433,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | soup3-sys | 0.9.0 | MIT | src-tauri | https://gitlab.gnome.org/World/Rust/soup3-rs |
 | spake2 | 0.4.0 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/RustCrypto/PAKEs/tree/master/spake2 |
 | spin | 0.9.9 | MIT | src-tauri | https://github.com/mvdnes/spin-rs.git |
-| sqlite-wasm-rs | 0.6.3 | MIT | src-tauri | https://github.com/Spxg/sqlite-wasm-rs |
+| sqlite-wasm-rs | 0.7.1 | MIT | src-tauri | https://github.com/Spxg/sqlite-wasm-rs |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | moth-core, src-tauri | https://github.com/storyyeller/stable_deref_trait |
 | static_assertions | 1.1.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/nvzqz/static-assertions-rs |
 | string_cache | 0.11.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/servo/string-cache |
@@ -445,7 +445,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | sync_wrapper | 1.0.2 | Apache-2.0 | src-tauri | https://github.com/Actyx/sync_wrapper |
 | synstructure | 0.13.2 | MIT | src-tauri | https://github.com/mystor/synstructure |
 | synstructure | 0.14.0 | MIT | moth-core, src-tauri | https://github.com/mystor/synstructure |
-| sysinfo | 0.36.1 | MIT | src-tauri | https://github.com/GuillaumeGomez/sysinfo |
+| sysinfo | 0.40.5 | MIT | src-tauri | https://github.com/GuillaumeGomez/sysinfo |
 | tao | 0.38.0 | Apache-2.0 | src-tauri | https://github.com/tauri-apps/tao |
 | tao-macros | 0.1.4 | MIT OR Apache-2.0 | src-tauri | https://github.com/tauri-apps/tao |
 | tauri | 2.13.1 | Apache-2.0 OR MIT | src-tauri | https://github.com/tauri-apps/tauri |
@@ -505,7 +505,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | urlpattern | 0.6.0 | MIT | src-tauri | https://github.com/denoland/rust-urlpattern |
 | utf16_iter | 1.0.5 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/utf16_iter |
 | utf8_iter | 1.0.4 | Apache-2.0 OR MIT | moth-core, src-tauri | https://github.com/hsivonen/utf8_iter |
-| uuid | 1.29.3 | Apache-2.0 OR MIT | src-tauri | https://github.com/uuid-rs/uuid |
+| uuid | 1.30.0 | Apache-2.0 OR MIT | src-tauri | https://github.com/uuid-rs/uuid |
 | walkdir | 2.5.0 | Unlicense/MIT | src-tauri | https://github.com/BurntSushi/walkdir |
 | want | 0.3.1 | MIT | src-tauri | https://github.com/seanmonstar/want |
 | wasm-bindgen | 0.2.127 | MIT OR Apache-2.0 | src-tauri | https://github.com/wasm-bindgen/wasm-bindgen |
@@ -552,6 +552,7 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | windows-result | 0.4.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-strings | 0.4.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.59.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.60.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
@@ -779,7 +780,7 @@ Used by:
 - libc 0.2.191: Copyright (c) The Rust Project Developers
 - libc 0.2.192: Copyright (c) The Rust Project Developers
 - libdbus-sys 0.2.7: Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
-- libsqlite3-sys 0.40.0: Copyright (c) 2014 The rusqlite developers
+- libsqlite3-sys 0.41.0: Copyright (c) 2014 The rusqlite developers
 - linux-raw-sys 0.12.1
 - lock_api 0.4.14: Copyright (c) 2016 The Rust Project Developers
 - log 0.4.35: Copyright (c) 2014 The Rust Project Developers
@@ -838,7 +839,7 @@ Used by:
 - regex-syntax 0.8.12: Copyright (c) 2014 The Rust Project Developers
 - reqwest 0.12.28: Copyright (c) 2016-2025 Sean McArthur
 - reqwest 0.13.4: Copyright (c) 2016-2026 Sean McArthur
-- rusqlite 0.43.0: Copyright (c) 2014 The rusqlite developers
+- rusqlite 0.44.0: Copyright (c) 2014 The rusqlite developers
 - rustc-hash 2.1.3
 - rustix 1.1.4
 - rustls 0.23.46: Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
@@ -904,7 +905,7 @@ Used by:
 - unicode-segmentation 1.13.3: Copyright (c) 2015 The Rust Project Developers
 - universal-hash 0.5.1: Copyright (c) 2019-2020 RustCrypto Developers
 - url 2.5.9: Copyright (c) 2013-2025 The rust-url developers
-- uuid 1.29.3: Copyright (c) 2014 The Rust Project Developers; Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
+- uuid 1.30.0: Copyright (c) 2014 The Rust Project Developers; Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
 - want 0.3.1: Copyright (c) 2018-2019 Sean McArthur
 - wasm-bindgen 0.2.127: Copyright (c) 2014 Alex Crichton
 - wasm-bindgen-futures 0.4.77: Copyright (c) 2014 Alex Crichton
@@ -1121,7 +1122,7 @@ Used by:
 - url 2.5.9
 - utf16_iter 1.0.5
 - utf8_iter 1.0.4
-- uuid 1.29.3
+- uuid 1.30.0
 - wasm-bindgen 0.2.127
 - wasm-bindgen-futures 0.4.77
 - wasm-bindgen-macro 0.2.127
@@ -1372,7 +1373,7 @@ Used by:
 - json-patch 5.0.0: Copyright (c) 2017 Ivan Dubrov
 - jsonptr 0.8.2: Copyright (c) 2022 Chance Dinkins
 - libappindicator 0.10.0: Copyright (c) 2017-2021 qDot; Copyright (c) 2021 Tauri Apps Contributors
-- mdns-sd 0.21.6: Copyright (c) 2021-2022, Han Xu, keepsimple@gmail.com
+- mdns-sd 0.23.1: Copyright (c) 2021-2022, Han Xu, keepsimple@gmail.com
 - miniz_oxide 0.8.9: Copyright 2013-2014 RAD Game Tools and Valve Software; Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC; Copyright (c) 2017 Frommi; Copyright (c) 2017-2024 oyvindln
 - muda 0.22.2: Copyright (c) 2022-2022 Tauri Programme within The Commons Conservancy
 - notify-rust 4.18.0: Copyright (c) 2017 Hendrik Sollich
@@ -1389,7 +1390,7 @@ Used by:
 - simd-adler32 0.3.10: Copyright (c) [2021] [Marvin Countryman]
 - socket-pktinfo 0.4.1: Copyright (c) 2025 Pixsper
 - spake2 0.4.0: Copyright (c) 2017-2023 Brian Warner
-- sqlite-wasm-rs 0.6.3: Copyright (c) 2024 Spxg
+- sqlite-wasm-rs 0.7.1: Copyright (c) 2024 Spxg
 - static_assertions 1.1.0: Copyright (c) 2017 Nikolai Vazquez
 - tao-macros 0.1.4: Copyright (c) 2022 - Present Tauri Apps Contributors
 - tauri 2.13.1: Copyright (c) 2017 - Present Tauri Apps Contributors
@@ -1705,7 +1706,7 @@ Used by:
 - iana-time-zone 0.1.65: Copyright 2020 Andrew Straw
 - jsonptr 0.8.2: Copyright 2024 Chance Dinkins
 - keyring 3.6.3: Copyright [2017] [keyring developers]
-- mdns-sd 0.21.6: Copyright [2021-2022] [Han Xu, keepsimple@gmail.com]
+- mdns-sd 0.23.1: Copyright [2021-2022] [Han Xu, keepsimple@gmail.com]
 - moxcms 0.8.1: Copyright 2024 Radzivon Bartoshyk
 - num_threads 0.1.7: Copyright 2021 Jacob Pratt
 - powerfmt 0.2.0: Copyright 2023 Jacob Pratt et al.
@@ -1738,6 +1739,7 @@ Used by:
 - windows-result 0.4.1: Copyright (c) Microsoft Corporation.
 - windows-strings 0.4.2: Copyright (c) Microsoft Corporation.
 - windows-strings 0.5.1: Copyright (c) Microsoft Corporation.
+- windows-sys 0.52.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.59.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.60.2: Copyright (c) Microsoft Corporation.
 - windows-sys 0.61.2: Copyright (c) Microsoft Corporation.
@@ -1987,7 +1989,7 @@ Used by:
 - soup3-sys 0.9.0: Copyright (c) 2013-2017, The Gtk-rs Project Developers.
 - spin 0.9.9: Copyright (c) 2014 Mathijs van de Nes
 - strsim 0.11.1: Copyright (c) 2015 Danny Guo; Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>; Copyright (c) 2018 Akash Kurdekar
-- sysinfo 0.36.1: Copyright (c) 2015 Guillaume Gomez
+- sysinfo 0.40.5: Copyright (c) 2015 Guillaume Gomez
 - termcolor 1.4.1: Copyright (c) 2015 Andrew Gallant
 - typenum 1.20.1: Copyright (c) 2014 Paho Lurie-Gregg
 - walkdir 2.5.0: Copyright (c) 2015 Andrew Gallant
@@ -2041,6 +2043,7 @@ Used by:
 - windows-result 0.4.1: Copyright (c) Microsoft Corporation.
 - windows-strings 0.4.2: Copyright (c) Microsoft Corporation.
 - windows-strings 0.5.1: Copyright (c) Microsoft Corporation.
+- windows-sys 0.52.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.59.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.60.2: Copyright (c) Microsoft Corporation.
 - windows-sys 0.61.2: Copyright (c) Microsoft Corporation.

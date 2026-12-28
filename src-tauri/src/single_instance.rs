@@ -270,22 +270,22 @@ pub fn release(app: &tauri::AppHandle) {
 pub struct SystemProcesses;
 
 impl SystemProcesses {
-    fn refreshed(pid: u32) -> sysinfo::System {
+    fn refreshed(pid: u32) -> Option<sysinfo::System> {
         use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, UpdateKind};
-        let mut sys = sysinfo::System::new();
+        let mut sys = sysinfo::System::new().ok()?;
         let kind = ProcessRefreshKind::nothing().with_exe(UpdateKind::Always);
         sys.refresh_processes_specifics(ProcessesToUpdate::Some(&[sysinfo::Pid::from_u32(pid)]), true, kind);
-        sys
+        Some(sys)
     }
 }
 
 impl Processes for SystemProcesses {
     fn is_alive(&self, pid: u32) -> bool {
-        Self::refreshed(pid).process(sysinfo::Pid::from_u32(pid)).is_some()
+        Self::refreshed(pid).is_some_and(|sys| sys.process(sysinfo::Pid::from_u32(pid)).is_some())
     }
 
     fn exe_name(&self, pid: u32) -> Option<String> {
-        let sys = Self::refreshed(pid);
+        let sys = Self::refreshed(pid)?;
         let exe = sys.process(sysinfo::Pid::from_u32(pid))?.exe()?;
         Some(exe.file_name()?.to_string_lossy().into_owned())
     }
@@ -295,7 +295,7 @@ impl Processes for SystemProcesses {
     }
 
     fn kill(&self, pid: u32) -> bool {
-        Self::refreshed(pid).process(sysinfo::Pid::from_u32(pid)).is_some_and(|p| p.kill())
+        Self::refreshed(pid).is_some_and(|sys| sys.process(sysinfo::Pid::from_u32(pid)).is_some_and(|p| p.kill()))
     }
 }
 

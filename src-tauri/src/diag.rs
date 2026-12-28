@@ -155,7 +155,7 @@ fn locale() -> String {
 /// The first lines of a launch: what runs where, then the database's version before and after opening it.
 pub fn startup(webview: Option<String>, repo_root: &Path, data_dir: &Path) {
     let build = option_env!("MOTH_BUILD_COMMIT").unwrap_or("none");
-    let os = sysinfo::System::long_os_version().unwrap_or_else(|| std::env::consts::OS.into());
+    let os = sysinfo::System::long_os_version().unwrap_or_else(|_| std::env::consts::OS.into());
     let offset_min = chrono::Local::now().offset().local_minus_utc() / 60;
     let data_kind = if data_dir == repo_root { "repo" } else { "app_data" };
     log::info!(
