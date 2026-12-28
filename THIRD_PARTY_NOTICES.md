@@ -13,7 +13,7 @@ licence, and a changed font may not use the original's Reserved Font Name.
 
 | Licence (SPDX) | Components |
 |---|---|
-| MIT OR Apache-2.0 | 235 |
+| MIT OR Apache-2.0 | 234 |
 | MIT | 132 |
 | Apache-2.0 OR MIT | 58 |
 | Unicode-3.0 | 19 |
@@ -82,7 +82,7 @@ under the Android Software Development Kit License and Google APIs Terms. Moth's
 permission under GPL-3.0 section 7 to link and convey it (`LICENSE-EXCEPTION.md`). It keeps the APK off F-Droid until
 the scanner is replaced with an open one (CameraX and ZXing), planned after the first release.
 
-## Rust crates (514)
+## Rust crates (513)
 
 Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, wasm32-unknown-unknown).
 
@@ -552,7 +552,6 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | windows-result | 0.4.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-strings | 0.4.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.52.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.59.0 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.60.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 | src-tauri | https://github.com/microsoft/windows-rs |
@@ -576,9 +575,9 @@ Normal dependencies of moth-core and src-tauri for the shipped targets (x86_64-u
 | yoke | 0.8.4 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.8.4 | Unicode-3.0 | moth-core, src-tauri | https://github.com/unicode-org/icu4x |
 | zbus | 4.4.0 | MIT | src-tauri | https://github.com/dbus2/zbus/ |
-| zbus | 5.19.0 | MIT | src-tauri | https://github.com/z-galaxy/zbus/ |
+| zbus | 5.19.1 | MIT | src-tauri | https://github.com/z-galaxy/zbus/ |
 | zbus_macros | 4.4.0 | MIT | src-tauri | https://github.com/dbus2/zbus/ |
-| zbus_macros | 5.19.0 | MIT | src-tauri | https://github.com/z-galaxy/zbus/ |
+| zbus_macros | 5.19.1 | MIT | src-tauri | https://github.com/z-galaxy/zbus/ |
 | zbus_names | 3.0.0 | MIT | src-tauri | https://github.com/dbus2/zbus/ |
 | zbus_names | 4.3.4 | MIT | src-tauri | https://github.com/z-galaxy/zbus/ |
 | zcheapstr | 1.1.0 | MIT | src-tauri | https://github.com/z-galaxy/zcheapstr/ |
@@ -933,9 +932,9 @@ Used by:
 - x11rb-protocol 0.14.0: Copyright 2019 x11rb Contributers
 - xdg-home 1.3.0
 - zbus 4.4.0: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
-- zbus 5.19.0: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
+- zbus 5.19.1: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - zbus_macros 4.4.0: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
-- zbus_macros 5.19.0: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
+- zbus_macros 5.19.1: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - zbus_names 3.0.0
 - zbus_names 4.3.4: Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - zcheapstr 1.1.0: Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
@@ -1739,7 +1738,6 @@ Used by:
 - windows-result 0.4.1: Copyright (c) Microsoft Corporation.
 - windows-strings 0.4.2: Copyright (c) Microsoft Corporation.
 - windows-strings 0.5.1: Copyright (c) Microsoft Corporation.
-- windows-sys 0.52.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.59.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.60.2: Copyright (c) Microsoft Corporation.
 - windows-sys 0.61.2: Copyright (c) Microsoft Corporation.
@@ -2043,7 +2041,6 @@ Used by:
 - windows-result 0.4.1: Copyright (c) Microsoft Corporation.
 - windows-strings 0.4.2: Copyright (c) Microsoft Corporation.
 - windows-strings 0.5.1: Copyright (c) Microsoft Corporation.
-- windows-sys 0.52.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.59.0: Copyright (c) Microsoft Corporation.
 - windows-sys 0.60.2: Copyright (c) Microsoft Corporation.
 - windows-sys 0.61.2: Copyright (c) Microsoft Corporation.
