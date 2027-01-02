@@ -75,6 +75,8 @@ jobs:
           test -f release/update-manifest.json && test -f release/update-manifest.json.sig
       - name: The GitHub manifest is the one this tag signed
         run: node scripts/sign_update_manifest.mjs verify release/update-manifest.json
+      - name: Take the release notes from the GitHub manifest
+        run: node -e 'const fs = require("fs"); const { notes } = JSON.parse(fs.readFileSync("release/update-manifest.json", "utf8")); fs.writeFileSync(`release-notes/${notes.version}.json`, JSON.stringify(notes, null, 2))'
       - name: Write the mirror manifest
         run: |
           one() {
