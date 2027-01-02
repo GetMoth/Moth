@@ -14,7 +14,7 @@ use tauri::webview::{PageLoadEvent, PageLoadPayload};
 use tauri::{AppHandle, Emitter, Manager, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 use moth_core::launch::Os;
-use moth_core::login_window::{block_reason, classify_navigation, counts_as_previous_host, epic_injection_script, has_origin_client, is_hand_off_landing, log_host, log_host_path, login_user_agent, LoginNav, LoginProvider, NavContext, StoreConnected};
+use moth_core::login_window::{block_reason, classify_navigation, counts_as_previous_host, epic_injection_script, has_origin_client, is_hand_off_landing, log_host, log_host_path, store_user_agent, LoginNav, LoginProvider, NavContext, StoreConnected};
 
 use crate::commands::AppState;
 use crate::wiping::Wiping;
@@ -298,6 +298,13 @@ fn start_url(provider: LoginProvider) -> Result<Url, String> {
     Url::parse(&text).map_err(|e| format!("bad login address: {e}"))
 }
 
+pub(crate) fn with_identity<'a>(builder: WebviewWindowBuilder<'a, tauri::Wry, AppHandle>) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    match store_user_agent(current_os()) {
+        Some(identity) => builder.user_agent(&identity),
+        None => builder,
+    }
+}
+
 fn build_window(app: &AppHandle, session: &Arc<Session>) -> Result<WebviewWindow, String> {
     let provider = session.provider;
     let main = app.get_webview_window(MAIN).ok_or("The main window is not open.")?;
@@ -308,9 +315,8 @@ fn build_window(app: &AppHandle, session: &Arc<Session>) -> Result<WebviewWindow
         .title(format!("Connect {}", provider.name()))
         .inner_size(480.0, 720.0)
         .resizable(true)
-        .incognito(true)
-        .user_agent(&login_user_agent(current_os()));
-    let mut builder = crate::platform::child_of(crate::platform::centered(builder), &main)?
+        .incognito(true);
+    let mut builder = crate::platform::child_of(crate::platform::centered(with_identity(builder)), &main)?
         .on_navigation(move |url| judge(&nav_app, &nav_session, url, false))
         .on_new_window(move |url, features| crate::store_login_popup::request(&pop_app, &pop_session, url, features))
         .on_page_load(move |_, payload| on_page(&load_app, &load_session, &payload, false));

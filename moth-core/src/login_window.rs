@@ -425,6 +425,11 @@ pub fn login_user_agent(os: Os) -> String {
     format!("Mozilla/5.0 ({platform}; rv:140.0) Gecko/20100101 Firefox/140.0")
 }
 
+/// The identity of the GOG and Epic windows; `None` keeps the engine's own. See "Identity" in `src-tauri/README.md`.
+pub fn store_user_agent(os: Os) -> Option<String> {
+    (os != Os::Windows).then(|| login_user_agent(os))
+}
+
 /// The Tauri event `store-connected`, sent to the main window when the login window is done.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(any(test, feature = "ts"), derive(ts_rs::TS), ts(export))]
@@ -989,6 +994,12 @@ mod tests {
             assert!(ua.starts_with("Mozilla/5.0 (") && ua.ends_with("Firefox/140.0"));
             assert!(!ua.contains("Moth") && !ua.contains("Tauri") && !ua.contains("WebKit"));
         }
+    }
+
+    #[test]
+    fn the_store_windows_keep_the_engines_own_identity_on_windows() {
+        assert_eq!(store_user_agent(Os::Windows), None);
+        assert_eq!(store_user_agent(Os::Linux), Some(login_user_agent(Os::Linux)));
     }
 
     #[test]
