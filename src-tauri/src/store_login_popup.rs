@@ -9,9 +9,9 @@ use std::sync::Arc;
 use tauri::webview::{NewWindowFeatures, NewWindowResponse};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry};
 
-use moth_core::login_window::{block_reason, classify_new_window, NavContext, is_popup_close, log_host, login_user_agent, popup_close_script, LoginNav};
+use moth_core::login_window::{block_reason, classify_new_window, NavContext, is_popup_close, log_host, popup_close_script, LoginNav};
 
-use crate::store_login_window::{current_os, judge, label, off_loop, on_page, Session};
+use crate::store_login_window::{judge, label, off_loop, on_page, with_identity, Session};
 
 /// Answers one `window.open` request: a popup tied to its opener, or a refusal.
 pub(crate) fn request(app: &AppHandle, session: &Arc<Session>, url: Url, features: NewWindowFeatures) -> NewWindowResponse<Wry> {
@@ -62,9 +62,8 @@ fn build(app: &AppHandle, session: &Arc<Session>, features: NewWindowFeatures, p
         .title(format!("{} sign-in", provider.name()))
         .inner_size(480.0, 640.0)
         .resizable(true)
-        .incognito(true)
-        .user_agent(&login_user_agent(current_os()));
-    builder = crate::platform::child_of(builder, &opener)?;
+        .incognito(true);
+    builder = crate::platform::child_of(with_identity(builder), &opener)?;
     if !placed {
         builder = crate::platform::centered(builder);
     }

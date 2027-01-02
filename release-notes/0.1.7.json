@@ -1,0 +1,23 @@
+{
+  "version": "0.1.7",
+  "date": "2027-01-02",
+  "summary": "Fixes the GOG and Epic sign-in windows on Windows, and updates two libraries on Linux for security.",
+  "changes": [
+    "The GOG and Epic sign-in windows on Windows no longer pass themselves off as Firefox, which could stop the \"are you human\" step from finishing.",
+    "Security updates for two libraries Moth uses on Linux."
+  ],
+  "sections": [
+    {
+      "title": "Windows",
+      "changes": [
+        "The GOG and Epic sign-in windows on Windows no longer pass themselves off as Firefox, which could stop the \"are you human\" step from finishing."
+      ]
+    },
+    {
+      "title": "Linux",
+      "changes": [
+        "Security updates for two libraries Moth uses on Linux."
+      ]
+    }
+  ]
+}

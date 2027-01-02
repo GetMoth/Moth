@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.7 (2027-01-02)
+
+Fixes the GOG and Epic sign-in windows on Windows, and updates two libraries on Linux for security.
+
+### Windows
+
+- The GOG and Epic sign-in windows on Windows no longer pass themselves off as Firefox, which could stop the "are you human" step from finishing ([#82](https://github.com/GetMoth/Moth/issues/82)).
+
+### Linux
+
+- Security updates for two libraries Moth uses on Linux.
+
 ## 0.1.6 (2026-12-23)
 
 Game lengths from HowLongToBeat work again, setup with a second device is simpler, and Moth finds more games and emulators by itself.

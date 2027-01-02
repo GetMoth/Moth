@@ -2526,8 +2526,12 @@ show Rust's message as the toast and refresh.
   per-window nonce; see "Security review fixes".)
 - Privacy: `incognito(true)` (WebKitGTK ephemeral data manager; WebView2 InPrivate), so Google/GOG/
   Epic cookies are not kept in Moth.
-- Identity: `login_user_agent(os)` is a desktop Firefox string per platform, so Google does not
-  refuse the sign-in as an embedded webview.
+- Identity: on Linux `login_user_agent(os)` is a desktop Firefox string, so Google does not refuse the
+  sign-in as an embedded webview. On Windows the GOG and Epic windows and their popups keep WebView2's
+  own identity (`store_user_agent` is `None`): a Firefox name on a Chromium engine contradicts what the
+  engine itself reports, the likely reason Cloudflare's check on GOG's page did not pass (issue 82,
+  not yet confirmed on a Windows PC).
+  Cloudflare asks webviews to keep their default user agent.
 - Popups (`src/store_login_popup.rs`): "Continue with Google/Facebook/..." opens a `window.open`
   popup that signs in and then talks to its opener (`postMessage` / `window.opener`) before the
   opener navigates itself to the hand-off address. So `on_new_window` answers an allowed address with
@@ -2655,7 +2659,7 @@ Tauri 2.12 / wry 0.57 expose `window_features` / `NewWindowResponse::Create` wit
 
 **Not verifiable offline** (no real GOG, Epic or Google page was contacted, no window was opened):
 that each store's actual login pages stay within the host lists (a missing host shows as `navigation
-blocked: <host>`); that Google/Facebook accept the Firefox user agent; that WebKitGTK reports the
+blocked: <host>`); that Google/Facebook accept the Firefox user agent (on Windows: WebView2's own); that WebKitGTK reports the
 server redirect to `on_login_success` to `on_navigation` (the `on_page_load` check and the landing
 check are the fallbacks); that the popup really keeps `window.opener` and the ephemeral cookies on
 WebKitGTK, and on Windows that WebView2 accepts an InPrivate popup created from the opener's
