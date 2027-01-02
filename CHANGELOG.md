@@ -2,7 +2,12 @@
 
 ## 0.1.7 (2027-01-02)
 
-Fixes the GOG and Epic sign-in windows on Windows, and updates two libraries on Linux for security.
+Happy New Year, everybody! This update fixes the GOG and Epic sign-in windows on Windows.
+
+### Happy New Year
+
+- Thank you for using Moth and for telling us what to fix. We wish you a great 2027, full of good games.
+- Next comes 0.2.0, the biggest update Moth has had so far. And more big things go live in 2027.
 
 ### Windows
 

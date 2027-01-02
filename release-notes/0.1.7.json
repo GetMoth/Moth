@@ -1,12 +1,21 @@
 {
   "version": "0.1.7",
   "date": "2027-01-02",
-  "summary": "Fixes the GOG and Epic sign-in windows on Windows, and updates two libraries on Linux for security.",
+  "summary": "Happy New Year, everybody! This update fixes the GOG and Epic sign-in windows on Windows.",
   "changes": [
+    "Thank you for using Moth and for telling us what to fix. We wish you a great 2027, full of good games.",
+    "Next comes 0.2.0, the biggest update Moth has had so far. And more big things go live in 2027.",
     "The GOG and Epic sign-in windows on Windows no longer pass themselves off as Firefox, which could stop the \"are you human\" step from finishing.",
     "Security updates for two libraries Moth uses on Linux."
   ],
   "sections": [
+    {
+      "title": "Happy New Year",
+      "changes": [
+        "Thank you for using Moth and for telling us what to fix. We wish you a great 2027, full of good games.",
+        "Next comes 0.2.0, the biggest update Moth has had so far. And more big things go live in 2027."
+      ]
+    },
     {
       "title": "Windows",
       "changes": [
